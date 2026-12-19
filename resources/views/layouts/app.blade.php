@@ -19,7 +19,7 @@
         <div class="min-h-screen flex flex-col lg:flex-row">
             <aside class="hidden lg:flex lg:flex-col lg:w-60 bg-white border-r border-[#DCE3EA] shrink-0">
                 <div class="px-5 py-4 border-b border-[#DCE3EA]">
-                    <img src="/images/monsi-lockup.png" alt="MonSI — Monitoring Skripsi" style="height:46px;width:auto;" class="block">
+                    <img src="/images/monsi-lockup.png" alt="MonSI — Monitoring Skripsi" style="height:50px;width:auto;" class="block">
                 </div>
 
                 <nav class="p-3 flex-1 space-y-1 text-sm">
