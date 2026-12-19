@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CaptivePortalController;
+use App\Http\Controllers\DosenController;
+use App\Http\Controllers\MahasiswaController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('login'));
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Captive Portal (diarahkan dari MikroTik Hotspot)
+Route::get('/portal', [CaptivePortalController::class, 'show'])->name('portal.show');
+Route::post('/portal/login', [CaptivePortalController::class, 'authenticate'])->name('portal.auth');
+
+// Admin Lab Routes
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::post('/sync', [AdminController::class, 'triggerSync'])->name('sync');
+    Route::get('/students', [AdminController::class, 'students'])->name('students');
+    Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
+    Route::post('/students/{student}/approve', [AdminController::class, 'approveStudent'])->name('students.approve');
+    Route::post('/students/{student}/toggle-wifi', [AdminController::class, 'toggleWifi'])->name('students.toggle-wifi');
+    Route::post('/students/{student}/reset-macs', [AdminController::class, 'resetMacs'])->name('students.reset-macs');
+    Route::get('/rules', [AdminController::class, 'rules'])->name('rules');
+    Route::put('/rules', [AdminController::class, 'updateRules'])->name('rules.update');
+    Route::get('/domains', [AdminController::class, 'domains'])->name('domains');
+    Route::post('/domains', [AdminController::class, 'storeDomain'])->name('domains.store');
+    Route::delete('/domains/{domain}', [AdminController::class, 'deleteDomain'])->name('domains.delete');
+});
+
+// Dosen Pembimbing Routes
+Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->group(function () {
+    Route::get('/', [DosenController::class, 'dashboard'])->name('dashboard');
+    Route::get('/students/{student}', [DosenController::class, 'studentDetail'])->name('students.show');
+    Route::post('/attendances/{attendance}/note', [DosenController::class, 'storeNote'])->name('attendances.note');
+    Route::post('/leaves/{leave}/decide', [DosenController::class, 'decideLeave'])->name('leaves.decide');
+    Route::post('/students/{student}/approve', [DosenController::class, 'approveStudent'])->name('students.approve');
+});
+
+// Mahasiswa Routes
+Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
+    Route::get('/', [MahasiswaController::class, 'dashboard'])->name('dashboard');
+    Route::post('/logbook', [MahasiswaController::class, 'saveLogbook'])->name('logbook.save');
+    Route::post('/stage', [MahasiswaController::class, 'updateStage'])->name('stage.update');
+    Route::post('/leaves', [MahasiswaController::class, 'storeLeave'])->name('leaves.store');
+    Route::post('/milestones/{milestone}/cheer', [MahasiswaController::class, 'cheerMilestone'])->name('milestones.cheer');
+    Route::post('/notifications/read', [MahasiswaController::class, 'markNotificationsRead'])->name('notifications.read');
+});

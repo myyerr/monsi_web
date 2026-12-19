@@ -1,0 +1,24 @@
+<?php
+
+use App\Http\Controllers\Api\AuthApiController;
+use App\Http\Controllers\Api\DosenApiController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/auth/login', [AuthApiController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/auth/me', [AuthApiController::class, 'me']);
+    Route::post('/auth/logout', [AuthApiController::class, 'logout']);
+
+    Route::middleware('role:dosen')->prefix('dosen')->group(function () {
+        Route::get('/dashboard', [DosenApiController::class, 'dashboard']);
+        Route::get('/live-lab', [DosenApiController::class, 'liveLab']);
+        Route::get('/students', [DosenApiController::class, 'students']);
+        Route::get('/students/{student}/history', [DosenApiController::class, 'studentHistory']);
+        Route::post('/attendances/{attendance}/note', [DosenApiController::class, 'storeNote']);
+        Route::get('/leaves', [DosenApiController::class, 'leaves']);
+        Route::post('/leaves/{leave}/decide', [DosenApiController::class, 'decideLeave']);
+        Route::get('/notifications', [DosenApiController::class, 'notifications']);
+        Route::get('/milestones', [DosenApiController::class, 'milestones']);
+    });
+});

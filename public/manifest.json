@@ -1,0 +1,18 @@
+{
+  "name": "MonSI - Monitoring Skripsi Lab",
+  "short_name": "MonSI",
+  "description": "Pantauan kehadiran lab, aktivitas Wi-Fi, dan progres skripsi mahasiswa.",
+  "start_url": "/login",
+  "display": "standalone",
+  "background_color": "#F5F7F9",
+  "theme_color": "#0F766E",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/images/monsi-logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

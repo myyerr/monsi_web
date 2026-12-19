@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\AppNotification;
+use App\Models\Badge;
+use App\Models\DailyAttendance;
+use App\Models\DnsActivityLog;
+use App\Models\LabMilestone;
+use App\Models\LabRule;
+use App\Models\Student;
+use App\Models\StudentLeave;
+use App\Services\AchievementService;
+use App\Services\RadiusSyncService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class MahasiswaController extends Controller
+{
+    public function dashboard(
+        Request $request,
+        RadiusSyncService $radiusService,
+        AchievementService $achievementService
+    ): View {
+        $student = $request->user()->student()->with(['supervisors.user', 'badges'])->firstOrFail();
+        $rule = LabRule::current();
+
+        $liveSession = $radiusService->getLiveSessions(collect([$student->nim]))->first();
+        $todayAttendance = DailyAttendance::upsertForDate($student->id, today());
+
+        $history = DailyAttendance::with('notes.supervisor.user')
+            ->where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(10)
+            ->get();
+
+        $todayDns = DnsActivityLog::where('student_id', $student->id)
+            ->whereDate('date', today())
+            ->orderByDesc('hit_count')
+            ->limit(8)
+            ->get();
+
+        $leaves = StudentLeave::where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(5)
+            ->get();
+
+        $streak = 0;
+        foreach ($history as $row) {
+            if (in_array($row->status, ['hadir_penuh', 'izin', 'libur'], true)) {
+                $streak++;
+            } elseif (! $row->date->isToday()) {
+                break;
+            }
+        }
+
+        $stages = Student::STAGES;
+        $allBadges = Badge::orderBy('category')->orderBy('points')->get();
+        $earnedBadgeIds = $student->badges->pluck('id')->all();
+        $totalPoints = (int) $student->badges->sum('points');
+
+        $milestones = LabMilestone::with(['student.user', 'badge', 'cheerers'])
+            ->latest()
+            ->limit(8)
+            ->get();
+
+        $notifications = AppNotification::where('user_id', $request->user()->id)
+            ->latest()
+            ->limit(6)
+            ->get();
+
+        $unreadCount = AppNotification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->count();
+
+        $leaderboard = $achievementService->getWeeklyLeaderboard(5);
+
+        return view('mahasiswa.dashboard', compact(
+            'student',
+            'rule',
+            'liveSession',
+            'todayAttendance',
+            'history',
+            'todayDns',
+            'leaves',
+            'streak',
+            'stages',
+            'allBadges',
+            'earnedBadgeIds',
+            'totalPoints',
+            'milestones',
+            'notifications',
+            'unreadCount',
+            'leaderboard'
+        ));
+    }
+
+    public function saveLogbook(Request $request, AchievementService $achievementService): RedirectResponse
+    {
+        $student = $request->user()->student()->with('user')->firstOrFail();
+
+        $data = $request->validate([
+            'daily_goal' => ['nullable', 'string', 'max:255'],
+            'logbook_summary' => ['required', 'string', 'max:2000'],
+            'evidence_link' => ['nullable', 'url', 'max:255'],
+            'evidence_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+        ]);
+
+        $attendance = DailyAttendance::upsertForDate($student->id, today());
+
+        $evidencePath = $attendance->evidence_path;
+        if ($request->hasFile('evidence_file')) {
+            $evidencePath = $request->file('evidence_file')->store('evidences', 'public');
+        }
+
+        $attendance->update([
+            'daily_goal' => $data['daily_goal'] ?? $attendance->daily_goal,
+            'logbook_summary' => trim($data['logbook_summary']),
+            'evidence_link' => ($data['evidence_link'] ?? null) ?: null,
+            'evidence_path' => $evidencePath,
+            'logbook_submitted_at' => now(),
+        ]);
+
+        $newBadges = $achievementService->evaluatePerformanceBadges($student);
+        $extra = count($newBadges) > 0
+            ? ' Badge baru terbuka: '.collect($newBadges)->pluck('name')->join(', ').'!'
+            : '';
+
+        return back()->with('status', 'Catatan progres harian tersimpan.'.$extra);
+    }
+
+    public function updateStage(Request $request, AchievementService $achievementService): RedirectResponse
+    {
+        $student = $request->user()->student()->with(['user', 'supervisors'])->firstOrFail();
+
+        $data = $request->validate([
+            'current_stage' => ['required', 'in:'.implode(',', array_keys(Student::STAGES))],
+            'thesis_title' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $oldStage = $student->current_stage;
+        $newStage = $data['current_stage'];
+
+        $student->update([
+            'current_stage' => $newStage,
+            'thesis_title' => $data['thesis_title'] ?? $student->thesis_title,
+        ]);
+
+        $milestone = $achievementService->handleStageAdvance($student, $oldStage, $newStage);
+
+        $msg = $milestone
+            ? 'Tahapan skripsi naik! Pencapaian dan badge kamu dibagikan ke Feed Lab.'
+            : 'Tahapan skripsi diperbarui.';
+
+        return back()->with('status', $msg);
+    }
+
+    public function storeLeave(Request $request): RedirectResponse
+    {
+        $student = $request->user()->student()->firstOrFail();
+
+        $data = $request->validate([
+            'date' => ['required', 'date'],
+            'type' => ['required', 'in:izin,sakit,bimbingan_luar'],
+            'reason' => ['required', 'string', 'max:1000'],
+        ]);
+
+        StudentLeave::create([
+            'student_id' => $student->id,
+            'date' => $data['date'],
+            'type' => $data['type'],
+            'reason' => trim($data['reason']),
+            'status' => 'pending',
+        ]);
+
+        return back()->with('status', 'Pengajuan izin dikirim ke dosen pembimbing.');
+    }
+
+    public function cheerMilestone(Request $request, LabMilestone $milestone): RedirectResponse
+    {
+        $userId = $request->user()->id;
+
+        if ($milestone->cheerers()->where('users.id', $userId)->exists()) {
+            $milestone->cheerers()->detach($userId);
+            $milestone->decrement('cheers_count');
+        } else {
+            $milestone->cheerers()->attach($userId);
+            $milestone->increment('cheers_count');
+        }
+
+        return back();
+    }
+
+    public function markNotificationsRead(Request $request): RedirectResponse
+    {
+        AppNotification::where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back()->with('status', 'Semua notifikasi ditandai sudah dibaca.');
+    }
+}
