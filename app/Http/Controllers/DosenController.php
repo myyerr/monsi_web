@@ -50,6 +50,31 @@ class DosenController extends Controller
             'pending_leaves' => $pendingLeaves->count(),
         ];
 
+        $attentionStudents = $approvedStudents->filter(function (Student $s) {
+            if (($s->academic_status ?? 'aktif') !== 'aktif') {
+                return false;
+            }
+            $progress = $s->progressSummary();
+            $absentDays = $s->attendances->where('status', 'tidak_hadir')->count();
+
+            return $progress['is_behind'] || $absentDays >= 2;
+        })->map(function (Student $s) {
+            $progress = $s->progressSummary();
+            $absentDays = $s->attendances->where('status', 'tidak_hadir')->count();
+            $reasons = [];
+            if ($progress['is_behind']) {
+                $reasons[] = "Progres {$progress['actual']}% (target {$progress['expected']}%)";
+            }
+            if ($absentDays >= 2) {
+                $reasons[] = "Absen {$absentDays} hari dalam 7 hari terakhir";
+            }
+
+            return (object) [
+                'student' => $s,
+                'reasons' => $reasons,
+            ];
+        })->values();
+
         return view('dosen.dashboard', compact(
             'supervisor',
             'rule',
@@ -59,7 +84,8 @@ class DosenController extends Controller
             'liveNims',
             'pendingLeaves',
             'notifications',
-            'summary'
+            'summary',
+            'attentionStudents'
         ));
     }
 
@@ -88,7 +114,36 @@ class DosenController extends Controller
             ->limit(10)
             ->get();
 
-        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves'));
+        $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+        $progress = $student->progressSummary();
+
+        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'calendar', 'progress'));
+    }
+
+    public function updateProgress(Request $request, Student $student): RedirectResponse
+    {
+        $supervisor = $request->user()->supervisor;
+        abort_unless($supervisor && $supervisor->students()->where('students.id', $student->id)->exists(), 403);
+
+        $data = $request->validate([
+            'lab_start_date' => ['nullable', 'date'],
+            'target_finish_date' => ['nullable', 'date', 'after_or_equal:lab_start_date'],
+            'stage_progress' => ['required', 'array'],
+            'stage_progress.*' => ['integer', 'between:0,100'],
+        ]);
+
+        $clean = [];
+        foreach (array_keys(Student::PROGRESS_STAGES) as $key) {
+            $clean[$key] = (int) ($data['stage_progress'][$key] ?? 0);
+        }
+
+        $student->update([
+            'lab_start_date' => $data['lab_start_date'] ?? $student->lab_start_date,
+            'target_finish_date' => $data['target_finish_date'] ?? $student->target_finish_date,
+            'stage_progress' => $clean,
+        ]);
+
+        return back()->with('status', "Progres dan jadwal skripsi {$student->user->name} diperbarui.");
     }
 
     public function storeNote(Request $request, DailyAttendance $attendance): RedirectResponse

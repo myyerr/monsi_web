@@ -77,6 +77,9 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">
+        @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('mahasiswa.progress.update')])
+        @include('partials.attendance_calendar', ['calendar' => $calendar])
+
         <section class="sheet p-5">
             <div class="flex items-center justify-between mb-3">
                 <div>

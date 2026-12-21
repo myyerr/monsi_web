@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>@media print { aside, header, nav, .no-print { display: none !important; } main { padding: 0 !important; } .sheet { box-shadow: none !important; border-color: #CBD5E1 !important; } }</style>
 </head>
 <body class="min-h-screen">
     @auth
@@ -28,9 +29,11 @@
                         <a href="{{ route('admin.students') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.students') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Mahasiswa & Wi-Fi</a>
                         <a href="{{ route('admin.rules') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.rules') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Aturan Jam Lab</a>
                         <a href="{{ route('admin.domains') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.domains') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Kategori Domain</a>
+                        <a href="{{ route('reports.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('reports.*') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Laporan &amp; Cetak</a>
                         <a href="{{ route('portal.show') }}" class="block px-3 py-2 rounded-lg font-medium text-[#526575] hover:bg-[#F5F7F9]">Pratinjau Captive Portal</a>
                     @elseif($user->isDosen())
                         <a href="{{ route('dosen.dashboard') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('dosen.dashboard') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Pantauan Bimbingan</a>
+                        <a href="{{ route('reports.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('reports.*') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Laporan &amp; Cetak</a>
                     @else
                         <a href="{{ route('mahasiswa.dashboard') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Ruang Kerja Saya</a>
                         <a href="{{ route('portal.show') }}" class="block px-3 py-2 rounded-lg font-medium text-[#526575] hover:bg-[#F5F7F9]">Portal Wi-Fi Lab</a>
@@ -88,8 +91,10 @@
                     <a href="{{ route('admin.students') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.students') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Mahasiswa</a>
                     <a href="{{ route('admin.rules') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.rules') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Aturan</a>
                     <a href="{{ route('admin.domains') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.domains') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Domain</a>
+                    <a href="{{ route('reports.index') }}" class="px-2 py-1 font-medium {{ request()->routeIs('reports.*') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Laporan</a>
                 @elseif($user->isDosen())
-                    <a href="{{ route('dosen.dashboard') }}" class="px-3 py-1 font-medium {{ request()->routeIs('dosen.dashboard') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Pantauan Bimbingan</a>
+                    <a href="{{ route('dosen.dashboard') }}" class="px-3 py-1 font-medium {{ request()->routeIs('dosen.dashboard') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Pantauan</a>
+                    <a href="{{ route('reports.index') }}" class="px-3 py-1 font-medium {{ request()->routeIs('reports.*') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Laporan</a>
                 @else
                     <a href="{{ route('mahasiswa.dashboard') }}" class="px-3 py-1 font-medium {{ request()->routeIs('mahasiswa.dashboard') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Ruang Kerja</a>
                     <a href="{{ route('portal.show') }}" class="px-3 py-1 font-medium text-[#526575]">Wi-Fi Lab</a>

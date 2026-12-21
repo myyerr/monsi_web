@@ -23,7 +23,7 @@ class RadiusSyncService
 
         $rule = LabRule::current();
 
-        if ($student->approval_status !== 'approved' || ! $student->wifi_active) {
+        if ($student->approval_status !== 'approved' || ! $student->wifi_active || ($student->academic_status ?? 'aktif') !== 'aktif') {
             DB::table('radcheck')->where('username', $student->nim)->delete();
             DB::table('radreply')->where('username', $student->nim)->delete();
 
@@ -73,9 +73,11 @@ class RadiusSyncService
             ->get()
             ->keyBy('student_id');
 
-        return $sessions->map(function ($session) use ($studentsByNim, $todayAttendances) {
+        $tz = config('app.timezone', 'Asia/Jakarta');
+
+        return $sessions->map(function ($session) use ($studentsByNim, $todayAttendances, $tz) {
             $student = $studentsByNim->get($session->username);
-            $startedAt = $session->acctstarttime ? Carbon::parse($session->acctstarttime) : now();
+            $startedAt = $session->acctstarttime ? Carbon::parse($session->acctstarttime)->setTimezone($tz) : now();
             $runningMinutes = max(0, (int) $startedAt->diffInMinutes(now()));
             $attendance = $student ? $todayAttendances->get($student->id) : null;
 
@@ -102,22 +104,27 @@ class RadiusSyncService
             return 0;
         }
 
+        $tz = config('app.timezone', 'Asia/Jakarta');
         $targetDate = ($date ?? today())->copy()->startOfDay();
         $dayEnd = $targetDate->copy()->endOfDay();
+        // PostgreSQL radacct stores timestamptz in UTC; query with UTC bounds so WIB day boundaries align.
+        $isPgsql = DB::getDriverName() === 'pgsql';
+        $queryStart = $isPgsql ? $targetDate->copy()->utc()->toDateTimeString() : $targetDate;
+        $queryEnd = $isPgsql ? $dayEnd->copy()->utc()->toDateTimeString() : $dayEnd;
         $rule = LabRule::current();
         $isHoliday = Holiday::whereDate('date', $targetDate)->exists();
         $isRequiredDay = in_array($targetDate->dayOfWeekIso, $rule->active_days ?? [1, 2, 3, 4, 5], true);
 
-        $students = Student::where('approval_status', 'approved')->get();
+        $students = Student::where('approval_status', 'approved')->where('academic_status', 'aktif')->get();
         $updatedCount = 0;
 
         foreach ($students as $student) {
             $sessions = DB::table('radacct')
                 ->where('username', $student->nim)
-                ->where('acctstarttime', '<=', $dayEnd)
-                ->where(function ($q) use ($targetDate) {
+                ->where('acctstarttime', '<=', $queryEnd)
+                ->where(function ($q) use ($queryStart) {
                     $q->whereNull('acctstoptime')
-                        ->orWhere('acctstoptime', '>=', $targetDate);
+                        ->orWhere('acctstoptime', '>=', $queryStart);
                 })
                 ->orderBy('acctstarttime')
                 ->get();
@@ -128,13 +135,13 @@ class RadiusSyncService
             $macs = $student->registered_macs ?? [];
 
             foreach ($sessions as $s) {
-                $start = Carbon::parse($s->acctstarttime);
+                $start = Carbon::parse($s->acctstarttime)->setTimezone($tz);
                 if ($start->lt($targetDate)) {
                     $start = $targetDate->copy();
                 }
 
                 $end = $s->acctstoptime
-                    ? Carbon::parse($s->acctstoptime)
+                    ? Carbon::parse($s->acctstoptime)->setTimezone($tz)
                     : ($targetDate->isToday() ? now() : $dayEnd->copy());
 
                 if ($end->gt($dayEnd)) {

@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptivePortalController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'));
@@ -19,6 +20,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 Route::get('/portal', [CaptivePortalController::class, 'show'])->name('portal.show');
 Route::post('/portal/login', [CaptivePortalController::class, 'authenticate'])->name('portal.auth');
 
+// Laporan Cetak / PDF & Ekspor CSV (Admin & Dosen)
+Route::middleware(['auth', 'role:admin,dosen'])->prefix('reports')->name('reports.')->group(function () {
+    Route::get('/', [ReportController::class, 'index'])->name('index');
+    Route::get('/csv', [ReportController::class, 'csv'])->name('csv');
+});
+
 // Admin Lab Routes
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
@@ -27,6 +34,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
     Route::post('/students/{student}/approve', [AdminController::class, 'approveStudent'])->name('students.approve');
     Route::post('/students/{student}/toggle-wifi', [AdminController::class, 'toggleWifi'])->name('students.toggle-wifi');
+    Route::post('/students/{student}/academic-status', [AdminController::class, 'updateAcademicStatus'])->name('students.academic-status');
     Route::post('/students/{student}/reset-macs', [AdminController::class, 'resetMacs'])->name('students.reset-macs');
     Route::get('/rules', [AdminController::class, 'rules'])->name('rules');
     Route::put('/rules', [AdminController::class, 'updateRules'])->name('rules.update');
@@ -39,6 +47,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->group(function () {
     Route::get('/', [DosenController::class, 'dashboard'])->name('dashboard');
     Route::get('/students/{student}', [DosenController::class, 'studentDetail'])->name('students.show');
+    Route::post('/students/{student}/progress', [DosenController::class, 'updateProgress'])->name('students.progress');
     Route::post('/attendances/{attendance}/note', [DosenController::class, 'storeNote'])->name('attendances.note');
     Route::post('/leaves/{leave}/decide', [DosenController::class, 'decideLeave'])->name('leaves.decide');
     Route::post('/students/{student}/approve', [DosenController::class, 'approveStudent'])->name('students.approve');
@@ -49,6 +58,7 @@ Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasi
     Route::get('/', [MahasiswaController::class, 'dashboard'])->name('dashboard');
     Route::post('/logbook', [MahasiswaController::class, 'saveLogbook'])->name('logbook.save');
     Route::post('/stage', [MahasiswaController::class, 'updateStage'])->name('stage.update');
+    Route::post('/progress', [MahasiswaController::class, 'updateProgress'])->name('progress.update');
     Route::post('/leaves', [MahasiswaController::class, 'storeLeave'])->name('leaves.store');
     Route::post('/milestones/{milestone}/cheer', [MahasiswaController::class, 'cheerMilestone'])->name('milestones.cheer');
     Route::post('/notifications/read', [MahasiswaController::class, 'markNotificationsRead'])->name('notifications.read');

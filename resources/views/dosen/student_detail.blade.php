@@ -9,9 +9,15 @@
             <h1 class="text-xl font-bold text-[#13222E]">{{ $student->user->name }}</h1>
             <p class="text-xs text-[#526575] mt-0.5 font-mono-data">{{ $student->nim }} &bull; {{ $student->stageLabel() }}</p>
         </div>
-        <span class="pill {{ $student->wifi_active ? 'pill-teal' : 'pill-crimson' }}">
-            Wi-Fi {{ $student->wifi_active ? 'Aktif' : 'Nonaktif' }}
-        </span>
+        <div class="flex items-center gap-2 no-print">
+            <button type="button" onclick="window.print()" class="btn-secondary text-xs py-1 px-2.5">Cetak / PDF</button>
+            <span class="pill {{ ($student->academic_status ?? 'aktif') === 'aktif' ? 'pill-slate' : 'pill-crimson' }}">
+                {{ $student->academicStatusLabel() }}
+            </span>
+            <span class="pill {{ $student->wifi_active ? 'pill-teal' : 'pill-crimson' }}">
+                Wi-Fi {{ $student->wifi_active ? 'Aktif' : 'Nonaktif' }}
+            </span>
+        </div>
     </div>
     @if($student->thesis_title)
         <p class="text-sm text-[#13222E] mt-2">{{ $student->thesis_title }}</p>
@@ -23,6 +29,11 @@
             @endforeach
         </div>
     @endif
+</div>
+
+<div class="space-y-5 mb-5">
+    @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('dosen.students.progress', $student)])
+    @include('partials.attendance_calendar', ['calendar' => $calendar])
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">

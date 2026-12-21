@@ -75,6 +75,8 @@ class MahasiswaController extends Controller
             ->count();
 
         $leaderboard = $achievementService->getWeeklyLeaderboard(5);
+        $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+        $progress = $student->progressSummary();
 
         return view('mahasiswa.dashboard', compact(
             'student',
@@ -92,7 +94,9 @@ class MahasiswaController extends Controller
             'milestones',
             'notifications',
             'unreadCount',
-            'leaderboard'
+            'leaderboard',
+            'calendar',
+            'progress'
         ));
     }
 
@@ -154,6 +158,31 @@ class MahasiswaController extends Controller
             : 'Tahapan skripsi diperbarui.';
 
         return back()->with('status', $msg);
+    }
+
+    public function updateProgress(Request $request): RedirectResponse
+    {
+        $student = $request->user()->student()->firstOrFail();
+
+        $data = $request->validate([
+            'lab_start_date' => ['nullable', 'date'],
+            'target_finish_date' => ['nullable', 'date', 'after_or_equal:lab_start_date'],
+            'stage_progress' => ['required', 'array'],
+            'stage_progress.*' => ['integer', 'between:0,100'],
+        ]);
+
+        $clean = [];
+        foreach (array_keys(Student::PROGRESS_STAGES) as $key) {
+            $clean[$key] = (int) ($data['stage_progress'][$key] ?? 0);
+        }
+
+        $student->update([
+            'lab_start_date' => $data['lab_start_date'] ?? $student->lab_start_date,
+            'target_finish_date' => $data['target_finish_date'] ?? $student->target_finish_date,
+            'stage_progress' => $clean,
+        ]);
+
+        return back()->with('status', 'Progres tahapan & jadwal skripsi tersimpan.');
     }
 
     public function storeLeave(Request $request): RedirectResponse

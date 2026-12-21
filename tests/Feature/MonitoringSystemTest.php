@@ -144,4 +144,52 @@ class MonitoringSystemTest extends TestCase
 
         $this->assertEquals(1, $milestone->fresh()->cheers_count);
     }
+
+    public function test_academic_status_disables_wifi_and_reports_and_progress_work(): void
+    {
+        $admin = User::where('email', 'admin@lab.local')->firstOrFail();
+        $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
+        $student = Student::where('nim', '20220001')->firstOrFail();
+
+        // Weighted progress update & behind-schedule detection
+        $this->actingAs($dosen)
+            ->post("/dosen/students/{$student->id}/progress", [
+                'lab_start_date' => today()->subMonths(4)->toDateString(),
+                'target_finish_date' => today()->addMonths(2)->toDateString(),
+                'stage_progress' => [
+                    'proposal' => 100,
+                    'sempro' => 100,
+                    'literatur' => 50,
+                    'perancangan' => 0,
+                    'implementasi' => 0,
+                    'pembahasan' => 0,
+                    'semhas' => 0,
+                    'sidang' => 0,
+                ],
+            ])
+            ->assertRedirect();
+
+        $summary = $student->fresh()->progressSummary();
+        $this->assertEquals(20.0, $summary['actual']);
+        $this->assertTrue($summary['is_behind']);
+
+        // Reports page & CSV export
+        $this->actingAs($admin)->get('/reports?preset=month')->assertOk()->assertSee('Andi Pratama');
+        $this->actingAs($dosen)->get('/reports/csv?preset=month')->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        // Academic status -> lulus removes RADIUS radcheck and blocks captive portal
+        $this->actingAs($admin)
+            ->post("/admin/students/{$student->id}/academic-status", ['academic_status' => 'lulus'])
+            ->assertRedirect();
+
+        $student->refresh();
+        $this->assertEquals('lulus', $student->academic_status);
+        $this->assertFalse($student->wifi_active);
+        $this->assertFalse(DB::table('radcheck')->where('username', $student->nim)->exists());
+
+        $this->post('/portal/login', [
+            'nim' => '20220001',
+            'password' => 'mahasiswa123',
+        ])->assertSessionHasErrors('nim');
+    }
 }

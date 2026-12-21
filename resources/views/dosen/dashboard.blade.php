@@ -84,6 +84,20 @@
     </div>
 
     <div class="space-y-5">
+        @if($attentionStudents->isNotEmpty())
+            <section class="sheet p-4 border-l-4 border-l-[#BE123C]">
+                <h2 class="text-sm font-semibold text-[#BE123C] mb-3">Mahasiswa Perlu Perhatian ({{ $attentionStudents->count() }})</h2>
+                <div class="space-y-2.5">
+                    @foreach($attentionStudents as $item)
+                        <a href="{{ route('dosen.students.show', $item->student) }}" class="block p-2.5 rounded-lg bg-[#FFE4E6]/40 hover:bg-[#FFE4E6]/70 border border-[#FDA4AF] text-xs">
+                            <div class="font-semibold text-[#13222E]">{{ $item->student->user->name }} <span class="font-mono-data text-[11px] text-[#526575]">{{ $item->student->nim }}</span></div>
+                            <div class="text-[11px] text-[#BE123C] mt-0.5">{{ implode(' • ', $item->reasons) }}</div>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         @if($pendingLeaves->isNotEmpty())
             <section class="sheet p-4">
                 <h2 class="text-sm font-semibold text-[#13222E] mb-3">Pengajuan Izin</h2>

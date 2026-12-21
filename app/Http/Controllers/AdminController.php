@@ -129,12 +129,39 @@ class AdminController extends Controller
 
     public function toggleWifi(Student $student, RadiusSyncService $radiusService): RedirectResponse
     {
+        if (($student->academic_status ?? 'aktif') !== 'aktif' && ! $student->wifi_active) {
+            return back()->withErrors(['status' => "Status {$student->nim} adalah {$student->academicStatusLabel()}. Ubah ke Aktif dulu sebelum menyalakan Wi-Fi."]);
+        }
+
         $student->update(['wifi_active' => ! $student->wifi_active]);
         $radiusService->syncStudent($student);
 
         $state = $student->wifi_active ? 'diaktifkan' : 'dinonaktifkan';
 
         return back()->with('status', "Akses Wi-Fi {$student->nim} {$state}.");
+    }
+
+    public function updateAcademicStatus(Request $request, Student $student, RadiusSyncService $radiusService): RedirectResponse
+    {
+        $data = $request->validate([
+            'academic_status' => ['required', 'in:'.implode(',', array_keys(Student::ACADEMIC_STATUSES))],
+        ]);
+
+        $newStatus = $data['academic_status'];
+        $wifiActive = $newStatus === 'aktif'
+            ? ($student->approval_status === 'approved')
+            : false;
+
+        $student->update([
+            'academic_status' => $newStatus,
+            'wifi_active' => $wifiActive,
+        ]);
+        $radiusService->syncStudent($student);
+
+        $label = Student::ACADEMIC_STATUSES[$newStatus];
+        $wifiNote = $wifiActive ? 'Wi-Fi aktif kembali.' : 'Akses Wi-Fi otomatis dinonaktifkan di FreeRADIUS.';
+
+        return back()->with('status', "Status {$student->user->name} ({$student->nim}) diubah ke {$label}. {$wifiNote}");
     }
 
     public function resetMacs(Student $student): RedirectResponse

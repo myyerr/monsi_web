@@ -32,6 +32,14 @@
                             </td>
                             <td class="px-4 py-3">
                                 <span class="pill pill-slate">{{ $st->stageLabel() }}</span>
+                                <form method="POST" action="{{ route('admin.students.academic-status', $st) }}" class="mt-1.5">
+                                    @csrf
+                                    <select name="academic_status" onchange="this.form.submit()" class="text-[11px] rounded border border-[#DCE3EA] bg-white px-1.5 py-0.5 text-[#13222E]">
+                                        @foreach(\App\Models\Student::ACADEMIC_STATUSES as $k => $lbl)
+                                            <option value="{{ $k }}" @selected(($st->academic_status ?? 'aktif') === $k)>{{ $lbl }}</option>
+                                        @endforeach
+                                    </select>
+                                </form>
                             </td>
                             <td class="px-4 py-3">
                                 @if($st->approval_status === 'pending')

@@ -55,6 +55,122 @@ class DailyAttendance extends Model
         return $hours > 0 ? "{$hours}j {$mins}m" : "{$mins}m";
     }
 
+    public static function monthlyCalendar(Student $student, ?string $month = null, ?LabRule $rule = null): array
+    {
+        $rule ??= LabRule::current();
+        $activeDays = $rule->active_days ?? [1, 2, 3, 4, 5];
+
+        try {
+            $cursor = $month && preg_match('/^\d{4}-\d{2}$/', $month)
+                ? \Carbon\Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth()
+                : today()->startOfMonth();
+        } catch (\Throwable) {
+            $cursor = today()->startOfMonth();
+        }
+
+        $start = $cursor->copy()->startOfMonth();
+        $end = $cursor->copy()->endOfMonth();
+
+        $records = self::where('student_id', $student->id)
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->get()
+            ->keyBy(fn ($r) => $r->date->toDateString());
+
+        $holidays = Holiday::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->pluck('name', 'date')
+            ->mapWithKeys(fn ($name, $d) => [\Carbon\Carbon::parse($d)->toDateString() => $name])
+            ->all();
+
+        $cells = [];
+        for ($pad = 1; $pad < $start->dayOfWeekIso; $pad++) {
+            $cells[] = null;
+        }
+
+        $workDays = 0;
+        $presentDays = 0;
+        $totalMinutes = 0;
+        $inMinutesSum = 0;
+        $inCount = 0;
+        $outMinutesSum = 0;
+        $outCount = 0;
+        $today = today();
+
+        for ($day = $start->copy(); $day->lte($end); $day->addDay()) {
+            $key = $day->toDateString();
+            $att = $records->get($key);
+            $isHoliday = array_key_exists($key, $holidays);
+            $isWorkday = in_array($day->dayOfWeekIso, $activeDays, true) && ! $isHoliday;
+            $isPastOrToday = $day->lte($today);
+            $mins = (int) ($att?->total_presence_minutes ?? 0);
+
+            if ($isWorkday && $isPastOrToday) {
+                $workDays++;
+                if ($mins >= 60 || in_array($att?->status, ['hadir_penuh', 'izin'], true)) {
+                    $presentDays++;
+                }
+            }
+
+            if ($mins > 0) {
+                $totalMinutes += $mins;
+            }
+            if ($att?->first_login_at) {
+                $inMinutesSum += ($att->first_login_at->hour * 60) + $att->first_login_at->minute;
+                $inCount++;
+            }
+            if ($att?->last_activity_at) {
+                $outMinutesSum += ($att->last_activity_at->hour * 60) + $att->last_activity_at->minute;
+                $outCount++;
+            }
+
+            $bucket = match (true) {
+                ! $isWorkday && $mins === 0 => 'off',
+                ! $isPastOrToday => 'future',
+                $att?->status === 'izin' => 'izin',
+                $mins >= 360 => 'high',
+                $mins >= 180 => 'mid',
+                $mins >= 60 => 'low',
+                $mins > 0 => 'tiny',
+                default => 'absent',
+            };
+
+            $cells[] = [
+                'date' => $day->copy(),
+                'day' => $day->day,
+                'is_today' => $day->isToday(),
+                'minutes' => $mins,
+                'bucket' => $bucket,
+                'in' => $att?->first_login_at?->format('H:i'),
+                'out' => $att?->last_activity_at?->format('H:i'),
+                'status' => $att?->status,
+                'holiday' => $holidays[$key] ?? null,
+            ];
+        }
+
+        $fmtClock = fn (int $sum, int $cnt): string => $cnt > 0
+            ? sprintf('%02d:%02d', intdiv((int) round($sum / $cnt), 60), ((int) round($sum / $cnt)) % 60)
+            : '-';
+
+        $weeksElapsed = max(1, round(min($today->day, $end->day) / 7, 1));
+        if ($end->lt($today)) {
+            $weeksElapsed = round($end->day / 7, 1);
+        }
+
+        return [
+            'month' => $start->format('Y-m'),
+            'month_label' => $start->translatedFormat('F Y'),
+            'prev_month' => $start->copy()->subMonth()->format('Y-m'),
+            'next_month' => $start->copy()->addMonth()->format('Y-m'),
+            'cells' => $cells,
+            'work_days' => $workDays,
+            'present_days' => $presentDays,
+            'attendance_pct' => $workDays > 0 ? round(($presentDays / $workDays) * 100, 1) : 0,
+            'total_hours' => round($totalMinutes / 60, 1),
+            'avg_in' => $fmtClock($inMinutesSum, $inCount),
+            'avg_out' => $fmtClock($outMinutesSum, $outCount),
+            'hours_per_week' => round(($totalMinutes / 60) / max(1, $weeksElapsed), 1),
+        ];
+    }
+
     public static function upsertForDate(int $studentId, \Carbon\Carbon|string $date, array $attributes = [], array $createDefaults = []): self
     {
         $dateStr = $date instanceof \Carbon\Carbon ? $date->toDateString() : \Carbon\Carbon::parse($date)->toDateString();
