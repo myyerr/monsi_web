@@ -171,6 +171,50 @@ class DailyAttendance extends Model
         ];
     }
 
+    public static function dailyHeadcountChart(?array $studentIds = null, int $days = 14): array
+    {
+        $end = today();
+        $start = $end->copy()->subDays($days - 1);
+
+        $query = self::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->where(function ($q) {
+                $q->where('total_presence_minutes', '>=', 60)
+                    ->orWhere('status', 'hadir_penuh');
+            });
+
+        if ($studentIds !== null) {
+            if (empty($studentIds)) {
+                $counts = collect();
+            } else {
+                $counts = $query->whereIn('student_id', $studentIds)
+                    ->get(['date', 'student_id'])
+                    ->groupBy(fn ($r) => $r->date->toDateString())
+                    ->map(fn ($g) => $g->pluck('student_id')->unique()->count());
+            }
+        } else {
+            $counts = $query->get(['date', 'student_id'])
+                ->groupBy(fn ($r) => $r->date->toDateString())
+                ->map(fn ($g) => $g->pluck('student_id')->unique()->count());
+        }
+
+        $max = max(1, (int) $counts->max());
+        $bars = [];
+        for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+            $key = $d->toDateString();
+            $cnt = (int) ($counts->get($key) ?? 0);
+            $bars[] = [
+                'date' => $d->format('d M'),
+                'day' => $d->format('d'),
+                'weekday' => $d->translatedFormat('D'),
+                'is_weekend' => $d->isWeekend(),
+                'count' => $cnt,
+                'pct' => (int) round(($cnt / $max) * 100),
+            ];
+        }
+
+        return ['bars' => $bars, 'max' => $max, 'days' => $days];
+    }
+
     public static function upsertForDate(int $studentId, \Carbon\Carbon|string $date, array $attributes = [], array $createDefaults = []): self
     {
         $dateStr = $date instanceof \Carbon\Carbon ? $date->toDateString() : \Carbon\Carbon::parse($date)->toDateString();

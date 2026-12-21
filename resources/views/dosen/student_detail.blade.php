@@ -34,6 +34,7 @@
 <div class="space-y-5 mb-5">
     @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('dosen.students.progress', $student)])
     @include('partials.attendance_calendar', ['calendar' => $calendar])
+    @include('partials.tiered_badges', ['tieredBadges' => $tieredBadges, 'heading' => 'Pencapaian '.$student->user->name])
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">

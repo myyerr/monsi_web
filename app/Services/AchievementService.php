@@ -28,6 +28,151 @@ class AchievementService
         ['diligent_logbook', 'Logbook Rajin', 'Mengisi catatan progres harian minimal 5 kali', 'consistency', 'slate', 20],
     ];
 
+    public const TIERED_BADGES = [
+        [
+            'key' => 'pejuang_pagi',
+            'name' => 'Pejuang Pagi',
+            'description' => 'Tiba di lab sebelum pukul 08.00',
+            'icon' => 'sunrise',
+            'unit' => 'hari',
+            'thresholds' => [5, 15, 30, 60],
+        ],
+        [
+            'key' => 'master_fokus',
+            'name' => 'Master Fokus',
+            'description' => 'Sesi Wi-Fi dengan skor fokus di atas 85%',
+            'icon' => 'target',
+            'unit' => 'sesi',
+            'thresholds' => [10, 30, 60, 100],
+        ],
+        [
+            'key' => 'konsisten',
+            'name' => 'Konsisten',
+            'description' => 'Hadir di lab berturut-turut tanpa putus',
+            'icon' => 'flame',
+            'unit' => 'hari',
+            'thresholds' => [3, 7, 14, 30],
+        ],
+        [
+            'key' => 'penulis_logbook',
+            'name' => 'Penulis Logbook',
+            'description' => 'Logbook harian terisi lengkap',
+            'icon' => 'book',
+            'unit' => 'catatan',
+            'thresholds' => [5, 20, 50, 100],
+        ],
+        [
+            'key' => 'maraton_jam',
+            'name' => 'Maraton Jam',
+            'description' => 'Total jam kehadiran di lab',
+            'icon' => 'clock',
+            'unit' => 'jam',
+            'thresholds' => [50, 150, 300, 600],
+        ],
+        [
+            'key' => 'rajin_bimbingan',
+            'name' => 'Rajin Bimbingan',
+            'description' => 'Bimbingan tercatat bersama dosen pembimbing',
+            'icon' => 'chat',
+            'unit' => 'kali',
+            'thresholds' => [2, 6, 12, 20],
+        ],
+    ];
+
+    public const LEVEL_NAMES = [
+        0 => 'Belum terbuka',
+        1 => 'Perunggu',
+        2 => 'Perak',
+        3 => 'Emas',
+        4 => 'Zamrud',
+    ];
+
+    public function tieredProgress(Student $student): array
+    {
+        $attendances = DailyAttendance::where('student_id', $student->id)
+            ->orderBy('date')
+            ->get(['id', 'date', 'first_login_at', 'total_presence_minutes', 'focus_score', 'status', 'logbook_summary']);
+
+        $earlyDays = $attendances->filter(
+            fn ($a) => $a->first_login_at && (int) $a->first_login_at->format('H') < 8
+        )->count();
+
+        $focusSessions = $attendances->filter(
+            fn ($a) => $a->total_presence_minutes > 0 && $a->focus_score > 85
+        )->count();
+
+        $bestStreak = 0;
+        $run = 0;
+        foreach ($attendances as $a) {
+            if ($a->total_presence_minutes >= 60 || $a->status === 'hadir_penuh') {
+                $run++;
+                $bestStreak = max($bestStreak, $run);
+            } elseif ($a->status === 'tidak_hadir') {
+                $run = 0;
+            }
+        }
+
+        $logbookCount = $attendances->filter(
+            fn ($a) => is_string($a->logbook_summary) && trim($a->logbook_summary) !== ''
+        )->count();
+
+        $totalHours = intdiv((int) $attendances->sum('total_presence_minutes'), 60);
+
+        $bimbinganCount = \App\Models\SupervisorNote::whereIn('daily_attendance_id', $attendances->pluck('id'))->count();
+
+        $values = [
+            'pejuang_pagi' => $earlyDays,
+            'master_fokus' => $focusSessions,
+            'konsisten' => $bestStreak,
+            'penulis_logbook' => $logbookCount,
+            'maraton_jam' => $totalHours,
+            'rajin_bimbingan' => $bimbinganCount,
+        ];
+
+        $tracks = [];
+        $earnedLevels = 0;
+
+        foreach (self::TIERED_BADGES as $meta) {
+            $val = $values[$meta['key']] ?? 0;
+            $level = 0;
+            foreach ($meta['thresholds'] as $idx => $t) {
+                if ($val >= $t) {
+                    $level = $idx + 1;
+                }
+            }
+            $earnedLevels += $level;
+
+            $isMax = $level >= 4;
+            $nextTarget = $isMax ? $meta['thresholds'][3] : $meta['thresholds'][$level];
+            $pct = $isMax ? 100 : min(99, (int) round(($val / max(1, $nextTarget)) * 100));
+            $remaining = $isMax ? 0 : max(0, $nextTarget - $val);
+
+            $tracks[] = [
+                'key' => $meta['key'],
+                'name' => $meta['name'],
+                'description' => $meta['description'],
+                'icon' => $meta['icon'],
+                'unit' => $meta['unit'],
+                'thresholds' => $meta['thresholds'],
+                'value' => $val,
+                'level' => $level,
+                'level_label' => $level === 0 ? 'Belum terbuka' : "Level {$level} · ".self::LEVEL_NAMES[$level],
+                'next_level_num' => $isMax ? 4 : $level + 1,
+                'next_level_name' => $isMax ? self::LEVEL_NAMES[4] : self::LEVEL_NAMES[$level + 1],
+                'next_target' => $nextTarget,
+                'remaining' => $remaining,
+                'pct' => $pct,
+                'is_max' => $isMax,
+            ];
+        }
+
+        return [
+            'earned_levels' => $earnedLevels,
+            'max_levels' => count(self::TIERED_BADGES) * 4,
+            'tracks' => $tracks,
+        ];
+    }
+
     public function seedDefaultBadges(): void
     {
         foreach (self::DEFAULT_BADGES as [$code, $name, $desc, $cat, $tier, $points]) {

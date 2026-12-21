@@ -38,6 +38,8 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">
+        @include('partials.attendance_chart', ['chart' => $chart, 'title' => 'Grafik Kehadiran Lab (14 Hari Terakhir)'])
+
         <section class="sheet overflow-hidden">
             <div class="px-4 py-3.5 border-b border-[#DCE3EA] flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-[#13222E]">Sesi Wi-Fi Aktif Sekarang</h2>

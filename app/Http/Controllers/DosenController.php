@@ -9,6 +9,7 @@ use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
+use App\Services\AchievementService;
 use App\Services\RadiusSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,6 +76,8 @@ class DosenController extends Controller
             ];
         })->values();
 
+        $chart = DailyAttendance::dailyHeadcountChart($approvedStudents->pluck('id')->all(), 14);
+
         return view('dosen.dashboard', compact(
             'supervisor',
             'rule',
@@ -85,11 +88,28 @@ class DosenController extends Controller
             'pendingLeaves',
             'notifications',
             'summary',
-            'attentionStudents'
+            'attentionStudents',
+            'chart'
         ));
     }
 
-    public function studentDetail(Request $request, Student $student): View
+    public function approvals(Request $request): View
+    {
+        $supervisor = $request->user()->supervisor;
+        $students = $supervisor ? $supervisor->students()->with('user')->get() : collect();
+        $approvedIds = $students->where('approval_status', 'approved')->pluck('id');
+        $pendingStudents = $students->where('approval_status', 'pending')->values();
+
+        $pendingLeaves = StudentLeave::with('student.user')
+            ->whereIn('student_id', $approvedIds)
+            ->where('status', 'pending')
+            ->orderBy('date')
+            ->get();
+
+        return view('dosen.approvals', compact('pendingStudents', 'pendingLeaves'));
+    }
+
+    public function studentDetail(Request $request, Student $student, AchievementService $achievementService): View
     {
         $supervisor = $request->user()->supervisor;
         abort_unless($supervisor && $supervisor->students()->where('students.id', $student->id)->exists(), 403);
@@ -116,8 +136,9 @@ class DosenController extends Controller
 
         $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
         $progress = $student->progressSummary();
+        $tieredBadges = $achievementService->tieredProgress($student);
 
-        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'calendar', 'progress'));
+        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'calendar', 'progress', 'tieredBadges'));
     }
 
     public function updateProgress(Request $request, Student $student): RedirectResponse

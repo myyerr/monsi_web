@@ -75,7 +75,7 @@ class MahasiswaController extends Controller
             ->count();
 
         $leaderboard = $achievementService->getWeeklyLeaderboard(5);
-        $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+        $tieredBadges = $achievementService->tieredProgress($student);
         $progress = $student->progressSummary();
 
         return view('mahasiswa.dashboard', compact(
@@ -83,21 +83,44 @@ class MahasiswaController extends Controller
             'rule',
             'liveSession',
             'todayAttendance',
-            'history',
-            'todayDns',
-            'leaves',
             'streak',
-            'stages',
-            'allBadges',
-            'earnedBadgeIds',
             'totalPoints',
             'milestones',
             'notifications',
             'unreadCount',
             'leaderboard',
-            'calendar',
+            'tieredBadges',
             'progress'
         ));
+    }
+
+    public function progressPage(Request $request): View
+    {
+        $student = $request->user()->student()->with('supervisors.user')->firstOrFail();
+        $progress = $student->progressSummary();
+        $stages = Student::STAGES;
+
+        return view('mahasiswa.progress', compact('student', 'progress', 'stages'));
+    }
+
+    public function attendancePage(Request $request): View
+    {
+        $student = $request->user()->student()->firstOrFail();
+        $rule = LabRule::current();
+        $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+
+        $history = DailyAttendance::with('notes.supervisor.user')
+            ->where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(14)
+            ->get();
+
+        $leaves = StudentLeave::where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(10)
+            ->get();
+
+        return view('mahasiswa.attendance', compact('student', 'rule', 'calendar', 'history', 'leaves'));
     }
 
     public function saveLogbook(Request $request, AchievementService $achievementService): RedirectResponse

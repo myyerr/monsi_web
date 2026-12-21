@@ -41,7 +41,9 @@ class AdminController extends Controller
             ->orderByDesc('total_presence_minutes')
             ->get();
 
-        return view('admin.dashboard', compact('rule', 'liveSessions', 'stats', 'pendingStudents', 'todayAttendances'));
+        $chart = DailyAttendance::dailyHeadcountChart(null, 14);
+
+        return view('admin.dashboard', compact('rule', 'liveSessions', 'stats', 'pendingStudents', 'todayAttendances', 'chart'));
     }
 
     public function students(): View

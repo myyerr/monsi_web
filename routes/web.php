@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptivePortalController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +20,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->n
 // Captive Portal (diarahkan dari MikroTik Hotspot)
 Route::get('/portal', [CaptivePortalController::class, 'show'])->name('portal.show');
 Route::post('/portal/login', [CaptivePortalController::class, 'authenticate'])->name('portal.auth');
+
+// Profil & Ganti Password (semua role)
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+});
 
 // Laporan Cetak / PDF & Ekspor CSV (Admin & Dosen)
 Route::middleware(['auth', 'role:admin,dosen'])->prefix('reports')->name('reports.')->group(function () {
@@ -46,6 +53,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 // Dosen Pembimbing Routes
 Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->group(function () {
     Route::get('/', [DosenController::class, 'dashboard'])->name('dashboard');
+    Route::get('/approvals', [DosenController::class, 'approvals'])->name('approvals');
     Route::get('/students/{student}', [DosenController::class, 'studentDetail'])->name('students.show');
     Route::post('/students/{student}/progress', [DosenController::class, 'updateProgress'])->name('students.progress');
     Route::post('/attendances/{attendance}/note', [DosenController::class, 'storeNote'])->name('attendances.note');
@@ -56,6 +64,8 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
 // Mahasiswa Routes
 Route::middleware(['auth', 'role:mahasiswa'])->prefix('mahasiswa')->name('mahasiswa.')->group(function () {
     Route::get('/', [MahasiswaController::class, 'dashboard'])->name('dashboard');
+    Route::get('/progres', [MahasiswaController::class, 'progressPage'])->name('progress');
+    Route::get('/kehadiran', [MahasiswaController::class, 'attendancePage'])->name('attendance');
     Route::post('/logbook', [MahasiswaController::class, 'saveLogbook'])->name('logbook.save');
     Route::post('/stage', [MahasiswaController::class, 'updateStage'])->name('stage.update');
     Route::post('/progress', [MahasiswaController::class, 'updateProgress'])->name('progress.update');

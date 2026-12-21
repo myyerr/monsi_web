@@ -192,4 +192,29 @@ class MonitoringSystemTest extends TestCase
             'password' => 'mahasiswa123',
         ])->assertSessionHasErrors('nim');
     }
+
+    public function test_split_pages_profile_tiered_badges_and_password_sync(): void
+    {
+        $mhs = User::where('email', 'andi@lab.local')->firstOrFail();
+        $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
+
+        $this->actingAs($mhs)->get('/mahasiswa/progres')->assertOk()->assertSee('Progres Skripsi Berbobot');
+        $this->actingAs($mhs)->get('/mahasiswa/kehadiran')->assertOk()->assertSee('Kalender Kehadiran');
+        $this->actingAs($mhs)->get('/profile')->assertOk()->assertSee('Pejuang Pagi')->assertSee('dari 24 level didapat');
+        $this->actingAs($dosen)->get('/dosen/approvals')->assertOk()->assertSee('Persetujuan Bimbingan');
+
+        $this->actingAs($mhs)->post('/profile/password', [
+            'current_password' => 'mahasiswa123',
+            'password' => 'baru1234',
+            'password_confirmation' => 'baru1234',
+        ])->assertRedirect();
+
+        $this->assertTrue(
+            DB::table('radcheck')
+                ->where('username', '20220001')
+                ->where('attribute', 'Cleartext-Password')
+                ->where('value', 'baru1234')
+                ->exists()
+        );
+    }
 }
