@@ -34,8 +34,8 @@ class RadiusSyncService
             $this->upsertRadiusAttribute('radcheck', $student->nim, 'Cleartext-Password', ':=', $plainWifiPassword);
         }
 
-        $maxDevices = max(1, (int) ($student->max_devices ?: $rule->max_devices_per_student));
-        $this->upsertRadiusAttribute('radcheck', $student->nim, 'Simultaneous-Use', ':=', (string) $maxDevices);
+        // Clean up Simultaneous-Use in radcheck (enforced natively by MikroTik Hotspot shared-users)
+        DB::table('radcheck')->where('username', $student->nim)->where('attribute', 'Simultaneous-Use')->delete();
 
         $idleSeconds = max(300, (int) $rule->idle_timeout_minutes * 60);
         $this->upsertRadiusAttribute('radreply', $student->nim, 'Idle-Timeout', ':=', (string) $idleSeconds);

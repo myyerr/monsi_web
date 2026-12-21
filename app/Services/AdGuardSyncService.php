@@ -56,14 +56,15 @@ class AdGuardSyncService
                 continue;
             }
 
-            $timestamp = Carbon::parse($timeRaw);
+            $timestamp = Carbon::parse($timeRaw)->utc();
+            $tsStr = $timestamp->toDateTimeString();
 
             $session = DB::table('radacct')
                 ->where('framedipaddress', $clientIp)
-                ->where('acctstarttime', '<=', $timestamp)
-                ->where(function ($q) use ($timestamp) {
+                ->where('acctstarttime', '<=', $tsStr)
+                ->where(function ($q) use ($tsStr) {
                     $q->whereNull('acctstoptime')
-                        ->orWhere('acctstoptime', '>=', $timestamp);
+                        ->orWhere('acctstoptime', '>=', $tsStr);
                 })
                 ->orderByDesc('acctstarttime')
                 ->first();
@@ -74,7 +75,7 @@ class AdGuardSyncService
 
             $student = $studentsByNim->get($session->username);
             $category = $this->classifyDomain($domain, $categories);
-            $dateStr = $timestamp->toDateString();
+            $dateStr = $timestamp->copy()->setTimezone('Asia/Jakarta')->toDateString();
 
             $existing = DnsActivityLog::where('student_id', $student->id)
                 ->whereDate('date', $dateStr)
@@ -82,6 +83,9 @@ class AdGuardSyncService
                 ->first();
 
             if ($existing) {
+                if ($existing->last_seen_at && $timestamp->lte($existing->last_seen_at)) {
+                    continue;
+                }
                 $existing->increment('hit_count');
                 $existing->update([
                     'framed_ip' => $clientIp,
