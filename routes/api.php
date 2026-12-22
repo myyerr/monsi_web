@@ -14,6 +14,8 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/dashboard', [DosenApiController::class, 'dashboard']);
         Route::get('/live-lab', [DosenApiController::class, 'liveLab']);
         Route::get('/students', [DosenApiController::class, 'students']);
+        Route::get('/pending-students', [DosenApiController::class, 'pendingStudents']);
+        Route::post('/students/{student}/decide', [DosenApiController::class, 'decideStudent']);
         Route::get('/students/{student}/history', [DosenApiController::class, 'studentHistory']);
         Route::post('/attendances/{attendance}/note', [DosenApiController::class, 'storeNote']);
         Route::get('/leaves', [DosenApiController::class, 'leaves']);

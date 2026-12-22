@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppNotification;
 use App\Models\Student;
 use App\Models\Supervisor;
 use App\Models\User;
@@ -97,6 +98,17 @@ class AuthController extends Controller
         ]);
 
         $student->supervisors()->attach($data['supervisor_id'], ['role' => 'pembimbing_1']);
+
+        $supervisor = Supervisor::find($data['supervisor_id']);
+        if ($supervisor) {
+            AppNotification::create([
+                'user_id' => $supervisor->user_id,
+                'type' => 'new_registration',
+                'title' => "Pendaftaran Baru: {$user->name}",
+                'body' => "{$user->name} ({$student->nim}) mendaftar sebagai mahasiswa bimbingan dan menunggu persetujuan Wi-Fi lab.",
+                'payload' => ['student_id' => $student->id, 'nim' => $student->nim],
+            ]);
+        }
 
         // Store initial cleartext password only after approval; keep login available to check status
         Auth::login($user);

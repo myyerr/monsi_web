@@ -112,6 +112,20 @@ class MonitoringSystemTest extends TestCase
             ->getJson('/api/dosen/leaves')
             ->assertOk()
             ->assertJsonStructure(['data']);
+
+        $pendingStudent = Student::where('approval_status', 'pending')->firstOrFail();
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/pending-students')
+            ->assertOk()
+            ->assertJsonFragment(['nim' => $pendingStudent->nim]);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson("/api/dosen/students/{$pendingStudent->id}/decide", ['decision' => 'approved'])
+            ->assertOk()
+            ->assertJsonFragment(['approval_status' => 'approved']);
+
+        $this->assertEquals('approved', $pendingStudent->fresh()->approval_status);
     }
 
     public function test_stage_advance_awards_badge_and_notifies_peer_students(): void

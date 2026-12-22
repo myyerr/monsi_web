@@ -32,6 +32,10 @@ class DosenApiController extends Controller
             ->where('status', 'pending')
             ->count();
 
+        $pendingStudents = $supervisor
+            ? $supervisor->students()->where('approval_status', 'pending')->count()
+            : 0;
+
         return response()->json([
             'rule' => [
                 'min_presence_minutes' => $rule->min_presence_minutes,
@@ -43,6 +47,7 @@ class DosenApiController extends Controller
                 'hadir_penuh' => $students->filter(fn ($s) => $s->attendances->first()?->status === 'hadir_penuh')->count(),
                 'kurang_jam' => $students->filter(fn ($s) => $s->attendances->first()?->status === 'kurang_jam')->count(),
                 'pending_leaves' => $pendingLeaves,
+                'pending_students' => $pendingStudents,
             ],
         ]);
     }
@@ -102,6 +107,66 @@ class DosenApiController extends Controller
         });
 
         return response()->json(['data' => $data]);
+    }
+
+    public function pendingStudents(Request $request): JsonResponse
+    {
+        $supervisor = $request->user()->supervisor;
+        $items = $supervisor
+            ? $supervisor->students()
+                ->where('approval_status', 'pending')
+                ->with('user')
+                ->latest()
+                ->get()
+                ->map(fn (Student $st) => [
+                    'id' => $st->id,
+                    'nim' => $st->nim,
+                    'name' => $st->user->name,
+                    'email' => $st->user->email,
+                    'prodi' => $st->prodi,
+                    'angkatan' => $st->angkatan,
+                    'thesis_title' => $st->thesis_title,
+                    'created_at' => $st->created_at?->toIso8601String(),
+                ])
+            : collect();
+
+        return response()->json(['data' => $items]);
+    }
+
+    public function decideStudent(Request $request, Student $student, RadiusSyncService $radiusService): JsonResponse
+    {
+        $supervisor = $request->user()->supervisor;
+        if (! $supervisor || ! $supervisor->students()->where('students.id', $student->id)->exists()) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $data = $request->validate(['decision' => ['required', 'in:approved,rejected']]);
+
+        if ($data['decision'] === 'approved') {
+            $student->update([
+                'approval_status' => 'approved',
+                'wifi_active' => true,
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+            ]);
+            $radiusService->syncStudent($student, $student->nim);
+
+            return response()->json([
+                'message' => "Mahasiswa {$student->user->name} disetujui. Password awal Wi-Fi: {$student->nim}.",
+                'approval_status' => 'approved',
+            ]);
+        }
+
+        $student->update([
+            'approval_status' => 'rejected',
+            'wifi_active' => false,
+        ]);
+        $radiusService->syncStudent($student);
+
+        return response()->json([
+            'message' => "Pendaftaran {$student->user->name} ditolak.",
+            'approval_status' => 'rejected',
+        ]);
     }
 
     public function studentHistory(Request $request, Student $student): JsonResponse
