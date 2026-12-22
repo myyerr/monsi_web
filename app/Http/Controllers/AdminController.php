@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -48,17 +49,48 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('rule', 'liveSessions', 'stats', 'pendingStudents', 'todayAttendances', 'chart'));
     }
 
-    public function students(): View
+    public function students(Request $request): View
     {
-        $students = Student::with(['user', 'supervisors.user'])
-            ->orderByRaw("CASE WHEN approval_status = 'pending' THEN 0 ELSE 1 END")
+        $statusFilter = (string) $request->query('status', '');
+        $prodiFilter = (string) $request->query('prodi', '');
+        $search = trim((string) $request->query('q', ''));
+
+        $query = Student::with(['user', 'supervisors.user']);
+
+        if ($statusFilter === 'pending') {
+            $query->where('approval_status', 'pending');
+        } elseif (array_key_exists($statusFilter, Student::ACADEMIC_STATUSES)) {
+            $query->where('approval_status', '!=', 'pending')
+                ->where('academic_status', $statusFilter);
+        }
+
+        if ($prodiFilter !== '' && in_array($prodiFilter, Student::PRODI_LIST, true)) {
+            $query->where('prodi', $prodiFilter);
+        }
+
+        if ($search !== '') {
+            $needle = '%'.mb_strtolower($search).'%';
+            $query->where(function ($q) use ($needle) {
+                $q->whereRaw('LOWER(nim) LIKE ?', [$needle])
+                    ->orWhereHas('user', fn ($u) => $u->whereRaw('LOWER(name) LIKE ? OR LOWER(email) LIKE ?', [$needle, $needle]));
+            });
+        }
+
+        $students = $query
+            ->orderByRaw("CASE
+                WHEN approval_status = 'pending' THEN 0
+                WHEN academic_status = 'aktif' THEN 1
+                WHEN academic_status = 'cuti' THEN 2
+                WHEN academic_status = 'lulus' THEN 3
+                ELSE 4 END")
             ->orderBy('nim')
             ->get();
+
         $supervisors = Supervisor::with('user')
             ->whereHas('user', fn ($q) => $q->where('is_active', true))
             ->get();
 
-        return view('admin.students', compact('students', 'supervisors'));
+        return view('admin.students', compact('students', 'supervisors', 'statusFilter', 'prodiFilter', 'search'));
     }
 
     public function storeStudent(Request $request, RadiusSyncService $radiusService): RedirectResponse
@@ -183,6 +215,69 @@ class AdminController extends Controller
         return back()->with('status', "Daftar MAC perangkat {$student->nim} direset.");
     }
 
+    public function updateStudent(Request $request, Student $student, RadiusSyncService $radiusService): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'nim' => ['required', 'string', 'max:30', Rule::unique('students', 'nim')->ignore($student->id)],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($student->user_id)],
+            'prodi' => ['required', Rule::in(Student::PRODI_LIST)],
+            'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
+            'thesis_title' => ['nullable', 'string', 'max:255'],
+            'supervisor_id' => ['nullable', 'exists:supervisors,id'],
+            'max_devices' => ['required', 'integer', 'min:1', 'max:5'],
+        ]);
+
+        $oldNim = $student->nim;
+        $newNim = trim($data['nim']);
+
+        DB::transaction(function () use ($student, $data, $newNim) {
+            $student->user->update([
+                'name' => trim($data['name']),
+                'email' => strtolower(trim($data['email'])),
+            ]);
+
+            $student->update([
+                'nim' => $newNim,
+                'prodi' => $data['prodi'],
+                'angkatan' => $data['angkatan'],
+                'thesis_title' => ($data['thesis_title'] ?? null) ?: null,
+                'max_devices' => $data['max_devices'],
+            ]);
+
+            if (! empty($data['supervisor_id'])) {
+                $student->supervisors()->sync([$data['supervisor_id'] => ['role' => 'pembimbing_1']]);
+            }
+        });
+
+        if ($oldNim !== $newNim && Schema::hasTable('radcheck')) {
+            DB::table('radcheck')->where('username', $oldNim)->update(['username' => $newNim]);
+            if (Schema::hasTable('radreply')) {
+                DB::table('radreply')->where('username', $oldNim)->update(['username' => $newNim]);
+            }
+        }
+        $radiusService->syncStudent($student->fresh());
+
+        return back()->with('status', "Data mahasiswa {$data['name']} ({$newNim}) diperbarui.");
+    }
+
+    public function destroyStudent(Student $student): RedirectResponse
+    {
+        $name = $student->user->name;
+        $nim = $student->nim;
+
+        if (Schema::hasTable('radcheck')) {
+            DB::table('radcheck')->where('username', $nim)->delete();
+        }
+        if (Schema::hasTable('radreply')) {
+            DB::table('radreply')->where('username', $nim)->delete();
+        }
+
+        $student->user->delete();
+
+        return back()->with('status', "Akun mahasiswa {$name} ({$nim}) dan akses Wi-Fi berhasil dihapus.");
+    }
+
     public function supervisors(): View
     {
         $supervisors = Supervisor::with('user')
@@ -249,6 +344,40 @@ class AdminController extends Controller
         ]);
 
         return back()->with('status', "Password baru {$supervisor->user->name} ({$supervisor->user->email}): {$newPass}. Catat dan berikan ke dosen.");
+    }
+
+    public function updateSupervisor(Request $request, Supervisor $supervisor): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($supervisor->user_id)],
+            'nidn' => ['nullable', 'string', 'max:30', Rule::unique('supervisors', 'nidn')->ignore($supervisor->id)],
+            'department' => ['required', Rule::in(Student::PRODI_LIST)],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        DB::transaction(function () use ($supervisor, $data) {
+            $supervisor->user->update([
+                'name' => trim($data['name']),
+                'email' => strtolower(trim($data['email'])),
+            ]);
+
+            $supervisor->update([
+                'nidn' => ($data['nidn'] ?? null) ?: null,
+                'department' => $data['department'],
+                'phone' => ($data['phone'] ?? null) ?: null,
+            ]);
+        });
+
+        return back()->with('status', "Data dosen {$data['name']} diperbarui.");
+    }
+
+    public function destroySupervisor(Supervisor $supervisor): RedirectResponse
+    {
+        $name = $supervisor->user->name;
+        $supervisor->user->delete();
+
+        return back()->with('status', "Akun dosen {$name} berhasil dihapus.");
     }
 
     public function rules(): View

@@ -261,5 +261,48 @@ class MonitoringSystemTest extends TestCase
             'identifier' => 'hendra@lab.local',
             'password' => 'dosen999',
         ])->assertSessionHasErrors('identifier');
+
+        // Edit & delete supervisor
+        $this->actingAs($admin)
+            ->put("/admin/supervisors/{$sup->id}", [
+                'name' => 'Dr. Hendra Updated',
+                'email' => 'hendra@lab.local',
+                'nidn' => '',
+                'department' => 'Teknik Elektro',
+                'phone' => '081234',
+            ])
+            ->assertRedirect();
+        $this->assertEquals('Teknik Elektro', $sup->fresh()->department);
+
+        $this->actingAs($admin)->delete("/admin/supervisors/{$sup->id}")->assertRedirect();
+        $this->assertNull(User::where('email', 'hendra@lab.local')->first());
+
+        // Student filter, status ordering (aktif -> cuti -> lulus), edit & delete
+        $st1 = Student::where('nim', '20220001')->firstOrFail();
+        $st2 = Student::where('nim', '20220002')->firstOrFail();
+        $st1->update(['academic_status' => 'lulus', 'wifi_active' => false]);
+        $st2->update(['academic_status' => 'cuti', 'wifi_active' => false]);
+
+        $this->actingAs($admin)
+            ->get('/admin/students?status=lulus')
+            ->assertOk()
+            ->assertSee('20220001')
+            ->assertDontSee('20220002');
+
+        $this->actingAs($admin)
+            ->put("/admin/students/{$st1->id}", [
+                'name' => 'Andi Pratama Updated',
+                'nim' => '20220001',
+                'email' => $st1->user->email,
+                'prodi' => 'Teknik Informatika',
+                'angkatan' => 2022,
+                'max_devices' => 2,
+            ])
+            ->assertRedirect();
+        $this->assertEquals('Teknik Informatika', $st1->fresh()->prodi);
+
+        $this->actingAs($admin)->delete("/admin/students/{$st1->id}")->assertRedirect();
+        $this->assertNull(Student::where('nim', '20220001')->first());
+        $this->assertFalse(DB::table('radcheck')->where('username', '20220001')->exists());
     }
 }

@@ -39,12 +39,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/sync', [AdminController::class, 'triggerSync'])->name('sync');
     Route::get('/students', [AdminController::class, 'students'])->name('students');
     Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
+    Route::put('/students/{student}', [AdminController::class, 'updateStudent'])->name('students.update');
+    Route::delete('/students/{student}', [AdminController::class, 'destroyStudent'])->name('students.destroy');
     Route::post('/students/{student}/approve', [AdminController::class, 'approveStudent'])->name('students.approve');
     Route::post('/students/{student}/toggle-wifi', [AdminController::class, 'toggleWifi'])->name('students.toggle-wifi');
     Route::post('/students/{student}/academic-status', [AdminController::class, 'updateAcademicStatus'])->name('students.academic-status');
     Route::post('/students/{student}/reset-macs', [AdminController::class, 'resetMacs'])->name('students.reset-macs');
     Route::get('/supervisors', [AdminController::class, 'supervisors'])->name('supervisors');
     Route::post('/supervisors', [AdminController::class, 'storeSupervisor'])->name('supervisors.store');
+    Route::put('/supervisors/{supervisor}', [AdminController::class, 'updateSupervisor'])->name('supervisors.update');
+    Route::delete('/supervisors/{supervisor}', [AdminController::class, 'destroySupervisor'])->name('supervisors.destroy');
     Route::post('/supervisors/{supervisor}/toggle', [AdminController::class, 'toggleSupervisor'])->name('supervisors.toggle');
     Route::post('/supervisors/{supervisor}/reset-password', [AdminController::class, 'resetSupervisorPassword'])->name('supervisors.reset-password');
     Route::get('/rules', [AdminController::class, 'rules'])->name('rules');

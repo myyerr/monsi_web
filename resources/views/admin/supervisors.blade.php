@@ -52,7 +52,31 @@
                                         @csrf
                                         <button type="submit" class="btn-secondary text-xs py-1 px-2">Reset Password</button>
                                     </form>
+                                    <form method="POST" action="{{ route('admin.supervisors.destroy', $sup) }}" onsubmit="return confirm('Hapus permanen akun dosen {{ $sup->user->name }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="text-xs py-1 px-2 rounded-lg border border-[#FDA4AF] text-[#BE123C] hover:bg-[#FFE4E6]">Hapus</button>
+                                    </form>
                                 </div>
+                                <details class="mt-2">
+                                    <summary class="text-[11px] font-medium text-[#0F766E] cursor-pointer">Edit data</summary>
+                                    <form method="POST" action="{{ route('admin.supervisors.update', $sup) }}" class="mt-2 p-2.5 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] space-y-2 min-w-[220px]">
+                                        @csrf
+                                        @method('PUT')
+                                        <input name="name" type="text" value="{{ $sup->user->name }}" required class="field text-xs py-1" placeholder="Nama lengkap">
+                                        <input name="email" type="email" value="{{ $sup->user->email }}" required class="field text-xs py-1" placeholder="Email">
+                                        <div class="grid grid-cols-2 gap-1.5">
+                                            <input name="nidn" type="text" value="{{ $sup->nidn }}" class="field text-xs py-1 font-mono-data" placeholder="NIDN">
+                                            <input name="phone" type="text" value="{{ $sup->phone }}" class="field text-xs py-1 font-mono-data" placeholder="No. HP">
+                                        </div>
+                                        <select name="department" required class="field text-xs py-1">
+                                            @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                                                <option value="{{ $prodi }}" @selected($sup->department === $prodi)>{{ $prodi }}</option>
+                                            @endforeach
+                                        </select>
+                                        <button type="submit" class="btn-primary text-xs py-1 w-full">Simpan Perubahan</button>
+                                    </form>
+                                </details>
                             </td>
                         </tr>
                     @empty
