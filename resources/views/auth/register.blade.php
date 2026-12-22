@@ -43,14 +43,24 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-medium mb-1">Dosen pembimbing</label>
-                <select name="supervisor_id" required class="field">
-                    <option value="">Pilih dosen pembimbing</option>
-                    @foreach($supervisors as $sup)
-                        <option value="{{ $sup->id }}" @selected(old('supervisor_id') == $sup->id)>{{ $sup->user->name }}</option>
-                    @endforeach
-                </select>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-xs font-medium mb-1">Program studi</label>
+                    <select name="prodi" required class="field">
+                        @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                            <option value="{{ $prodi }}" @selected(old('prodi') === $prodi)>{{ $prodi }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium mb-1">Dosen pembimbing</label>
+                    <select name="supervisor_id" required class="field">
+                        <option value="">Pilih dosen pembimbing</option>
+                        @foreach($supervisors as $sup)
+                            <option value="{{ $sup->id }}" @selected(old('supervisor_id') == $sup->id)>{{ $sup->user->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
 
             <div>

@@ -226,8 +226,8 @@ class MonitoringSystemTest extends TestCase
             ->post('/admin/supervisors', [
                 'name' => 'Dr. Hendra Wijaya, M.T.',
                 'email' => 'hendra@lab.local',
-                'nidn' => '0011223344',
-                'department' => 'Sistem Informasi',
+                'nidn' => '',
+                'department' => 'Teknik Informatika',
                 'password' => 'dosen999',
             ])
             ->assertRedirect();

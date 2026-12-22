@@ -22,6 +22,15 @@ class Student extends Model
         'lulus_sidang' => 'Lulus Sidang Skripsi',
     ];
 
+    public const PRODI_LIST = [
+        'Teknik Informatika',
+        'Sistem Informasi',
+        'Teknik Industri',
+        'Teknik Mesin',
+        'Teknik Mekatronika',
+        'Teknik Elektro',
+    ];
+
     public const ACADEMIC_STATUSES = [
         'aktif' => 'Aktif',
         'cuti' => 'Cuti',

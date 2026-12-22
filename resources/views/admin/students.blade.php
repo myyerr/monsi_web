@@ -109,6 +109,14 @@
                 <input name="email" type="email" required class="field">
             </div>
             <div>
+                <label class="block text-xs font-medium mb-1">Program studi</label>
+                <select name="prodi" required class="field">
+                    @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                        <option value="{{ $prodi }}">{{ $prodi }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
                 <label class="block text-xs font-medium mb-1">Dosen pembimbing</label>
                 <select name="supervisor_id" required class="field">
                     @foreach($supervisors as $sup)

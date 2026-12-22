@@ -12,7 +12,9 @@ use App\Services\AdGuardSyncService;
 use App\Services\RadiusSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AdminController extends Controller
@@ -65,6 +67,7 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'nim' => ['required', 'string', 'max:30', 'unique:students,nim'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'prodi' => ['nullable', Rule::in(Student::PRODI_LIST)],
             'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
             'thesis_title' => ['nullable', 'string', 'max:255'],
             'supervisor_id' => ['required', 'exists:supervisors,id'],
@@ -72,30 +75,35 @@ class AdminController extends Controller
             'max_devices' => ['required', 'integer', 'min:1', 'max:5'],
         ]);
 
-        $user = User::create([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'password' => Hash::make($data['wifi_password']),
-            'role' => 'mahasiswa',
-            'is_active' => true,
-            'must_change_password' => true,
-        ]);
+        $student = DB::transaction(function () use ($request, $data) {
+            $user = User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['wifi_password']),
+                'role' => 'mahasiswa',
+                'is_active' => true,
+                'must_change_password' => true,
+            ]);
 
-        $student = Student::create([
-            'user_id' => $user->id,
-            'nim' => trim($data['nim']),
-            'prodi' => 'Sistem Informasi',
-            'angkatan' => $data['angkatan'],
-            'thesis_title' => $data['thesis_title'] ?? null,
-            'current_stage' => 'proposal',
-            'approval_status' => 'approved',
-            'wifi_active' => true,
-            'max_devices' => $data['max_devices'],
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
-        ]);
+            $student = Student::create([
+                'user_id' => $user->id,
+                'nim' => trim($data['nim']),
+                'prodi' => $data['prodi'] ?? Student::PRODI_LIST[0],
+                'angkatan' => $data['angkatan'],
+                'thesis_title' => $data['thesis_title'] ?? null,
+                'current_stage' => 'proposal',
+                'approval_status' => 'approved',
+                'wifi_active' => true,
+                'max_devices' => $data['max_devices'],
+                'approved_by' => $request->user()->id,
+                'approved_at' => now(),
+            ]);
 
-        $student->supervisors()->attach($data['supervisor_id'], ['role' => 'pembimbing_1']);
+            $student->supervisors()->attach($data['supervisor_id'], ['role' => 'pembimbing_1']);
+
+            return $student;
+        });
+
         $radiusService->syncStudent($student, $data['wifi_password']);
 
         return back()->with('status', "Mahasiswa {$data['name']} ({$data['nim']}) ditambahkan dan akun Wi-Fi disinkronkan ke FreeRADIUS.");
@@ -191,26 +199,30 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'nidn' => ['nullable', 'string', 'max:30', 'unique:supervisors,nidn'],
-            'department' => ['nullable', 'string', 'max:100'],
+            'department' => ['required', Rule::in(Student::PRODI_LIST)],
             'phone' => ['nullable', 'string', 'max:30'],
             'password' => ['required', 'string', 'min:6'],
         ]);
 
-        $user = User::create([
-            'name' => trim($data['name']),
-            'email' => strtolower(trim($data['email'])),
-            'password' => Hash::make($data['password']),
-            'role' => 'dosen',
-            'is_active' => true,
-            'must_change_password' => true,
-        ]);
+        $user = DB::transaction(function () use ($data) {
+            $user = User::create([
+                'name' => trim($data['name']),
+                'email' => strtolower(trim($data['email'])),
+                'password' => Hash::make($data['password']),
+                'role' => 'dosen',
+                'is_active' => true,
+                'must_change_password' => true,
+            ]);
 
-        Supervisor::create([
-            'user_id' => $user->id,
-            'nidn' => ($data['nidn'] ?? null) ?: null,
-            'department' => ($data['department'] ?? null) ?: 'Sistem Informasi',
-            'phone' => ($data['phone'] ?? null) ?: null,
-        ]);
+            Supervisor::create([
+                'user_id' => $user->id,
+                'nidn' => ($data['nidn'] ?? null) ?: null,
+                'department' => $data['department'],
+                'phone' => ($data['phone'] ?? null) ?: null,
+            ]);
+
+            return $user;
+        });
 
         return back()->with('status', "Dosen {$user->name} ditambahkan. Login: {$user->email} / {$data['password']}.");
     }

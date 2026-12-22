@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -68,6 +69,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'nim' => ['required', 'string', 'max:30', 'unique:students,nim'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'prodi' => ['nullable', Rule::in(Student::PRODI_LIST)],
             'angkatan' => ['required', 'integer', 'min:2018', 'max:2030'],
             'thesis_title' => ['nullable', 'string', 'max:255'],
             'supervisor_id' => ['required', 'exists:supervisors,id'],
@@ -85,7 +87,7 @@ class AuthController extends Controller
         $student = Student::create([
             'user_id' => $user->id,
             'nim' => trim($data['nim']),
-            'prodi' => 'Sistem Informasi',
+            'prodi' => $data['prodi'] ?? Student::PRODI_LIST[0],
             'angkatan' => $data['angkatan'],
             'thesis_title' => $data['thesis_title'] ?? null,
             'current_stage' => 'proposal',

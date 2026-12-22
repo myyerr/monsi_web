@@ -89,7 +89,11 @@
             </div>
             <div>
                 <label class="block text-xs font-medium mb-1">Program studi</label>
-                <input name="department" type="text" value="Sistem Informasi" class="field">
+                <select name="department" required class="field">
+                    @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                        <option value="{{ $prodi }}" @selected(old('department') === $prodi)>{{ $prodi }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
                 <label class="block text-xs font-medium mb-1">Password awal</label>
