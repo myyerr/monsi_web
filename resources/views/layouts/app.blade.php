@@ -36,6 +36,7 @@
                     @if($user->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Ringkasan Lab</a>
                         <a href="{{ route('admin.students') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.students') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Mahasiswa &amp; Wi-Fi</a>
+                        <a href="{{ route('admin.supervisors') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.supervisors*') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Dosen Pembimbing</a>
                         <a href="{{ route('admin.rules') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.rules') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Aturan Jam Lab</a>
                         <a href="{{ route('admin.domains') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('admin.domains') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Kategori Domain</a>
                         <a href="{{ route('reports.index') }}" class="block px-3 py-2 rounded-lg font-medium {{ request()->routeIs('reports.*') ? 'bg-[#E6F4F1] text-[#0F766E]' : 'text-[#526575] hover:bg-[#F5F7F9]' }}">Laporan &amp; Cetak</a>
@@ -114,6 +115,7 @@
                 @if($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.dashboard') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Lab</a>
                     <a href="{{ route('admin.students') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.students') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Mhs</a>
+                    <a href="{{ route('admin.supervisors') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.supervisors*') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Dosen</a>
                     <a href="{{ route('admin.rules') }}" class="px-2 py-1 font-medium {{ request()->routeIs('admin.rules') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Aturan</a>
                     <a href="{{ route('reports.index') }}" class="px-2 py-1 font-medium {{ request()->routeIs('reports.*') ? 'text-[#0F766E]' : 'text-[#526575]' }}">Laporan</a>
                 @elseif($user->isDosen())

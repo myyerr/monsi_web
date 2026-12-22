@@ -217,4 +217,35 @@ class MonitoringSystemTest extends TestCase
                 ->exists()
         );
     }
+
+    public function test_admin_can_manage_supervisors(): void
+    {
+        $admin = User::where('email', 'admin@lab.local')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post('/admin/supervisors', [
+                'name' => 'Dr. Hendra Wijaya, M.T.',
+                'email' => 'hendra@lab.local',
+                'nidn' => '0011223344',
+                'department' => 'Sistem Informasi',
+                'password' => 'dosen999',
+            ])
+            ->assertRedirect();
+
+        $supUser = User::where('email', 'hendra@lab.local')->firstOrFail();
+        $sup = $supUser->supervisor;
+        $this->assertNotNull($sup);
+
+        $this->actingAs($admin)->get('/admin/supervisors')->assertOk()->assertSee('Dr. Hendra Wijaya, M.T.');
+
+        // Deactivate supervisor blocks login
+        $this->actingAs($admin)->post("/admin/supervisors/{$sup->id}/toggle")->assertRedirect();
+        $this->assertFalse($supUser->fresh()->is_active);
+
+        $this->post('/logout');
+        $this->post('/login', [
+            'identifier' => 'hendra@lab.local',
+            'password' => 'dosen999',
+        ])->assertSessionHasErrors('identifier');
+    }
 }

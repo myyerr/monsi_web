@@ -52,7 +52,9 @@ class AdminController extends Controller
             ->orderByRaw("CASE WHEN approval_status = 'pending' THEN 0 ELSE 1 END")
             ->orderBy('nim')
             ->get();
-        $supervisors = Supervisor::with('user')->get();
+        $supervisors = Supervisor::with('user')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->get();
 
         return view('admin.students', compact('students', 'supervisors'));
     }
@@ -171,6 +173,70 @@ class AdminController extends Controller
         $student->update(['registered_macs' => []]);
 
         return back()->with('status', "Daftar MAC perangkat {$student->nim} direset.");
+    }
+
+    public function supervisors(): View
+    {
+        $supervisors = Supervisor::with('user')
+            ->withCount('students')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('admin.supervisors', compact('supervisors'));
+    }
+
+    public function storeSupervisor(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:150', 'unique:users,email'],
+            'nidn' => ['nullable', 'string', 'max:30', 'unique:supervisors,nidn'],
+            'department' => ['nullable', 'string', 'max:100'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:6'],
+        ]);
+
+        $user = User::create([
+            'name' => trim($data['name']),
+            'email' => strtolower(trim($data['email'])),
+            'password' => Hash::make($data['password']),
+            'role' => 'dosen',
+            'is_active' => true,
+            'must_change_password' => true,
+        ]);
+
+        Supervisor::create([
+            'user_id' => $user->id,
+            'nidn' => ($data['nidn'] ?? null) ?: null,
+            'department' => ($data['department'] ?? null) ?: 'Sistem Informasi',
+            'phone' => ($data['phone'] ?? null) ?: null,
+        ]);
+
+        return back()->with('status', "Dosen {$user->name} ditambahkan. Login: {$user->email} / {$data['password']}.");
+    }
+
+    public function toggleSupervisor(Supervisor $supervisor): RedirectResponse
+    {
+        $user = $supervisor->user;
+        $user->update(['is_active' => ! $user->is_active]);
+        $state = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+
+        return back()->with('status', "Akun dosen {$user->name} {$state}.");
+    }
+
+    public function resetSupervisorPassword(Request $request, Supervisor $supervisor): RedirectResponse
+    {
+        $data = $request->validate([
+            'new_password' => ['nullable', 'string', 'min:6', 'max:50'],
+        ]);
+
+        $newPass = ($data['new_password'] ?? null) ?: 'dosen'.random_int(1000, 9999);
+        $supervisor->user->update([
+            'password' => Hash::make($newPass),
+            'must_change_password' => true,
+        ]);
+
+        return back()->with('status', "Password baru {$supervisor->user->name} ({$supervisor->user->email}): {$newPass}. Catat dan berikan ke dosen.");
     }
 
     public function rules(): View

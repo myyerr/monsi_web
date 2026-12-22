@@ -43,6 +43,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/students/{student}/toggle-wifi', [AdminController::class, 'toggleWifi'])->name('students.toggle-wifi');
     Route::post('/students/{student}/academic-status', [AdminController::class, 'updateAcademicStatus'])->name('students.academic-status');
     Route::post('/students/{student}/reset-macs', [AdminController::class, 'resetMacs'])->name('students.reset-macs');
+    Route::get('/supervisors', [AdminController::class, 'supervisors'])->name('supervisors');
+    Route::post('/supervisors', [AdminController::class, 'storeSupervisor'])->name('supervisors.store');
+    Route::post('/supervisors/{supervisor}/toggle', [AdminController::class, 'toggleSupervisor'])->name('supervisors.toggle');
+    Route::post('/supervisors/{supervisor}/reset-password', [AdminController::class, 'resetSupervisorPassword'])->name('supervisors.reset-password');
     Route::get('/rules', [AdminController::class, 'rules'])->name('rules');
     Route::put('/rules', [AdminController::class, 'updateRules'])->name('rules.update');
     Route::get('/domains', [AdminController::class, 'domains'])->name('domains');

@@ -55,7 +55,9 @@ class AuthController extends Controller
 
     public function showRegister(): View
     {
-        $supervisors = Supervisor::with('user')->get();
+        $supervisors = Supervisor::with('user')
+            ->whereHas('user', fn ($q) => $q->where('is_active', true))
+            ->get();
 
         return view('auth.register', compact('supervisors'));
     }
