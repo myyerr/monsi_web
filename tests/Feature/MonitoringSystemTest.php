@@ -91,7 +91,12 @@ class MonitoringSystemTest extends TestCase
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/dosen/dashboard')
             ->assertOk()
-            ->assertJsonStructure(['rule', 'summary' => ['total_students', 'online_now', 'hadir_penuh']]);
+            ->assertJsonStructure(['rule', 'summary' => ['total_students', 'online_now', 'hadir_penuh'], 'calendar' => ['month', 'cells']]);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/dosen/students/{$student->id}/history?range=week")
+            ->assertOk()
+            ->assertJsonStructure(['student', 'line_chart' => ['range', 'points'], 'attendances', 'dns_summary']);
 
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/dosen/live-lab')

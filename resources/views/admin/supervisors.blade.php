@@ -4,7 +4,7 @@
 @section('content')
 <div class="mb-6">
     <h1 class="text-xl font-bold text-[#13222E]">Dosen Pembimbing</h1>
-    <p class="text-xs text-[#526575] mt-0.5">Kelola akun dosen untuk web dan APK Android. Dosen yang aktif otomatis muncul di pilihan pembimbing saat pendaftaran mahasiswa.</p>
+    <p class="text-xs text-[#526575] mt-0.5">Kelola akun dosen untuk web dan APK Android. Dosen aktif otomatis muncul di pilihan pembimbing saat pendaftaran mahasiswa.</p>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -19,7 +19,7 @@
                         <th class="px-4 py-2.5 font-semibold">Dosen</th>
                         <th class="px-4 py-2.5 font-semibold text-right">Bimbingan</th>
                         <th class="px-4 py-2.5 font-semibold">Status</th>
-                        <th class="px-4 py-2.5 font-semibold">Aksi</th>
+                        <th class="px-4 py-2.5 font-semibold text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#DCE3EA]">
@@ -41,42 +41,73 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex items-center justify-center gap-1.5">
+                                    <button type="button" title="Edit dosen" onclick="document.getElementById('edit-sup-{{ $sup->id }}').showModal()" class="w-8 h-8 rounded-md bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    </button>
                                     <form method="POST" action="{{ route('admin.supervisors.toggle', $sup) }}">
                                         @csrf
-                                        <button type="submit" class="btn-secondary text-xs py-1 px-2">
-                                            {{ $sup->user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        <button type="submit" title="{{ $sup->user->is_active ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" class="w-8 h-8 rounded-md {{ $sup->user->is_active ? 'bg-[#64748B] hover:bg-[#475569]' : 'bg-[#0F766E] hover:bg-[#0D665F]' }} text-white inline-flex items-center justify-center">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.supervisors.reset-password', $sup) }}" onsubmit="return confirm('Reset password {{ $sup->user->name }}?')">
                                         @csrf
-                                        <button type="submit" class="btn-secondary text-xs py-1 px-2">Reset Password</button>
+                                        <button type="submit" title="Reset password" class="w-8 h-8 rounded-md bg-[#D97706] hover:bg-[#B45309] text-white inline-flex items-center justify-center">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                                        </button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.supervisors.destroy', $sup) }}" onsubmit="return confirm('Hapus permanen akun dosen {{ $sup->user->name }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-xs py-1 px-2 rounded-lg border border-[#FDA4AF] text-[#BE123C] hover:bg-[#FFE4E6]">Hapus</button>
+                                        <button type="submit" title="Hapus akun" class="w-8 h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white inline-flex items-center justify-center">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        </button>
                                     </form>
                                 </div>
-                                <details class="mt-2">
-                                    <summary class="text-[11px] font-medium text-[#0F766E] cursor-pointer">Edit data</summary>
-                                    <form method="POST" action="{{ route('admin.supervisors.update', $sup) }}" class="mt-2 p-2.5 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] space-y-2 min-w-[220px]">
-                                        @csrf
-                                        @method('PUT')
-                                        <input name="name" type="text" value="{{ $sup->user->name }}" required class="field text-xs py-1" placeholder="Nama lengkap">
-                                        <input name="email" type="email" value="{{ $sup->user->email }}" required class="field text-xs py-1" placeholder="Email">
-                                        <div class="grid grid-cols-2 gap-1.5">
-                                            <input name="nidn" type="text" value="{{ $sup->nidn }}" class="field text-xs py-1 font-mono-data" placeholder="NIDN">
-                                            <input name="phone" type="text" value="{{ $sup->phone }}" class="field text-xs py-1 font-mono-data" placeholder="No. HP">
+
+                                <dialog id="edit-sup-{{ $sup->id }}" class="rounded-xl p-0 border border-[#DCE3EA] shadow-xl w-full max-w-md m-auto">
+                                    <div class="p-5">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h3 class="text-sm font-bold text-[#13222E]">Edit Dosen</h3>
+                                            <button type="button" onclick="this.closest('dialog').close()" class="text-[#526575] hover:text-[#13222E] text-lg leading-none">&times;</button>
                                         </div>
-                                        <select name="department" required class="field text-xs py-1">
-                                            @foreach(\App\Models\Student::PRODI_LIST as $prodi)
-                                                <option value="{{ $prodi }}" @selected($sup->department === $prodi)>{{ $prodi }}</option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit" class="btn-primary text-xs py-1 w-full">Simpan Perubahan</button>
-                                    </form>
-                                </details>
+                                        <form method="POST" action="{{ route('admin.supervisors.update', $sup) }}" class="space-y-3 text-left">
+                                            @csrf
+                                            @method('PUT')
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Nama lengkap &amp; gelar</label>
+                                                <input name="name" type="text" value="{{ $sup->user->name }}" required class="field">
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Email</label>
+                                                <input name="email" type="email" value="{{ $sup->user->email }}" required class="field">
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2.5">
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">NIDN (opsional)</label>
+                                                    <input name="nidn" type="text" value="{{ $sup->nidn }}" class="field font-mono-data">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">No. HP (opsional)</label>
+                                                    <input name="phone" type="text" value="{{ $sup->phone }}" class="field font-mono-data">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Program studi</label>
+                                                <select name="department" required class="field">
+                                                    @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                                                        <option value="{{ $prodi }}" @selected($sup->department === $prodi)>{{ $prodi }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button type="button" onclick="this.closest('dialog').close()" class="btn-secondary text-xs">Batal</button>
+                                                <button type="submit" class="btn-primary text-xs">Simpan Perubahan</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </dialog>
                             </td>
                         </tr>
                     @empty

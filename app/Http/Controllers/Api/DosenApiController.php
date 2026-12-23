@@ -49,6 +49,7 @@ class DosenApiController extends Controller
                 'pending_leaves' => $pendingLeaves,
                 'pending_students' => $pendingStudents,
             ],
+            'calendar' => DailyAttendance::labMonthlyCalendar($students->pluck('id')->all(), $request->query('month')),
         ]);
     }
 
@@ -205,6 +206,8 @@ class DosenApiController extends Controller
             ->limit(15)
             ->get(['domain', 'category', 'hit_count', 'date']);
 
+        $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
+
         return response()->json([
             'student' => [
                 'id' => $student->id,
@@ -213,6 +216,7 @@ class DosenApiController extends Controller
                 'thesis_title' => $student->thesis_title,
                 'stage_label' => $student->stageLabel(),
             ],
+            'line_chart' => $lineChart,
             'attendances' => $attendances,
             'dns_summary' => $dnsSummary,
         ]);

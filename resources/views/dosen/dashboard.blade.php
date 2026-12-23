@@ -32,7 +32,7 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">
-        @include('partials.attendance_chart', ['chart' => $chart, 'title' => 'Kehadiran Mahasiswa Bimbingan (14 Hari)'])
+        @include('partials.lab_calendar', ['labCalendar' => $labCalendar, 'title' => 'Kalender Kehadiran Bimbingan'])
 
         <section class="sheet overflow-hidden">
             <div class="px-4 py-3.5 border-b border-[#DCE3EA] flex items-center justify-between">

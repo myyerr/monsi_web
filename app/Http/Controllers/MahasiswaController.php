@@ -108,6 +108,7 @@ class MahasiswaController extends Controller
         $student = $request->user()->student()->firstOrFail();
         $rule = LabRule::current();
         $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+        $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
 
         $history = DailyAttendance::with('notes.supervisor.user')
             ->where('student_id', $student->id)
@@ -120,7 +121,7 @@ class MahasiswaController extends Controller
             ->limit(10)
             ->get();
 
-        return view('mahasiswa.attendance', compact('student', 'rule', 'calendar', 'history', 'leaves'));
+        return view('mahasiswa.attendance', compact('student', 'rule', 'calendar', 'lineChart', 'history', 'leaves'));
     }
 
     public function saveLogbook(Request $request, AchievementService $achievementService): RedirectResponse

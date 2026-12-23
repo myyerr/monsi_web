@@ -33,7 +33,7 @@
 
 <div class="space-y-5 mb-5">
     @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('dosen.students.progress', $student)])
-    @include('partials.attendance_calendar', ['calendar' => $calendar])
+    @include('partials.attendance_line_chart', ['lineChart' => $lineChart])
     @include('partials.tiered_badges', ['tieredBadges' => $tieredBadges, 'heading' => 'Pencapaian '.$student->user->name])
 </div>
 

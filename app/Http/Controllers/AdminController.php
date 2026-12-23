@@ -20,7 +20,7 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function dashboard(RadiusSyncService $radiusService): View
+    public function dashboard(Request $request, RadiusSyncService $radiusService): View
     {
         $rule = LabRule::current();
         $liveSessions = $radiusService->getLiveSessions();
@@ -44,9 +44,9 @@ class AdminController extends Controller
             ->orderByDesc('total_presence_minutes')
             ->get();
 
-        $chart = DailyAttendance::dailyHeadcountChart(null, 14);
+        $labCalendar = DailyAttendance::labMonthlyCalendar(null, $request->query('month'));
 
-        return view('admin.dashboard', compact('rule', 'liveSessions', 'stats', 'pendingStudents', 'todayAttendances', 'chart'));
+        return view('admin.dashboard', compact('rule', 'liveSessions', 'stats', 'pendingStudents', 'todayAttendances', 'labCalendar'));
     }
 
     public function students(Request $request): View

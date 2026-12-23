@@ -49,8 +49,8 @@
                     <tr>
                         <th class="px-4 py-2.5 font-semibold">Mahasiswa</th>
                         <th class="px-4 py-2.5 font-semibold">Status &amp; Tahap</th>
-                        <th class="px-4 py-2.5 font-semibold">Wi-Fi / MAC</th>
-                        <th class="px-4 py-2.5 font-semibold">Aksi</th>
+                        <th class="px-4 py-2.5 font-semibold">Wi-Fi</th>
+                        <th class="px-4 py-2.5 font-semibold text-center">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-[#DCE3EA]">
@@ -76,71 +76,112 @@
                                 @if($st->approval_status === 'pending')
                                     <span class="pill pill-amber">Menunggu</span>
                                 @elseif($st->wifi_active)
-                                    <span class="pill pill-teal">Aktif (maks {{ $st->max_devices }})</span>
+                                    <span class="pill pill-teal">Aktif</span>
                                 @else
                                     <span class="pill pill-crimson">Nonaktif</span>
                                 @endif
-                                @if(!empty($st->registered_macs))
-                                    <div class="font-mono-data text-[10px] text-[#526575] mt-1">
-                                        {{ count($st->registered_macs) }} MAC tercatat
-                                    </div>
-                                @endif
                             </td>
                             <td class="px-4 py-3">
-                                <div class="flex flex-wrap gap-1.5">
+                                <div class="flex items-center justify-center gap-1.5">
                                     @if($st->approval_status === 'pending')
                                         <form method="POST" action="{{ route('admin.students.approve', $st) }}">
                                             @csrf
                                             <input type="hidden" name="action" value="approve">
-                                            <button type="submit" class="btn-primary text-xs py-1 px-2">Setujui</button>
+                                            <button type="submit" title="Setujui & Aktifkan Wi-Fi" class="w-8 h-8 rounded-md bg-[#0F766E] hover:bg-[#0D665F] text-white inline-flex items-center justify-center">
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                            </button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route('admin.students.toggle-wifi', $st) }}">
                                             @csrf
-                                            <button type="submit" class="btn-secondary text-xs py-1 px-2">
-                                                {{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}
+                                            <button type="submit" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="w-8 h-8 rounded-md {{ $st->wifi_active ? 'bg-[#D97706] hover:bg-[#B45309]' : 'bg-[#0F766E] hover:bg-[#0D665F]' }} text-white inline-flex items-center justify-center">
+                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                                             </button>
                                         </form>
-                                        @if(!empty($st->registered_macs))
-                                            <form method="POST" action="{{ route('admin.students.reset-macs', $st) }}">
-                                                @csrf
-                                                <button type="submit" class="btn-secondary text-xs py-1 px-2">Reset MAC</button>
-                                            </form>
-                                        @endif
                                     @endif
+
+                                    <button type="button" title="Edit mahasiswa" onclick="document.getElementById('edit-st-{{ $st->id }}').showModal()" class="w-8 h-8 rounded-md bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center">
+                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    </button>
+
                                     <form method="POST" action="{{ route('admin.students.destroy', $st) }}" onsubmit="return confirm('Hapus permanen akun {{ $st->user->name }} ({{ $st->nim }}) beserta seluruh riwayat kehadirannya?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="text-xs py-1 px-2 rounded-lg border border-[#FDA4AF] text-[#BE123C] hover:bg-[#FFE4E6]">Hapus</button>
+                                        <button type="submit" title="Hapus akun" class="w-8 h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white inline-flex items-center justify-center">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        </button>
                                     </form>
                                 </div>
 
-                                <details class="mt-2">
-                                    <summary class="text-[11px] font-medium text-[#0F766E] cursor-pointer">Edit data</summary>
-                                    <form method="POST" action="{{ route('admin.students.update', $st) }}" class="mt-2 p-2.5 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] space-y-2 min-w-[230px]">
-                                        @csrf
-                                        @method('PUT')
-                                        <input name="name" type="text" value="{{ $st->user->name }}" required class="field text-xs py-1" placeholder="Nama">
-                                        <div class="grid grid-cols-2 gap-1.5">
-                                            <input name="nim" type="text" value="{{ $st->nim }}" required class="field text-xs py-1 font-mono-data" placeholder="NIM">
-                                            <input name="angkatan" type="number" value="{{ $st->angkatan }}" required class="field text-xs py-1 font-mono-data">
+                                <dialog id="edit-st-{{ $st->id }}" class="rounded-xl p-0 border border-[#DCE3EA] shadow-xl w-full max-w-md m-auto">
+                                    <div class="p-5">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h3 class="text-sm font-bold text-[#13222E]">Edit Mahasiswa — {{ $st->nim }}</h3>
+                                            <button type="button" onclick="this.closest('dialog').close()" class="text-[#526575] hover:text-[#13222E] text-lg leading-none">&times;</button>
                                         </div>
-                                        <input name="email" type="email" value="{{ $st->user->email }}" required class="field text-xs py-1" placeholder="Email">
-                                        <select name="prodi" required class="field text-xs py-1">
-                                            @foreach(\App\Models\Student::PRODI_LIST as $prodi)
-                                                <option value="{{ $prodi }}" @selected($st->prodi === $prodi)>{{ $prodi }}</option>
-                                            @endforeach
-                                        </select>
-                                        <select name="supervisor_id" class="field text-xs py-1">
-                                            @foreach($supervisors as $sup)
-                                                <option value="{{ $sup->id }}" @selected($st->supervisors->contains('id', $sup->id))>{{ $sup->user->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        <input name="thesis_title" type="text" value="{{ $st->thesis_title }}" class="field text-xs py-1" placeholder="Judul skripsi">
-                                        <input name="max_devices" type="number" value="{{ $st->max_devices }}" min="1" max="5" required class="field text-xs py-1 font-mono-data">
-                                        <button type="submit" class="btn-primary text-xs py-1 w-full">Simpan Perubahan</button>
-                                    </form>
-                                </details>
+                                        <form method="POST" action="{{ route('admin.students.update', $st) }}" class="space-y-3 text-left">
+                                            @csrf
+                                            @method('PUT')
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Nama lengkap</label>
+                                                <input name="name" type="text" value="{{ $st->user->name }}" required class="field">
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2.5">
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">NIM</label>
+                                                    <input name="nim" type="text" value="{{ $st->nim }}" required class="field font-mono-data">
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">Angkatan</label>
+                                                    <input name="angkatan" type="number" value="{{ $st->angkatan }}" required class="field font-mono-data">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Email</label>
+                                                <input name="email" type="email" value="{{ $st->user->email }}" required class="field">
+                                            </div>
+                                            <div class="grid grid-cols-2 gap-2.5">
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">Program studi</label>
+                                                    <select name="prodi" required class="field">
+                                                        @foreach(\App\Models\Student::PRODI_LIST as $prodi)
+                                                            <option value="{{ $prodi }}" @selected($st->prodi === $prodi)>{{ $prodi }}</option>
+                                                        @endforeach
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-xs font-medium mb-1">Maks perangkat</label>
+                                                    <input name="max_devices" type="number" value="{{ $st->max_devices }}" min="1" max="5" required class="field font-mono-data">
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Dosen pembimbing</label>
+                                                <select name="supervisor_id" class="field">
+                                                    @foreach($supervisors as $sup)
+                                                        <option value="{{ $sup->id }}" @selected($st->supervisors->contains('id', $sup->id))>{{ $sup->user->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-xs font-medium mb-1">Judul skripsi</label>
+                                                <input name="thesis_title" type="text" value="{{ $st->thesis_title }}" class="field">
+                                            </div>
+                                            <div class="flex items-center justify-end gap-2 pt-2">
+                                                <button type="button" onclick="this.closest('dialog').close()" class="btn-secondary text-xs">Batal</button>
+                                                <button type="submit" class="btn-primary text-xs">Simpan Perubahan</button>
+                                            </div>
+                                        </form>
+                                        @if(!empty($st->registered_macs))
+                                            <div class="mt-4 pt-3 border-t border-[#DCE3EA] flex items-center justify-between text-[11px] text-[#526575]">
+                                                <span>{{ count($st->registered_macs) }} MAC perangkat tercatat</span>
+                                                <form method="POST" action="{{ route('admin.students.reset-macs', $st) }}">
+                                                    @csrf
+                                                    <button type="submit" class="text-[#B45309] font-medium hover:underline">Reset catatan MAC</button>
+                                                </form>
+                                            </div>
+                                        @endif
+                                    </div>
+                                </dialog>
                             </td>
                         </tr>
                     @empty

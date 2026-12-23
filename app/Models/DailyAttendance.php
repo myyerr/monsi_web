@@ -215,6 +215,126 @@ class DailyAttendance extends Model
         return ['bars' => $bars, 'max' => $max, 'days' => $days];
     }
 
+    public static function labMonthlyCalendar(?array $studentIds = null, ?string $month = null): array
+    {
+        try {
+            $cursor = $month && preg_match('/^\d{4}-\d{2}$/', $month)
+                ? \Carbon\Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth()
+                : today()->startOfMonth();
+        } catch (\Throwable) {
+            $cursor = today()->startOfMonth();
+        }
+
+        $start = $cursor->copy()->startOfMonth();
+        $end = $cursor->copy()->endOfMonth();
+
+        $query = self::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->where(function ($q) {
+                $q->where('total_presence_minutes', '>=', 60)
+                    ->orWhere('status', 'hadir_penuh');
+            });
+
+        if ($studentIds !== null) {
+            $rows = empty($studentIds) ? collect() : $query->whereIn('student_id', $studentIds)->get(['date', 'student_id']);
+        } else {
+            $rows = $query->get(['date', 'student_id']);
+        }
+
+        $counts = $rows->groupBy(fn ($r) => $r->date->toDateString())
+            ->map(fn ($g) => $g->pluck('student_id')->unique()->count());
+
+        $max = max(1, (int) $counts->max());
+        $cells = [];
+        for ($pad = 1; $pad < $start->dayOfWeekIso; $pad++) {
+            $cells[] = null;
+        }
+
+        $totalStudentDays = 0;
+        for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+            $cnt = (int) ($counts->get($d->toDateString()) ?? 0);
+            $totalStudentDays += $cnt;
+            $level = $cnt === 0 ? 0 : ($cnt >= max(3, (int) ceil($max * 0.75)) ? 3 : ($cnt >= max(2, (int) ceil($max * 0.4)) ? 2 : 1));
+            $cells[] = [
+                'date' => $d->toDateString(),
+                'day' => $d->day,
+                'is_today' => $d->isToday(),
+                'is_weekend' => $d->isWeekend(),
+                'count' => $cnt,
+                'level' => $level,
+            ];
+        }
+
+        return [
+            'month' => $start->format('Y-m'),
+            'month_label' => $start->translatedFormat('F Y'),
+            'prev_month' => $start->copy()->subMonth()->format('Y-m'),
+            'next_month' => $start->copy()->addMonth()->format('Y-m'),
+            'cells' => $cells,
+            'max' => $max,
+            'total_student_days' => $totalStudentDays,
+        ];
+    }
+
+    public static function studentLineChart(Student $student, string $range = 'month'): array
+    {
+        $today = today();
+        $range = in_array($range, ['week', 'month', '30d', '90d'], true) ? $range : 'month';
+
+        [$start, $end, $rangeLabel] = match ($range) {
+            'week' => [$today->copy()->startOfWeek(), $today->copy(), 'Minggu ini'],
+            '30d' => [$today->copy()->subDays(29), $today->copy(), '30 hari terakhir'],
+            '90d' => [$today->copy()->subDays(89), $today->copy(), '3 bulan terakhir'],
+            default => [$today->copy()->startOfMonth(), $today->copy(), 'Bulan ini'],
+        };
+
+        $records = self::where('student_id', $student->id)
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->get(['date', 'total_presence_minutes', 'focus_score'])
+            ->keyBy(fn ($r) => $r->date->toDateString());
+
+        $points = [];
+        if ($range === '90d') {
+            // Group into weekly totals for readability over 3 months
+            for ($cursor = $start->copy()->startOfWeek(); $cursor->lte($end); $cursor->addWeek()) {
+                $wEnd = $cursor->copy()->endOfWeek();
+                if ($wEnd->gt($end)) {
+                    $wEnd = $end->copy();
+                }
+                $mins = 0;
+                for ($d = $cursor->copy(); $d->lte($wEnd); $d->addDay()) {
+                    $mins += (int) ($records->get($d->toDateString())?->total_presence_minutes ?? 0);
+                }
+                $points[] = [
+                    'date' => $cursor->toDateString(),
+                    'label' => $cursor->format('d/m'),
+                    'minutes' => $mins,
+                    'hours' => round($mins / 60, 1),
+                ];
+            }
+        } else {
+            for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
+                $mins = (int) ($records->get($d->toDateString())?->total_presence_minutes ?? 0);
+                $points[] = [
+                    'date' => $d->toDateString(),
+                    'label' => $range === 'week' ? $d->translatedFormat('D') : $d->format('d/m'),
+                    'minutes' => $mins,
+                    'hours' => round($mins / 60, 1),
+                ];
+            }
+        }
+
+        $maxHours = max(1.0, (float) collect($points)->max('hours'));
+        $totalHours = round(collect($points)->sum('minutes') / 60, 1);
+
+        return [
+            'range' => $range,
+            'range_label' => $rangeLabel,
+            'points' => $points,
+            'max_hours' => $maxHours,
+            'total_hours' => $totalHours,
+        ];
+    }
+
     public static function upsertForDate(int $studentId, \Carbon\Carbon|string $date, array $attributes = [], array $createDefaults = []): self
     {
         $dateStr = $date instanceof \Carbon\Carbon ? $date->toDateString() : \Carbon\Carbon::parse($date)->toDateString();

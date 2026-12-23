@@ -7,7 +7,8 @@
     <p class="text-xs text-[#526575] mt-0.5">Target harian lab: {{ intdiv($rule->min_presence_minutes, 60) }} jam &bull; Riwayat kehadiran otomatis dari Wi-Fi lab.</p>
 </div>
 
-<div class="mb-5">
+<div class="space-y-5 mb-5">
+    @include('partials.attendance_line_chart', ['lineChart' => $lineChart])
     @include('partials.attendance_calendar', ['calendar' => $calendar])
 </div>
 

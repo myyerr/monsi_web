@@ -76,7 +76,7 @@ class DosenController extends Controller
             ];
         })->values();
 
-        $chart = DailyAttendance::dailyHeadcountChart($approvedStudents->pluck('id')->all(), 14);
+        $labCalendar = DailyAttendance::labMonthlyCalendar($approvedStudents->pluck('id')->all(), $request->query('month'));
 
         return view('dosen.dashboard', compact(
             'supervisor',
@@ -89,7 +89,7 @@ class DosenController extends Controller
             'notifications',
             'summary',
             'attentionStudents',
-            'chart'
+            'labCalendar'
         ));
     }
 
@@ -134,11 +134,11 @@ class DosenController extends Controller
             ->limit(10)
             ->get();
 
-        $calendar = DailyAttendance::monthlyCalendar($student, $request->query('month'), $rule);
+        $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
         $progress = $student->progressSummary();
         $tieredBadges = $achievementService->tieredProgress($student);
 
-        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'calendar', 'progress', 'tieredBadges'));
+        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'lineChart', 'progress', 'tieredBadges'));
     }
 
     public function updateProgress(Request $request, Student $student): RedirectResponse
