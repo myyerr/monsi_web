@@ -228,20 +228,21 @@ class DailyAttendance extends Model
         $start = $cursor->copy()->startOfMonth();
         $end = $cursor->copy()->endOfMonth();
 
-        $query = self::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+        $query = self::with('student.user')
+            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
             ->where(function ($q) {
-                $q->where('total_presence_minutes', '>=', 60)
-                    ->orWhere('status', 'hadir_penuh');
+                $q->where('total_presence_minutes', '>', 0)
+                    ->orWhereIn('status', ['hadir_penuh', 'izin']);
             });
 
         if ($studentIds !== null) {
-            $rows = empty($studentIds) ? collect() : $query->whereIn('student_id', $studentIds)->get(['date', 'student_id']);
+            $rows = empty($studentIds) ? collect() : $query->whereIn('student_id', $studentIds)->get();
         } else {
-            $rows = $query->get(['date', 'student_id']);
+            $rows = $query->get();
         }
 
-        $counts = $rows->groupBy(fn ($r) => $r->date->toDateString())
-            ->map(fn ($g) => $g->pluck('student_id')->unique()->count());
+        $byDate = $rows->groupBy(fn ($r) => $r->date->toDateString());
+        $counts = $byDate->map(fn ($g) => $g->filter(fn ($r) => $r->total_presence_minutes >= 60 || $r->status === 'hadir_penuh')->pluck('student_id')->unique()->count());
 
         $max = max(1, (int) $counts->max());
         $cells = [];
@@ -251,16 +252,35 @@ class DailyAttendance extends Model
 
         $totalStudentDays = 0;
         for ($d = $start->copy(); $d->lte($end); $d->addDay()) {
-            $cnt = (int) ($counts->get($d->toDateString()) ?? 0);
+            $key = $d->toDateString();
+            $cnt = (int) ($counts->get($key) ?? 0);
             $totalStudentDays += $cnt;
             $level = $cnt === 0 ? 0 : ($cnt >= max(3, (int) ceil($max * 0.75)) ? 3 : ($cnt >= max(2, (int) ceil($max * 0.4)) ? 2 : 1));
+            $attendees = ($byDate->get($key) ?? collect())
+                ->sortByDesc('total_presence_minutes')
+                ->values()
+                ->map(fn ($r) => [
+                    'student_id' => $r->student_id,
+                    'name' => $r->student?->user?->name ?? '-',
+                    'nim' => $r->student?->nim ?? '-',
+                    'minutes' => (int) $r->total_presence_minutes,
+                    'duration' => $r->formattedPresence(),
+                    'in' => $r->first_login_at?->format('H:i'),
+                    'out' => $r->last_activity_at?->format('H:i'),
+                    'focus' => (int) $r->focus_score,
+                    'status' => $r->status,
+                ])
+                ->all();
+
             $cells[] = [
-                'date' => $d->toDateString(),
+                'date' => $key,
+                'date_label' => $d->translatedFormat('l, d F Y'),
                 'day' => $d->day,
                 'is_today' => $d->isToday(),
                 'is_weekend' => $d->isWeekend(),
                 'count' => $cnt,
                 'level' => $level,
+                'attendees' => $attendees,
             ];
         }
 

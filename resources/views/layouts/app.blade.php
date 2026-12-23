@@ -36,13 +36,16 @@
                 $dosenPendingCount = $user->supervisor->students()->where('approval_status', 'pending')->count()
                     + \App\Models\StudentLeave::whereIn('student_id', $supStudentIds)->where('status', 'pending')->count();
             }
+            $homeRoute = $user->isAdmin()
+                ? route('admin.dashboard')
+                : ($user->isDosen() ? route('dosen.dashboard') : route('mahasiswa.dashboard'));
         @endphp
         <div class="min-h-screen flex flex-col lg:flex-row">
             <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r border-[#DCE3EA] shrink-0">
-                <div class="px-4 py-4 flex items-center justify-center min-h-[68px]">
+                <button type="button" id="sidebar-toggle" title="Klik logo untuk buka / tutup sidebar" class="px-4 py-4 flex items-center justify-center min-h-[68px] w-full hover:bg-[#F5F7F9] transition-colors cursor-pointer">
                     <img src="/images/monsi-lockup.png" alt="MonSI — Monitoring Skripsi" style="width:146px;height:auto;" class="logo-lockup mx-auto">
                     <img src="/images/monsi-logo.png" alt="MonSI" style="width:36px;height:36px;" class="logo-mark mx-auto">
-                </div>
+                </button>
 
                 <nav class="p-2.5 flex-1 space-y-1 text-sm">
                     @if($user->isAdmin())
@@ -120,10 +123,10 @@
             <div class="flex-1 min-w-0 flex flex-col">
                 <header class="bg-white border-b border-[#DCE3EA] px-4 lg:px-6 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
-                        <button type="button" id="sidebar-toggle" title="Buka / tutup sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#DCE3EA] text-[#526575] hover:bg-[#F5F7F9]">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                        </button>
-                        <img src="/images/monsi-lockup.png" alt="MonSI" style="height:32px;width:auto;" class="block lg:hidden">
+                        <a href="{{ $homeRoute }}" title="Kembali ke dashboard awal" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#DCE3EA] text-[#526575] hover:bg-[#E6F4F1] hover:text-[#0F766E] transition-colors">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+                        </a>
+                        <img src="/images/monsi-lockup.png" alt="MonSI" style="height:30px;width:auto;" class="block lg:hidden">
                         <span class="hidden lg:inline text-xs text-[#526575]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
                     <div class="flex items-center gap-2.5">
