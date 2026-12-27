@@ -105,16 +105,6 @@
                         </a>
                     @endif
                 </nav>
-
-                <div class="p-3 border-t border-[#DCE3EA] text-xs">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" title="Keluar" class="nav-item btn-secondary w-full text-xs py-1.5 flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                            <span class="nav-label">Keluar</span>
-                        </button>
-                    </form>
-                </div>
             </aside>
 
             <div class="flex-1 min-w-0 flex flex-col">
@@ -131,10 +121,6 @@
                                 <span class="block text-[10px] text-[#526575] capitalize">{{ $user->isMahasiswa() ? 'Profil & Badge' : 'Profil · '.$user->role }}</span>
                             </span>
                         </a>
-                        <form method="POST" action="{{ route('logout') }}" class="lg:hidden">
-                            @csrf
-                            <button type="submit" class="text-xs font-medium text-[#BE123C] px-2 py-1">Keluar</button>
-                        </form>
                     </div>
                 </header>
 

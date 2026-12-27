@@ -8,6 +8,7 @@ Route::post('/auth/login', [AuthApiController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/me', [AuthApiController::class, 'me']);
+    Route::post('/auth/password', [AuthApiController::class, 'updatePassword']);
     Route::post('/auth/logout', [AuthApiController::class, 'logout']);
 
     Route::middleware('role:dosen')->prefix('dosen')->group(function () {

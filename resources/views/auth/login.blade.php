@@ -41,10 +41,7 @@
 
         <div class="mt-5 pt-4 border-t border-[#DCE3EA] flex items-center justify-between text-xs">
             <a href="{{ route('register') }}" class="font-medium text-[#0F766E] hover:underline">Daftar mahasiswa baru</a>
-            <a href="{{ route('portal.show') }}" class="text-[#526575] hover:text-[#13222E]">Halaman Wi-Fi Lab</a>
-        </div>
-        <div class="mt-3 text-center">
-            <a href="https://github.com/myyerr/monsi_app/releases/latest/download/monsi-dosen.apk" target="_blank" rel="noopener" class="text-xs font-medium text-[#0F766E] hover:underline">Unduh Aplikasi Android Dosen (.apk)</a>
+            <a href="{{ route('landing') }}" class="text-[#526575] hover:text-[#13222E]">&larr; Beranda</a>
         </div>
     </div>
 

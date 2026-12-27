@@ -54,14 +54,37 @@ class AuthApiController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $user = $request->user()->load('supervisor');
 
         return response()->json([
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
+            'nidn' => $user->supervisor?->nidn,
+            'department' => $user->supervisor?->department,
+            'phone' => $user->supervisor?->phone,
         ]);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+        if (! Hash::check($data['current_password'], $user->password)) {
+            return response()->json(['message' => 'Password lama tidak sesuai.'], 422);
+        }
+
+        $user->update([
+            'password' => Hash::make($data['password']),
+            'must_change_password' => false,
+        ]);
+
+        return response()->json(['message' => 'Password berhasil diperbarui.']);
     }
 
     public function logout(Request $request): JsonResponse
