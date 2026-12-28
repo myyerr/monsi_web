@@ -1,10 +1,10 @@
 @extends('layouts.app')
-@section('title', 'Mahasiswa & Akses Wi-Fi — MonSI')
+@section('title', 'Mahasiswa & Akses Wi-Fi | MonSI')
 
 @section('content')
 <div class="mb-5">
-    <h1 class="text-xl font-bold text-[#13222E]">Mahasiswa &amp; Akun Wi-Fi Lab</h1>
-    <p class="text-xs text-[#526575] mt-0.5">Urutan otomatis: Menunggu &rarr; Aktif &rarr; Cuti &rarr; Lulus &rarr; Nonaktif. Perubahan Wi-Fi langsung sinkron ke FreeRADIUS.</p>
+    <h1 class="text-xl font-bold text-[#122026]">Mahasiswa &amp; Akun Wi-Fi Lab</h1>
+    <p class="text-xs text-[#4B5E63] mt-0.5">Urutan status: Menunggu, Aktif, Cuti, Lulus, lalu Nonaktif. Perubahan Wi-Fi langsung sinkron ke FreeRADIUS.</p>
 </div>
 
 <form method="GET" action="{{ route('admin.students') }}" class="sheet p-3.5 mb-5 flex flex-wrap items-end gap-2.5 text-xs">
@@ -87,37 +87,37 @@
                                         <form method="POST" action="{{ route('admin.students.approve', $st) }}">
                                             @csrf
                                             <input type="hidden" name="action" value="approve">
-                                            <button type="submit" title="Setujui & Aktifkan Wi-Fi" class="w-8 h-8 rounded-md bg-[#0F766E] hover:bg-[#0D665F] text-white inline-flex items-center justify-center">
-                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                            <button type="submit" aria-label="Setujui dan aktifkan Wi-Fi {{ $st->user->name }}" title="Setujui & Aktifkan Wi-Fi" class="icon-btn bg-[#0F766E]">
+                                                <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                             </button>
                                         </form>
                                     @else
                                         <form method="POST" action="{{ route('admin.students.toggle-wifi', $st) }}">
                                             @csrf
-                                            <button type="submit" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="w-8 h-8 rounded-md {{ $st->wifi_active ? 'bg-[#D97706] hover:bg-[#B45309]' : 'bg-[#0F766E] hover:bg-[#0D665F]' }} text-white inline-flex items-center justify-center">
-                                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                                            <button type="submit" aria-label="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }} {{ $st->user->name }}" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="icon-btn {{ $st->wifi_active ? 'bg-[#D97706]' : 'bg-[#0F766E]' }}">
+                                                <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                                             </button>
                                         </form>
                                     @endif
 
-                                    <button type="button" title="Edit mahasiswa" onclick="document.getElementById('edit-st-{{ $st->id }}').showModal()" class="w-8 h-8 rounded-md bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    <button type="button" aria-label="Edit mahasiswa {{ $st->user->name }}" title="Edit mahasiswa" onclick="document.getElementById('edit-st-{{ $st->id }}').showModal()" class="icon-btn bg-[#0284C7]">
+                                        <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                     </button>
 
                                     <form method="POST" action="{{ route('admin.students.destroy', $st) }}" onsubmit="return confirm('Hapus permanen akun {{ $st->user->name }} ({{ $st->nim }}) beserta seluruh riwayat kehadirannya?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus akun" class="w-8 h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white inline-flex items-center justify-center">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        <button type="submit" aria-label="Hapus mahasiswa {{ $st->user->name }}" title="Hapus akun" class="icon-btn bg-[#DC2626]">
+                                            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                                         </button>
                                     </form>
                                 </div>
 
-                                <dialog id="edit-st-{{ $st->id }}" class="rounded-xl p-0 border border-[#DCE3EA] shadow-xl w-full max-w-md m-auto">
+                                <dialog id="edit-st-{{ $st->id }}" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
                                     <div class="p-5">
                                         <div class="flex items-center justify-between mb-3">
-                                            <h3 class="text-sm font-bold text-[#13222E]">Edit Mahasiswa — {{ $st->nim }}</h3>
-                                            <button type="button" onclick="this.closest('dialog').close()" class="text-[#526575] hover:text-[#13222E] text-lg leading-none">&times;</button>
+                                            <h3 class="text-sm font-bold text-[#122026]">Edit Mahasiswa: {{ $st->nim }}</h3>
+                                            <button type="button" aria-label="Tutup dialog" onclick="this.closest('dialog').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
                                         </div>
                                         <form method="POST" action="{{ route('admin.students.update', $st) }}" class="space-y-3 text-left">
                                             @csrf

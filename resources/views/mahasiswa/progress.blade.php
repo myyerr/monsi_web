@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Progres Skripsi — MonSI')
+@section('title', 'Progres Skripsi | MonSI')
 
 @section('content')
 <div class="mb-6">

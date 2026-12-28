@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $student->user->name . ' — Detail Bimbingan')
+@section('title', $student->user->name . ' | Detail Bimbingan')
 
 @section('content')
 <div class="mb-5">

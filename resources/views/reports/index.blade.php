@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Laporan Kehadiran & Progres — MonSI')
+@section('title', 'Laporan Kehadiran & Progres | MonSI')
 
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Kalender & Izin — MonSI')
+@section('title', 'Kalender & Izin | MonSI')
 
 @section('content')
 <div class="mb-6">

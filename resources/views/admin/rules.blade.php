@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Aturan Jam Lab — MonSI')
+@section('title', 'Aturan Jam Lab | MonSI')
 
 @section('content')
 <div class="mb-6">

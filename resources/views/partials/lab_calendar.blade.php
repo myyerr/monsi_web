@@ -1,7 +1,7 @@
 <section class="sheet p-4">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-            <h2 class="text-sm font-semibold text-[#13222E]">{{ $title ?? 'Kalender Kehadiran Lab' }} — {{ $labCalendar['month_label'] }}</h2>
+            <h2 class="text-sm font-semibold text-[#122026]">{{ $title ?? 'Kalender Kehadiran Lab' }}: {{ $labCalendar['month_label'] }}</h2>
             <p class="text-[11px] text-[#526575]">Klik tanggal untuk lihat siapa saja yang hadir &bull; Total {{ $labCalendar['total_student_days'] }} kunjungan.</p>
         </div>
         <div class="flex items-center gap-1.5 no-print">
@@ -48,7 +48,7 @@
                 <h3 id="lab-day-title" class="text-sm font-bold text-[#13222E]">Ringkasan Kehadiran</h3>
                 <p id="lab-day-sub" class="text-[11px] text-[#526575] mt-0.5"></p>
             </div>
-            <button type="button" onclick="document.getElementById('lab-day-modal').close()" class="text-[#526575] hover:text-[#13222E] text-lg leading-none">&times;</button>
+            <button type="button" aria-label="Tutup ringkasan" onclick="document.getElementById('lab-day-modal').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
         </div>
         <div id="lab-day-list" class="space-y-2 max-h-80 overflow-y-auto text-xs"></div>
         <div class="mt-4 flex justify-end">

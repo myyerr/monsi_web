@@ -15,5 +15,10 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()->assertSee('MonSI');
+
+        $this->get('/download')
+            ->assertOk()
+            ->assertSee('Unduh APK MonSI Dosen')
+            ->assertSee('monsi-dosen.apk');
     }
 }

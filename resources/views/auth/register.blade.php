@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Daftar Mahasiswa — MonSI')
+@section('title', 'Daftar Mahasiswa | MonSI')
 
 @section('content')
 <div class="w-full max-w-lg">

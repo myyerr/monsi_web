@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Dosen Pembimbing — MonSI Admin')
+@section('title', 'Dosen Pembimbing | MonSI Admin')
 
 @section('content')
 <div class="mb-6">
@@ -42,35 +42,35 @@
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center justify-center gap-1.5">
-                                    <button type="button" title="Edit dosen" onclick="document.getElementById('edit-sup-{{ $sup->id }}').showModal()" class="w-8 h-8 rounded-md bg-[#0284C7] hover:bg-[#0369A1] text-white inline-flex items-center justify-center">
-                                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                    <button type="button" aria-label="Edit dosen {{ $sup->user->name }}" title="Edit dosen" onclick="document.getElementById('edit-sup-{{ $sup->id }}').showModal()" class="icon-btn bg-[#0284C7]">
+                                        <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                                     </button>
                                     <form method="POST" action="{{ route('admin.supervisors.toggle', $sup) }}">
                                         @csrf
-                                        <button type="submit" title="{{ $sup->user->is_active ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" class="w-8 h-8 rounded-md {{ $sup->user->is_active ? 'bg-[#64748B] hover:bg-[#475569]' : 'bg-[#0F766E] hover:bg-[#0D665F]' }} text-white inline-flex items-center justify-center">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+                                        <button type="submit" aria-label="{{ $sup->user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $sup->user->name }}" title="{{ $sup->user->is_active ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" class="icon-btn {{ $sup->user->is_active ? 'bg-[#64748B]' : 'bg-[#0F766E]' }}">
+                                            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.supervisors.reset-password', $sup) }}" onsubmit="return confirm('Reset password {{ $sup->user->name }}?')">
                                         @csrf
-                                        <button type="submit" title="Reset password" class="w-8 h-8 rounded-md bg-[#D97706] hover:bg-[#B45309] text-white inline-flex items-center justify-center">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                                        <button type="submit" aria-label="Reset password {{ $sup->user->name }}" title="Reset password" class="icon-btn bg-[#D97706]">
+                                            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
                                         </button>
                                     </form>
                                     <form method="POST" action="{{ route('admin.supervisors.destroy', $sup) }}" onsubmit="return confirm('Hapus permanen akun dosen {{ $sup->user->name }}?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" title="Hapus akun" class="w-8 h-8 rounded-md bg-[#DC2626] hover:bg-[#B91C1C] text-white inline-flex items-center justify-center">
-                                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        <button type="submit" aria-label="Hapus dosen {{ $sup->user->name }}" title="Hapus akun" class="icon-btn bg-[#DC2626]">
+                                            <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                                         </button>
                                     </form>
                                 </div>
 
-                                <dialog id="edit-sup-{{ $sup->id }}" class="rounded-xl p-0 border border-[#DCE3EA] shadow-xl w-full max-w-md m-auto">
+                                <dialog id="edit-sup-{{ $sup->id }}" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
                                     <div class="p-5">
                                         <div class="flex items-center justify-between mb-3">
-                                            <h3 class="text-sm font-bold text-[#13222E]">Edit Dosen</h3>
-                                            <button type="button" onclick="this.closest('dialog').close()" class="text-[#526575] hover:text-[#13222E] text-lg leading-none">&times;</button>
+                                            <h3 class="text-sm font-bold text-[#122026]">Edit Dosen</h3>
+                                            <button type="button" aria-label="Tutup dialog" onclick="this.closest('dialog').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
                                         </div>
                                         <form method="POST" action="{{ route('admin.supervisors.update', $sup) }}" class="space-y-3 text-left">
                                             @csrf

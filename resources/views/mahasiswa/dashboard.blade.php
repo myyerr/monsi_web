@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Beranda Skripsi — MonSI')
+@section('title', 'Beranda Skripsi | MonSI')
 
 @section('content')
 @if($student->approval_status === 'pending')
@@ -34,45 +34,47 @@
     $pct = min(100, (int) round(($mins / $targetMins) * 100));
 @endphp
 
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-    <div>
-        <h1 class="text-xl font-bold text-[#13222E]">Halo, {{ $student->user->name }}</h1>
-        <p class="text-xs text-[#526575] mt-0.5 font-mono-data">NIM {{ $student->nim }} &bull; {{ $student->stageLabel() }}</p>
-    </div>
-    <div class="flex items-center gap-2">
-        @if($liveSession)
-            <span class="pill pill-teal">Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
-        @else
-            <span class="pill pill-slate">Tidak terhubung Wi-Fi Lab</span>
-        @endif
-    </div>
-</div>
-
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-    <a href="{{ route('mahasiswa.attendance') }}" class="sheet p-4 hover:border-[#0F766E] transition-colors">
-        <div class="text-xs text-[#526575]">Durasi hari ini</div>
-        <div class="text-2xl font-bold font-mono-data text-[#13222E] mt-1">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
-        <div class="mt-2 h-1.5 bg-[#E9EEF3] rounded-full overflow-hidden">
-            <div class="h-full bg-[#0F766E]" style="width: {{ $pct }}%"></div>
+<section class="sheet-focal p-5 sm:p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Halo, {{ $student->user->name }}</h1>
+            <p class="text-xs text-[#B4CEC9] mt-1 font-mono-data">NIM {{ $student->nim }} &bull; {{ $student->stageLabel() }}</p>
         </div>
-        <div class="text-[11px] text-[#526575] mt-1">{{ $pct }}% dari target {{ intdiv($targetMins, 60) }} jam</div>
-    </a>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Skor fokus hari ini</div>
-        <div class="text-2xl font-bold font-mono-data text-[#0F766E] mt-1">{{ $todayAttendance->focus_score }}%</div>
-        <div class="text-[11px] text-[#526575] mt-1">Streak: {{ $streak }} hari</div>
+        <div class="flex items-center gap-2">
+            @if($liveSession)
+                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#99E2D4]/20 text-[#99E2D4] border border-[#99E2D4]/30">Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
+            @else
+                <span class="text-xs font-medium px-3 py-1 rounded-full bg-white/10 text-[#CFE3DF]">Tidak terhubung Wi-Fi Lab</span>
+            @endif
+        </div>
     </div>
-    <a href="{{ route('mahasiswa.progress') }}" class="sheet p-4 hover:border-[#0F766E] transition-colors">
-        <div class="text-xs text-[#526575]">Progres skripsi</div>
-        <div class="text-2xl font-bold font-mono-data {{ $progress['is_behind'] ? 'text-[#BE123C]' : 'text-[#13222E]' }} mt-1">{{ $progress['actual'] }}%</div>
-        <div class="text-[11px] text-[#526575] mt-1">Target hari ini: {{ $progress['expected'] }}%</div>
-    </a>
-    <a href="{{ route('profile.show') }}" class="sheet p-4 hover:border-[#0F766E] transition-colors">
-        <div class="text-xs text-[#526575]">Pencapaian badge</div>
-        <div class="text-2xl font-bold font-mono-data text-[#0F766E] mt-1">{{ $tieredBadges['earned_levels'] }}/{{ $tieredBadges['max_levels'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-1">Lihat semua di Profil &rarr;</div>
-    </a>
-</div>
+
+    <div class="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <a href="{{ route('mahasiswa.attendance') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#B4CEC9]">Durasi hari ini</div>
+            <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
+            <div class="mt-2 h-1.5 bg-white/15 rounded-full overflow-hidden">
+                <div class="h-full bg-[#99E2D4]" style="width: {{ $pct }}%"></div>
+            </div>
+            <div class="text-[11px] text-[#A7C4BE] mt-1">{{ $pct }}% dari target {{ intdiv($targetMins, 60) }} jam</div>
+        </a>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Skor fokus hari ini</div>
+            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $todayAttendance->focus_score }}%</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-1">Streak: {{ $streak }} hari</div>
+        </div>
+        <a href="{{ route('mahasiswa.progress') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#B4CEC9]">Progres skripsi</div>
+            <div class="text-2xl font-bold font-mono-data {{ $progress['is_behind'] ? 'text-[#FDA4AF]' : 'text-white' }} mt-1">{{ $progress['actual'] }}%</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-1">Target hari ini: {{ $progress['expected'] }}%</div>
+        </a>
+        <a href="{{ route('profile.show') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#B4CEC9]">Pencapaian badge</div>
+            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $tieredBadges['earned_levels'] }}/{{ $tieredBadges['max_levels'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-1">Buka di halaman Profil</div>
+        </a>
+    </div>
+</section>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">
@@ -158,11 +160,11 @@
             </div>
         </section>
 
-        <section class="sheet p-4 text-xs space-y-2">
-            <h2 class="text-sm font-semibold text-[#13222E] mb-1">Akses Cepat</h2>
-            <a href="{{ route('mahasiswa.progress') }}" class="block p-2.5 rounded-lg bg-[#F5F7F9] hover:bg-[#E6F4F1]/60 border border-[#DCE3EA] font-medium text-[#13222E]">Update Progres &amp; Tahapan Skripsi &rarr;</a>
-            <a href="{{ route('mahasiswa.attendance') }}" class="block p-2.5 rounded-lg bg-[#F5F7F9] hover:bg-[#E6F4F1]/60 border border-[#DCE3EA] font-medium text-[#13222E]">Kalender Bulanan &amp; Ajukan Izin &rarr;</a>
-            <a href="{{ route('profile.show') }}" class="block p-2.5 rounded-lg bg-[#F5F7F9] hover:bg-[#E6F4F1]/60 border border-[#DCE3EA] font-medium text-[#13222E]">Pencapaian Badge &amp; Ganti Password &rarr;</a>
+        <section class="sheet-inset p-4 text-xs space-y-2">
+            <h2 class="text-sm font-semibold text-[#122026] mb-1">Akses Cepat</h2>
+            <a href="{{ route('mahasiswa.progress') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Update Progres &amp; Tahapan Skripsi</a>
+            <a href="{{ route('mahasiswa.attendance') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Kalender Bulanan &amp; Ajukan Izin</a>
+            <a href="{{ route('profile.show') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Pencapaian Badge &amp; Ganti Password</a>
         </section>
     </div>
 </div>

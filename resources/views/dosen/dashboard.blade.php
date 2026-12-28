@@ -1,34 +1,36 @@
 @extends('layouts.app')
-@section('title', 'Pantauan Bimbingan — MonSI Dosen')
+@section('title', 'Pantauan Bimbingan | MonSI Dosen')
 
 @section('content')
-<div class="mb-6">
-    <h1 class="text-xl font-bold text-[#13222E]">Pantauan Mahasiswa Bimbingan</h1>
-    <p class="text-xs text-[#526575] mt-0.5">{{ $supervisor?->user?->name ?? auth()->user()->name }} &bull; Target kehadiran harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam.</p>
-</div>
+<section class="sheet-focal p-5 sm:p-6 mb-6">
+    <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold text-white">Pantauan Mahasiswa Bimbingan</h1>
+        <p class="text-xs text-[#B4CEC9] mt-1">{{ $supervisor?->user?->name ?? auth()->user()->name }} &bull; Target kehadiran harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam.</p>
+    </div>
 
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Sedang di lab</div>
-        <div class="text-2xl font-bold font-mono-data text-[#0F766E] mt-1">{{ $summary['online'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Terhubung Wi-Fi sekarang</div>
+    <div class="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Sedang di lab</div>
+            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $summary['online'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Terhubung Wi-Fi sekarang</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Total bimbingan</div>
+            <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $summary['total'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Mahasiswa aktif</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Tuntas hari ini</div>
+            <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $summary['hadir_penuh'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Memenuhi target jam</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Pengajuan izin</div>
+            <div class="text-2xl font-bold font-mono-data {{ $summary['pending_leaves'] > 0 ? 'text-[#FCD34D]' : 'text-white' }} mt-1">{{ $summary['pending_leaves'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Perlu persetujuan</div>
+        </div>
     </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Total bimbingan</div>
-        <div class="text-2xl font-bold font-mono-data text-[#13222E] mt-1">{{ $summary['total'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Mahasiswa aktif</div>
-    </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Tuntas hari ini</div>
-        <div class="text-2xl font-bold font-mono-data text-[#13222E] mt-1">{{ $summary['hadir_penuh'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Memenuhi target jam</div>
-    </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Pengajuan izin</div>
-        <div class="text-2xl font-bold font-mono-data {{ $summary['pending_leaves'] > 0 ? 'text-[#B45309]' : 'text-[#13222E]' }} mt-1">{{ $summary['pending_leaves'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Perlu persetujuan</div>
-    </div>
-</div>
+</section>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">

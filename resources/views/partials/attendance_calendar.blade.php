@@ -1,7 +1,7 @@
 <section class="sheet p-5">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
-            <h2 class="text-sm font-semibold text-[#13222E]">Kalender Kehadiran — {{ $calendar['month_label'] }}</h2>
+            <h2 class="text-sm font-semibold text-[#122026]">Kalender Kehadiran: {{ $calendar['month_label'] }}</h2>
             <p class="text-[11px] text-[#526575]">Warna menunjukkan durasi di lab per hari kerja (WIB).</p>
         </div>
         <div class="flex items-center gap-1.5 no-print">

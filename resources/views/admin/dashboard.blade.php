@@ -1,40 +1,42 @@
 @extends('layouts.app')
-@section('title', 'Ringkasan Lab — MonSI Admin')
+@section('title', 'Ringkasan Lab | MonSI Admin')
 
 @section('content')
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-    <div>
-        <h1 class="text-xl font-bold text-[#13222E]">Ringkasan Lab Skripsi</h1>
-        <p class="text-xs text-[#526575] mt-0.5">Target harian saat ini: {{ intdiv($rule->min_presence_minutes, 60) }} jam kehadiran lab dan {{ intdiv($rule->min_active_minutes, 60) }} jam aktif.</p>
+<section class="sheet-focal p-5 sm:p-6 mb-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Ringkasan Lab Skripsi</h1>
+            <p class="text-xs text-[#B4CEC9] mt-1">Target harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam kehadiran lab dan {{ intdiv($rule->min_active_minutes, 60) }} jam aktif.</p>
+        </div>
+        <form method="POST" action="{{ route('admin.sync') }}">
+            @csrf
+            <button type="submit" class="btn-light text-xs sm:text-sm">Sinkronkan RADIUS &amp; DNS</button>
+        </form>
     </div>
-    <form method="POST" action="{{ route('admin.sync') }}">
-        @csrf
-        <button type="submit" class="btn-primary">Sinkronkan RADIUS & DNS</button>
-    </form>
-</div>
 
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Online di lab</div>
-        <div class="text-2xl font-bold font-mono-data text-[#0F766E] mt-1">{{ $stats['online_now'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Dari {{ $stats['total_students'] }} mahasiswa aktif</div>
+    <div class="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Online di lab</div>
+            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $stats['online_now'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Dari {{ $stats['total_students'] }} mahasiswa aktif</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Hadir penuh hari ini</div>
+            <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $stats['today_full'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Kurang jam: {{ $stats['today_partial'] }}</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Menunggu persetujuan</div>
+            <div class="text-2xl font-bold font-mono-data {{ $stats['pending_students'] > 0 ? 'text-[#FCD34D]' : 'text-white' }} mt-1">{{ $stats['pending_students'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Pendaftaran Wi-Fi baru</div>
+        </div>
+        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
+            <div class="text-[11px] text-[#B4CEC9]">Dosen pembimbing</div>
+            <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $stats['total_supervisors'] }}</div>
+            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Terhubung ke bimbingan</div>
+        </div>
     </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Hadir penuh hari ini</div>
-        <div class="text-2xl font-bold font-mono-data text-[#13222E] mt-1">{{ $stats['today_full'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Kurang jam: {{ $stats['today_partial'] }}</div>
-    </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Menunggu persetujuan</div>
-        <div class="text-2xl font-bold font-mono-data {{ $stats['pending_students'] > 0 ? 'text-[#B45309]' : 'text-[#13222E]' }} mt-1">{{ $stats['pending_students'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Pendaftaran Wi-Fi baru</div>
-    </div>
-    <div class="sheet p-4">
-        <div class="text-xs text-[#526575]">Dosen pembimbing</div>
-        <div class="text-2xl font-bold font-mono-data text-[#13222E] mt-1">{{ $stats['total_supervisors'] }}</div>
-        <div class="text-[11px] text-[#526575] mt-0.5">Terhubung ke bimbingan</div>
-    </div>
-</div>
+</section>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
     <div class="lg:col-span-2 space-y-5">

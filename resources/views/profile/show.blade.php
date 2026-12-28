@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Profil & Pencapaian — MonSI')
+@section('title', 'Profil & Pencapaian | MonSI')
 
 @section('content')
 <div class="mb-6">
@@ -47,16 +47,6 @@
         @elseif($user->supervisor)
             <div class="flex justify-between gap-3"><span class="text-[#526575]">NIDN</span><span class="font-mono-data text-[#13222E]">{{ $user->supervisor->nidn ?: '-' }}</span></div>
             <div class="flex justify-between gap-3"><span class="text-[#526575]">Prodi</span><span class="text-[#13222E]">{{ $user->supervisor->department ?: '-' }}</span></div>
-        @endif
-
-        @if($user->isDosen() || $user->isAdmin())
-            <div class="pt-3 mt-3 border-t border-[#DCE3EA]">
-                <div class="font-semibold text-[#13222E] mb-1">Aplikasi Android Dosen</div>
-                <p class="text-[11px] text-[#526575] mb-2">Pantau kehadiran lab, grafik bimbingan, dan persetujuan mahasiswa langsung dari HP Android.</p>
-                <a href="https://github.com/myyerr/monsi_app/releases/latest/download/monsi-dosen.apk" target="_blank" rel="noopener" class="btn-secondary inline-flex items-center gap-1.5 text-xs py-1.5 px-3">
-                    Unduh APK MonSI Dosen
-                </a>
-            </div>
         @endif
 
         <div class="pt-3 mt-3 border-t border-[#DCE3EA]">
