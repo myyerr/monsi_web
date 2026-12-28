@@ -6,7 +6,7 @@
     <div class="sheet overflow-hidden">
         <div class="bg-[#2A2B22] px-6 py-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="38" height="38" class="rounded-lg bg-white p-1 shrink-0">
+                <img src="/images/monsi-logo-light.png?v=4" alt="MonSI" width="42" height="42" class="shrink-0">
                 <div>
                     <h1 class="text-sm font-bold text-white leading-tight">Login Wi-Fi Lab Skripsi</h1>
                     <p class="text-[11px] text-[#D1D5DB]">Presensi otomatis berbasis FreeRADIUS</p>

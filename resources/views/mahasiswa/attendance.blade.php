@@ -101,9 +101,9 @@
                 <textarea id="lv-reason" name="reason" rows="3" required class="field" placeholder="Jelaskan alasan singkat..."></textarea>
             </div>
             <div>
-                <label for="lv-file" class="block text-xs font-semibold mb-1">Foto / surat bukti (opsional)</label>
-                <input id="lv-file" name="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="field text-xs">
-                <p class="text-[11px] text-[#4B5563] mt-1">Misal surat dokter atau bukti kegiatan (JPG/PNG/PDF, maks 4 MB).</p>
+                <label for="lv-file" class="block text-xs font-semibold mb-1">Foto / surat bukti (wajib)</label>
+                <input id="lv-file" name="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" required class="field text-xs">
+                <p class="text-[11px] text-[#4B5563] mt-1">Wajib lampirkan surat dokter atau foto bukti kegiatan (JPG/PNG/WEBP/PDF, maks 4 MB).</p>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
                 <button type="button" onclick="this.closest('dialog').close()" class="btn-secondary text-xs">Batal</button>

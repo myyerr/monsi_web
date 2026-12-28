@@ -16,7 +16,7 @@
     <header class="bg-white/95 border-b-[1.5px] border-[#2A2B22] sticky top-0 z-20">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('landing') }}" class="flex items-center">
-                <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="132" height="36" style="height:36px;width:auto;" class="block">
+                <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="156" height="44" style="height:44px;width:auto;" class="block">
             </a>
             <div class="flex items-center gap-2.5">
                 <a href="{{ route('landing') }}" class="btn-secondary text-xs sm:text-sm">Beranda</a>
@@ -47,7 +47,7 @@
 
             <div data-motion="hero-focal" class="lg:col-span-5 rounded-xl bg-white/8 border border-white/20 p-5 space-y-3 text-xs">
                 <div class="flex items-center gap-3 pb-3 border-b border-white/15">
-                    <img src="/images/monsi-logo.png?v=3" alt="Logo MonSI" width="44" height="44" class="rounded-lg bg-white p-1 shrink-0">
+                    <img src="/images/monsi-logo-light.png?v=4" alt="Logo MonSI" width="46" height="46" class="shrink-0">
                     <div>
                         <div class="font-bold text-white text-sm">MonSI Dosen</div>
                         <div class="font-mono-data text-[11px] text-[#D4ED57]">Rilis terbaru (GitHub Releases)</div>

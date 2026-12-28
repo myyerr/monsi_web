@@ -20,6 +20,7 @@
         #monsi-sidebar.is-collapsed .nav-label,
         #monsi-sidebar.is-collapsed .nav-badge { display: none; }
         #monsi-sidebar.is-collapsed .logo-mark { display: block; }
+        #monsi-sidebar.is-collapsed #sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
         #monsi-sidebar.is-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
         @media print { aside, header, nav, .no-print { display: none !important; } main { padding: 0 !important; } .sheet, .sheet-focal, .sheet-inset { box-shadow: none !important; border-color: #CBD5E1 !important; } }
     </style>
@@ -52,9 +53,9 @@
         @endphp
         <div class="min-h-screen flex flex-col lg:flex-row">
             <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r-[1.5px] border-[#2A2B22] shrink-0">
-                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-4 py-4 flex items-center justify-center min-h-[68px] w-full border-b border-[#C9CFC6] hover:bg-[#DCE8AD]/50 transition-colors">
-                    <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="146" height="40" style="width:146px;height:auto;" class="logo-lockup mx-auto">
-                    <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="36" height="36" style="width:36px;height:36px;" class="logo-mark mx-auto">
+                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-3 py-2 flex items-center justify-start h-[61px] w-full border-b-[1.5px] border-[#2A2B22] hover:bg-[#DCE8AD]/50 transition-colors">
+                    <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="184" height="50" style="width:184px;height:auto;" class="logo-lockup">
+                    <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="38" height="38" style="width:38px;height:38px;" class="logo-mark">
                 </button>
 
                 <nav aria-label="Menu utama" class="p-3 flex-1 space-y-1.5 text-sm">
@@ -123,7 +124,7 @@
             <div class="flex-1 min-w-0 flex flex-col">
                 <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#2A2B22] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
-                        <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="110" height="30" style="height:30px;width:auto;" class="block lg:hidden">
+                        <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="132" height="36" style="height:36px;width:auto;" class="block lg:hidden">
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
                     <div class="flex items-center gap-2">

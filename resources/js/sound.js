@@ -1,11 +1,14 @@
+// Synthesized UI Sound Library (Web Audio API, ui-sound-design recipes)
+// Singleton AudioContext, exponential ramps to 0.001, quiet lab-safe volumes.
+
 const STORAGE_KEY = 'monsi_sound_enabled';
 let audioCtx = null;
 
-function getCtx() {
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextClass) return null;
+function getAudioContext() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
     if (!audioCtx) {
-        audioCtx = new AudioContextClass();
+        audioCtx = new Ctx();
     }
     if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
@@ -23,59 +26,206 @@ export function setSoundEnabled(enabled) {
     updateToggleUI(enabled);
 }
 
-function playTone(freqStart, freqEnd, durationSec, gainPeak, type = 'sine', delaySec = 0) {
+// 1. Tactile Mechanical Click: bandpass-filtered noise burst
+export function playClick({ frequency = 2600, Q = 4.5, duration = 0.032, volume = 0.16 } = {}) {
     if (!isSoundEnabled()) return;
-    const ctx = getCtx();
+    const ctx = getAudioContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime + delaySec;
+    const now = ctx.currentTime;
+    const bufferSize = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = frequency;
+    filter.Q.value = Q;
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(now);
+}
+
+// 2. Toggle Switch: rising sine sweep (on) / falling sine sweep (off)
+export function playToggle(isOn, { duration = 0.11, volume = 0.14 } = {}) {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freqStart, now);
-    if (freqEnd !== freqStart) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + durationSec);
-    }
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isOn ? 500 : 720, now);
+    osc.frequency.exponentialRampToValueAtTime(isOn ? 720 : 500, now + duration);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
-
     osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+    osc.stop(now + duration + 0.01);
 }
 
-// 1. Badge / Cheer ascending chime
-export function playBadge() {
-    playTone(659.25, 659.25, 0.11, 0.08, 'triangle', 0);
-    playTone(880, 880, 0.18, 0.09, 'sine', 0.08);
+// 3. Success Action: warm ascending major third (C5 -> E5)
+export function playSuccess({ baseFreq = 523.25, interval = 1.25, noteDuration = 0.12, gap = 0.045, volume = 0.14 } = {}) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    [0, 1].forEach((i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const startTime = now + i * (noteDuration + gap);
+
+        osc.type = 'sine';
+        osc.frequency.value = baseFreq * Math.pow(interval, i);
+        gain.gain.setValueAtTime(volume, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + noteDuration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + noteDuration + 0.01);
+    });
 }
 
-// 2. Success save / approval chime
-export function playSuccess() {
-    playTone(523.25, 523.25, 0.09, 0.07, 'sine', 0);
-    playTone(783.99, 783.99, 0.14, 0.08, 'sine', 0.065);
+// 4. Badge / Cheer: triumphant major triad with subtle +6 cents shimmer on top note
+export function playBadge({ baseFreq = 523.25, volume = 0.14 } = {}) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const ratios = [1, 1.25, 1.5];
+
+    ratios.forEach((ratio, idx) => {
+        const startTime = now + idx * 0.075;
+        const dur = idx === 2 ? 0.24 : 0.11;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = idx === 2 ? 'sine' : 'triangle';
+        osc.frequency.value = baseFreq * ratio;
+        gain.gain.setValueAtTime(volume, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + dur + 0.01);
+
+        if (idx === 2) {
+            const shimmer = ctx.createOscillator();
+            const sGain = ctx.createGain();
+            shimmer.type = 'sine';
+            shimmer.frequency.value = baseFreq * ratio;
+            shimmer.detune.value = 6;
+            sGain.gain.setValueAtTime(volume * 0.55, startTime);
+            sGain.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+
+            shimmer.connect(sGain);
+            sGain.connect(ctx.destination);
+            shimmer.start(startTime);
+            shimmer.stop(startTime + dur + 0.01);
+        }
+    });
 }
 
-// 3. Soft muted error thud
-export function playError() {
-    playTone(190, 145, 0.09, 0.08, 'sine', 0);
-    playTone(150, 115, 0.12, 0.07, 'sine', 0.08);
+// 5. Server / Auth Error: filtered sawtooth descending tone
+export function playError({ startFreq = 340, endFreq = 185, filterFreq = 1100, duration = 0.2, volume = 0.15 } = {}) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+    filter.type = 'lowpass';
+    filter.frequency.value = filterFreq;
+    filter.Q.value = 1;
+
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
 }
 
-// 4. Crisp micro-click (calendar date, copy button, modal open)
-export function playClick() {
-    playTone(740, 320, 0.038, 0.045, 'triangle', 0);
+// 6. Empty / Invalid Input Nudge: gentler triangle descending validation error
+export function playValidationError({ startFreq = 300, endFreq = 205, duration = 0.15, volume = 0.13 } = {}) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(startFreq, now);
+    osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+
+    gain.gain.setValueAtTime(volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
 }
 
-// 5. Gentle notification ding (new pending registration / leave)
-export function playNotify() {
-    playTone(783.99, 783.99, 0.12, 0.08, 'sine', 0);
-    playTone(1046.5, 1046.5, 0.22, 0.085, 'sine', 0.11);
+// 7. Pending Queue Notification: bell-like FM synthesis chime
+export function playNotify({ frequency = 880, modRatio = 1.4, modDepth = 1100, duration = 0.42, volume = 0.16 } = {}) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const modulator = ctx.createOscillator();
+    const modGain = ctx.createGain();
+    modulator.frequency.value = frequency * modRatio;
+    modGain.gain.setValueAtTime(modDepth, now);
+    modGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.8);
+
+    const carrier = ctx.createOscillator();
+    const carrierGain = ctx.createGain();
+    carrier.frequency.value = frequency;
+    carrierGain.gain.setValueAtTime(volume, now);
+    carrierGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    modulator.connect(modGain);
+    modGain.connect(carrier.frequency);
+    carrier.connect(carrierGain);
+    carrierGain.connect(ctx.destination);
+
+    modulator.start(now);
+    carrier.start(now);
+    modulator.stop(now + duration + 0.01);
+    carrier.stop(now + duration + 0.01);
 }
 
 function updateToggleUI(enabled) {
@@ -129,7 +279,7 @@ function initPendingPolling() {
         if (document.hidden) return;
         try {
             const res = await fetch(pollUrl, {
-                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 credentials: 'same-origin',
             });
             if (!res.ok) return;
@@ -143,7 +293,7 @@ function initPendingPolling() {
                 showLiveNoticeBanner(title, body, data.target_url || '');
 
                 if ('Notification' in window && Notification.permission === 'granted') {
-                    new Notification(title, { body, icon: '/images/monsi-logo.png' });
+                    new Notification(title, { body, icon: '/images/monsi-logo.png?v=3' });
                 }
             }
             lastCount = count;
@@ -163,23 +313,21 @@ export function initMonsiSound() {
         toggleBtn.addEventListener('click', () => {
             const next = !isSoundEnabled();
             setSoundEnabled(next);
-            if (next) {
-                playClick();
-                if (document.body.dataset.pollUrl && 'Notification' in window && Notification.permission === 'default') {
-                    Notification.requestPermission().catch(() => {});
-                }
+            playToggle(next);
+            if (next && document.body.dataset.pollUrl && 'Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
             }
         });
     }
 
-    // Unlock audio context smoothly on first user interaction
+    // Unlock singleton AudioContext on first user gesture
     const unlock = () => {
-        if (isSoundEnabled()) getCtx();
+        if (isSoundEnabled()) getAudioContext();
     };
     window.addEventListener('pointerdown', unlock, { once: true, passive: true });
     window.addEventListener('keydown', unlock, { once: true, passive: true });
 
-    // Trigger flash sounds on redirected responses (if audio allowed)
+    // Trigger flash sounds on redirected responses
     const statusBanner = document.querySelector('main [role="status"]');
     if (statusBanner) {
         const text = (statusBanner.textContent || '').toLowerCase();
@@ -195,7 +343,28 @@ export function initMonsiSound() {
         playError();
     }
 
-    // Delegated micro-clicks & cheer pops
+    // Play validation error sound + shake when submitting empty/invalid required inputs
+    let lastInvalidAt = 0;
+    document.addEventListener(
+        'invalid',
+        (e) => {
+            const nowMs = Date.now();
+            if (nowMs - lastInvalidAt > 250) {
+                lastInvalidAt = nowMs;
+                playValidationError();
+            }
+            const el = e.target;
+            if (el && el.classList) {
+                el.classList.remove('field-shake');
+                void el.offsetWidth;
+                el.classList.add('field-shake');
+                el.addEventListener('animationend', () => el.classList.remove('field-shake'), { once: true });
+            }
+        },
+        true,
+    );
+
+    // Delegated clicks & cheer badge chimes
     document.addEventListener('click', (e) => {
         const target = e.target.closest('button, a');
         if (!target) return;
@@ -215,6 +384,13 @@ export function initMonsiSound() {
 
     initPendingPolling();
 
-    // Expose globally for inline handlers if needed
-    window.monsiSound = { playBadge, playSuccess, playError, playClick, playNotify };
+    window.monsiSound = {
+        playClick,
+        playToggle,
+        playSuccess,
+        playBadge,
+        playError,
+        playValidationError,
+        playNotify,
+    };
 }

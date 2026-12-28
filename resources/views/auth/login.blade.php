@@ -7,7 +7,7 @@
         <div class="md:col-span-5 bg-[#2A2B22] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
-                    <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="40" height="40" class="rounded-lg bg-white p-1 shrink-0">
+                    <img src="/images/monsi-logo-light.png?v=4" alt="MonSI" width="42" height="42" class="shrink-0">
                     <span class="font-bold text-lg tracking-tight text-white">MonSI</span>
                 </a>
                 <div class="font-tech text-[10px] uppercase text-[#D4ED57] mt-6">PORTAL LAB SKRIPSI</div>
