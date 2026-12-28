@@ -16,7 +16,7 @@
     <header class="bg-white/95 border-b-[1.5px] border-[#2A2B22] sticky top-0 z-20">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('landing') }}" class="flex items-center">
-                <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="156" height="44" style="height:44px;width:auto;" class="block">
+                <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="135" height="44" style="height:44px;width:auto;" class="block">
             </a>
             <nav aria-label="Navigasi utama" class="flex items-center gap-2.5">
                 @auth

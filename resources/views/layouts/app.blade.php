@@ -53,8 +53,8 @@
         @endphp
         <div class="min-h-screen flex flex-col lg:flex-row">
             <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r-[1.5px] border-[#2A2B22] shrink-0">
-                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-3 py-2 flex items-center justify-start h-[61px] w-full border-b-[1.5px] border-[#2A2B22] hover:bg-[#DCE8AD]/50 transition-colors">
-                    <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="184" height="50" style="width:184px;height:auto;" class="logo-lockup">
+                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-4 py-2.5 flex items-center justify-start h-[61px] w-full border-b-[1.5px] border-[#2A2B22] hover:bg-[#DCE8AD]/50 transition-colors">
+                    <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="128" height="42" style="height:42px;width:auto;" class="logo-lockup">
                     <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="38" height="38" style="width:38px;height:38px;" class="logo-mark">
                 </button>
 
@@ -124,7 +124,7 @@
             <div class="flex-1 min-w-0 flex flex-col">
                 <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#2A2B22] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
-                        <img src="/images/monsi-lockup.png?v=3" alt="MonSI" width="132" height="36" style="height:36px;width:auto;" class="block lg:hidden">
+                        <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="116" height="38" style="height:38px;width:auto;" class="block lg:hidden">
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
                     <div class="flex items-center gap-2">
