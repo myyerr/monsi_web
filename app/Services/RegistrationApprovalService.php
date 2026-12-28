@@ -144,6 +144,18 @@ class RegistrationApprovalService
         // Sync real student password to FreeRADIUS (never default to public NIM)
         $radiusService->syncStudent($student->fresh(), $plainWifiSecret);
 
+        // Notify assigned supervisors via FCM so Android updates Bimbingan list immediately
+        $student->loadMissing(['user', 'supervisors.user']);
+        $fcm = app(FcmPushService::class);
+        foreach ($student->supervisors as $sup) {
+            $fcm->sendToUser(
+                $sup->user,
+                "Akun Aktif: {$student->user->name}",
+                "{$student->user->name} ({$student->nim}) telah verifikasi email dan masuk daftar bimbingan.",
+                ['type' => 'student_activated', 'student_id' => $student->id]
+            );
+        }
+
         return ['ok' => true, 'error' => null];
     }
 }
