@@ -17,7 +17,7 @@
 
     <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
-            <div class="text-[11px] text-[#D1D5DB]">Online di lab</div>
+            <div class="text-[11px] text-[#D1D5DB] flex items-center gap-2"><span class="live-dot"></span>Online di lab</div>
             <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $stats['online_now'] }}</div>
             <div class="text-[11px] text-[#9CA3AF] mt-0.5">Dari {{ $stats['total_students'] }} mahasiswa aktif</div>
         </div>
@@ -47,7 +47,7 @@
     <div class="lg:col-span-5 space-y-5">
         <section class="sheet overflow-hidden">
             <div class="px-4 py-3.5 border-b border-[#DCE1DC] flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-[#122026]">Sesi Wi-Fi Aktif Sekarang</h2>
+                <h2 class="text-sm font-semibold text-[#122026] flex items-center gap-2"><span class="live-dot live-dot-olive"></span>Sesi Wi-Fi Aktif Sekarang</h2>
                 <span class="pill pill-teal font-mono-data">{{ $liveSessions->count() }} perangkat</span>
             </div>
             @if($liveSessions->isEmpty())

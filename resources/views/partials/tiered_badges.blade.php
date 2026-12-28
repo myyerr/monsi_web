@@ -21,7 +21,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         @foreach($tieredBadges['tracks'] as $track)
             @php $p = $palettes[$track['level']] ?? $palettes[0]; @endphp
-            <div class="sheet p-4 flex flex-col justify-between gap-3">
+            <div data-motion="badge-card" class="sheet p-4 flex flex-col justify-between gap-3">
                 <div class="flex items-center gap-3.5">
                     <svg viewBox="0 0 64 64" class="w-14 h-14 shrink-0" aria-hidden="true">
                         <polygon points="32,4 56,18 56,46 32,60 8,46 8,18" fill="{{ $p['fill'] }}" stroke="{{ $p['stroke'] }}" stroke-width="4" stroke-linejoin="round"/>
@@ -75,7 +75,7 @@
                         <span class="font-mono-data text-[#526575]">{{ $track['pct'] }}%</span>
                     </div>
                     <div class="h-1.5 bg-[#ECEEF0] rounded-full overflow-hidden">
-                        <div class="h-full bg-[#5A6A18] rounded-full" style="width: {{ $track['pct'] }}%"></div>
+                        <div data-motion="bar" class="h-full bg-[#5A6A18] rounded-full" style="width: {{ $track['pct'] }}%"></div>
                     </div>
                     <div class="text-[11px] text-[#526575] mt-1.5">
                         @if($track['is_max'])

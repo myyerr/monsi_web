@@ -20,7 +20,7 @@
 
     <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
-            <div class="text-[11px] text-[#D1D5DB]">Sedang di lab</div>
+            <div class="text-[11px] text-[#D1D5DB] flex items-center gap-2"><span class="live-dot"></span>Sedang di lab</div>
             <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $summary['online'] }}</div>
             <div class="text-[11px] text-[#9CA3AF] mt-0.5">Terhubung Wi-Fi sekarang</div>
         </div>
@@ -118,7 +118,7 @@
                     <div>
                         <div class="flex items-center gap-3">
                             <div class="flex-1 h-1.5 bg-[#ECEEF0] rounded-full overflow-hidden">
-                                <div class="h-full {{ $pct >= 100 ? 'bg-[#5A6A18]' : ($pct > 0 ? 'bg-[#B45309]' : 'bg-[#BE123C]') }}" style="width: {{ $pct }}%"></div>
+                                <div data-motion="bar" class="h-full {{ $pct >= 100 ? 'bg-[#5A6A18]' : ($pct > 0 ? 'bg-[#B45309]' : 'bg-[#BE123C]') }}" style="width: {{ $pct }}%"></div>
                             </div>
                             <span class="text-[11px] font-semibold text-[#4B5563] shrink-0">{{ $st->stageLabel() }}</span>
                         </div>

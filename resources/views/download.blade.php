@@ -26,17 +26,17 @@
     </header>
 
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-        <section class="sheet-focal p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <section data-motion="hero" class="sheet-focal p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7">
-                <div class="font-tech text-[10px] uppercase text-[#D4ED57]">KHUSUS DOSEN PEMBIMBING</div>
-                <h1 class="text-2xl sm:text-4xl font-bold text-white mt-2 leading-tight">
+                <div data-motion="hero-item" class="font-tech text-[10px] uppercase text-[#D4ED57]">KHUSUS DOSEN PEMBIMBING</div>
+                <h1 data-motion="hero-item" class="text-2xl sm:text-4xl font-bold text-white mt-2 leading-tight">
                     Aplikasi Android MonSI Dosen
                 </h1>
-                <p class="mt-3 text-sm sm:text-base text-[#D1D5DB] leading-relaxed">
+                <p data-motion="hero-item" class="mt-3 text-sm sm:text-base text-[#D1D5DB] leading-relaxed">
                     Pantau kehadiran mahasiswa bimbingan di laboratorium, periksa grafik jam kerja harian, tinjau logbook, dan setujui pendaftaran Wi-Fi langsung dari ponsel Android.
                 </p>
 
-                <div class="mt-6 flex flex-wrap items-center gap-3">
+                <div data-motion="hero-item" class="mt-6 flex flex-wrap items-center gap-3">
                     <a href="https://github.com/myyerr/monsi_app/releases/latest/download/monsi-dosen.apk" target="_blank" rel="noopener" class="btn-light px-5 py-3 text-sm font-bold">
                         <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Unduh APK MonSI Dosen
@@ -45,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-5 rounded-xl bg-white/8 border border-white/20 p-5 space-y-3 text-xs">
+            <div data-motion="hero-focal" class="lg:col-span-5 rounded-xl bg-white/8 border border-white/20 p-5 space-y-3 text-xs">
                 <div class="flex items-center gap-3 pb-3 border-b border-white/15">
                     <img src="/images/monsi-logo.png" alt="Logo MonSI" width="44" height="44" class="rounded-lg bg-white p-1 shrink-0">
                     <div>

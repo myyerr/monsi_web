@@ -46,14 +46,14 @@
             @endfor
 
             @if($area !== '')
-                <polygon points="{{ $area }}" fill="#D4ED57" fill-opacity="0.35"/>
+                <polygon data-motion="chart-area" points="{{ $area }}" fill="#D4ED57" fill-opacity="0.35"/>
             @endif
             @if($poly !== '')
-                <polyline points="{{ $poly }}" fill="none" stroke="#5A6A18" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <polyline data-motion="chart-line" points="{{ $poly }}" fill="none" stroke="#5A6A18" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
             @endif
 
             @foreach($coords as $idx => $c)
-                <circle cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.8" fill="#2A2B22" stroke="#D4ED57" stroke-width="1.5">
+                <circle data-motion="chart-dot" cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.8" fill="#2A2B22" stroke="#D4ED57" stroke-width="1.5">
                     <title>{{ $c['pt']['date'] }}: {{ $c['pt']['hours'] }} jam</title>
                 </circle>
                 @if($idx % $stepLabel === 0 || $idx === $count - 1)

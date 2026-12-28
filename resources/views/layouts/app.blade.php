@@ -109,7 +109,7 @@
             </aside>
 
             <div class="flex-1 min-w-0 flex flex-col">
-                <header class="bg-white/95 border-b-[1.5px] border-[#2A2B22] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
+                <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#2A2B22] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
                         <img src="/images/monsi-lockup.png" alt="MonSI" width="110" height="30" style="height:30px;width:auto;" class="block lg:hidden">
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
@@ -125,7 +125,7 @@
                     </div>
                 </header>
 
-                <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
+                <main class="monsi-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
                     <div class="max-w-6xl mx-auto">
                         @if(session('status'))
                             <div role="status" class="mb-5 px-4 py-3 rounded-xl bg-[#DCE8AD] border-[1.5px] border-[#2A2B22] text-sm text-[#111827] font-semibold no-print">

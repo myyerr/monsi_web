@@ -43,7 +43,7 @@
         </div>
         <div class="flex items-center gap-2">
             @if($liveSession)
-                <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full bg-[#D4ED57] text-[#111827]">Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
+                <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full bg-[#D4ED57] text-[#111827] inline-flex items-center gap-2"><span class="live-dot live-dot-olive"></span>Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
             @else
                 <span class="text-xs font-mono-data font-medium px-3 py-1 rounded-full bg-white/10 text-[#D1D5DB] border border-white/15">Tidak terhubung Wi-Fi Lab</span>
             @endif
@@ -55,7 +55,7 @@
             <div class="text-[11px] text-[#D1D5DB]">Durasi hari ini</div>
             <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
             <div class="mt-2 h-1.5 bg-white/15 rounded-full overflow-hidden">
-                <div class="h-full bg-[#D4ED57]" style="width: {{ $pct }}%"></div>
+                <div data-motion="bar" class="h-full bg-[#D4ED57]" style="width: {{ $pct }}%"></div>
             </div>
             <div class="text-[11px] text-[#9CA3AF] mt-1">{{ $pct }}% dari target {{ intdiv($targetMins, 60) }} jam</div>
         </a>

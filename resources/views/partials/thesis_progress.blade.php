@@ -30,7 +30,7 @@
     </div>
 
     <div class="relative h-2.5 bg-[#ECEEF0] border border-[#2A2B22]/25 rounded-full overflow-visible mb-1">
-        <div class="h-full rounded-full {{ $progress['is_behind'] ? 'bg-[#BE123C]' : 'bg-[#5A6A18]' }}" style="width: {{ min(100, $progress['actual']) }}%"></div>
+        <div data-motion="bar" class="h-full rounded-full {{ $progress['is_behind'] ? 'bg-[#BE123C]' : 'bg-[#5A6A18]' }}" style="width: {{ min(100, $progress['actual']) }}%"></div>
         <div class="absolute -top-1 bottom-[-4px] w-0.5 bg-[#B45309]" style="left: {{ min(100, $progress['today_pct']) }}%" title="Target jadwal hari ini ({{ $progress['expected'] }}%)"></div>
     </div>
     <p class="text-[11px] text-[#4B5563] mb-4">Garis oranye = posisi target jadwal hari ini. Status <strong>Terlambat</strong> aktif jika tertinggal &gt; 10 poin.</p>
@@ -45,7 +45,7 @@
                 <div class="col-span-5 sm:col-span-6 relative h-4 flex items-center">
                     <div class="w-full h-2.5 bg-[#ECEEF0] rounded-full relative overflow-hidden">
                         <div class="absolute top-0 bottom-0 bg-[#CBD5E1] rounded-full" style="left: {{ $st['bar_start_pct'] }}%; width: {{ $st['bar_width_pct'] }}%"></div>
-                        <div class="absolute top-0 bottom-0 bg-[#5A6A18] rounded-full" style="left: {{ $st['bar_start_pct'] }}%; width: {{ round(($st['bar_width_pct'] * $st['progress']) / 100, 2) }}%"></div>
+                        <div data-motion="bar" class="absolute top-0 bottom-0 bg-[#5A6A18] rounded-full" style="left: {{ $st['bar_start_pct'] }}%; width: {{ round(($st['bar_width_pct'] * $st['progress']) / 100, 2) }}%"></div>
                     </div>
                     <div class="absolute top-0 bottom-0 w-0.5 bg-[#B45309]" style="left: {{ min(100, $progress['today_pct']) }}%"></div>
                 </div>

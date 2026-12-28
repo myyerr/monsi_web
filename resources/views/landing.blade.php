@@ -34,16 +34,16 @@
     </header>
 
     <main class="flex-1">
-        <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <section data-motion="hero" class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-16 sm:pb-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <div class="lg:col-span-7">
-                    <h1 class="text-3xl sm:text-5xl font-bold text-[#111827] leading-[1.06]">
+                    <h1 data-motion="hero-item" class="text-3xl sm:text-5xl font-bold text-[#111827] leading-[1.06]">
                         Kehadiran Wi-Fi Lab dan Progres Skripsi dalam Satu Portal.
                     </h1>
-                    <p class="mt-4 text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
+                    <p data-motion="hero-item" class="mt-4 text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
                         Mahasiswa login Wi-Fi laboratorium memakai NIM, durasi hadir tercatat otomatis lewat FreeRADIUS, dan dosen pembimbing memantau logbook, skor fokus, serta jadwal tahapan skripsi tanpa rekap manual.
                     </p>
-                    <div class="mt-7 flex flex-wrap items-center gap-3">
+                    <div data-motion="hero-item" class="mt-7 flex flex-wrap items-center gap-3">
                         @auth
                             <a href="{{ $dash }}" class="btn-primary px-5 py-2.5 text-sm">Buka Dashboard Saya</a>
                         @else
@@ -54,31 +54,31 @@
                 </div>
 
                 <div class="lg:col-span-5">
-                    <div class="sheet-focal p-6 space-y-4">
+                    <div data-motion="hero-focal" class="sheet-focal p-6 space-y-4">
                         <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
                             <div>
-                                <div class="font-tech text-[10px] uppercase text-[#D4ED57]">ALUR SESI LAB</div>
+                                <div class="font-tech text-[10px] uppercase text-[#D4ED57] flex items-center gap-2"><span class="live-dot"></span>ALUR SESI LAB</div>
                                 <div class="text-sm font-bold text-white mt-1">Contoh catatan satu hari kerja</div>
                             </div>
                             <span class="text-[11px] font-mono-data px-2.5 py-1 rounded-full bg-[#D4ED57]/15 text-[#D4ED57] border border-[#D4ED57]/40">Contoh</span>
                         </div>
 
                         <div class="space-y-3 text-xs">
-                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
+                            <div data-motion="hero-step" class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Login Wi-Fi Lab</div>
                                     <div class="text-[#D1D5DB] mt-0.5">NIM + target pengerjaan hari ini</div>
                                 </div>
                                 <span class="font-mono-data font-semibold text-[#D4ED57] shrink-0">08:30 WIB</span>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
+                            <div data-motion="hero-step" class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Pencatatan Otomatis</div>
                                     <div class="text-[#D1D5DB] mt-0.5">Update sesi tiap 5 menit &amp; kategori domain DNS</div>
                                 </div>
                                 <span class="font-mono-data font-semibold text-[#D4ED57] shrink-0">FreeRADIUS</span>
                             </div>
-                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
+                            <div data-motion="hero-step" class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Logbook &amp; Pantauan Dosen</div>
                                     <div class="text-[#D1D5DB] mt-0.5">Progres tahapan berbobot vs target jadwal</div>
