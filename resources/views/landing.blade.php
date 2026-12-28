@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2A2B22">
-    <link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <link rel="icon" type="image/png" href="/favicon.png?v=3">
     <link rel="apple-touch-icon" href="/images/monsi-logo.png">
     <title>MonSI | Sistem Monitoring Skripsi &amp; Wi-Fi Lab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">

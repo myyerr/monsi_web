@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512">
+  <g id="icon" transform="translate(48, 96)">
+    <!-- Brutalist offset block shadow -->
+    <rect x="18" y="18" width="300" height="300" rx="44" fill="#2A2B22"/>
+    <!-- Split editorial card -->
+    <rect x="0" y="0" width="300" height="300" rx="44" fill="#FFFFFF" stroke="#2A2B22" stroke-width="14"/>
+    <path d="M150 7 H256 A37 37 0 0 1 293 44 V256 A37 37 0 0 1 256 293 H150 Z" fill="#D4ED57"/>
+    <line x1="150" y1="6" x2="150" y2="294" stroke="#2A2B22" stroke-width="10"/>
+    <!-- Sharp architectural M spanning split -->
+    <path d="M56 226 V84 L150 176 L244 84 V226" fill="none" stroke="#2A2B22" stroke-width="34" stroke-linecap="square" stroke-linejoin="miter"/>
+  </g>
+
+  <g id="wordmark" transform="translate(404, 266)">
+    <!-- Acid lime highlight bar behind SI -->
+    <rect x="342" y="-134" width="194" height="156" rx="16" fill="#D4ED57" stroke="#2A2B22" stroke-width="10"/>
+    <text x="0" y="0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="162" font-weight="800" letter-spacing="-6" fill="#111827">Mon</text>
+    <text x="364" y="0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="162" font-weight="800" letter-spacing="-4" fill="#111827">SI</text>
+  </g>
+
+  <g id="tagline" transform="translate(408, 344)">
+    <text x="0" y="0" font-family="JetBrains Mono, Consolas, monospace" font-size="24" font-weight="700" letter-spacing="4" fill="#5A6A18">MONITORING SKRIPSI</text>
+  </g>
+</svg>

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2A2B22">
-    <link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <link rel="icon" type="image/png" href="/favicon.png?v=3">
     <link rel="apple-touch-icon" href="/images/monsi-logo.png">
     <link rel="manifest" href="/manifest.json">
     <title>@yield('title', 'MonSI | Monitoring Skripsi Lab')</title>
@@ -24,7 +24,19 @@
         @media print { aside, header, nav, .no-print { display: none !important; } main { padding: 0 !important; } .sheet, .sheet-focal, .sheet-inset { box-shadow: none !important; border-color: #CBD5E1 !important; } }
     </style>
 </head>
-<body class="min-h-screen">
+@php
+    $pollAttrs = '';
+    if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->isDosen())) {
+        $initPending = auth()->user()->isAdmin()
+            ? \App\Models\Student::where('approval_status', 'pending')->count()
+            : (auth()->user()->supervisor
+                ? auth()->user()->supervisor->students()->where('approval_status', 'pending')->count()
+                  + \App\Models\StudentLeave::whereIn('student_id', auth()->user()->supervisor->students()->pluck('students.id'))->where('status', 'pending')->count()
+                : 0);
+        $pollAttrs = 'data-poll-url="'.e(route('notifications.poll')).'" data-poll-initial="'.$initPending.'"';
+    }
+@endphp
+<body class="min-h-screen" {!! $pollAttrs !!}>
     @auth
         @php
             $user = auth()->user();
@@ -114,7 +126,11 @@
                         <img src="/images/monsi-lockup.png" alt="MonSI" width="110" height="30" style="height:30px;width:auto;" class="block lg:hidden">
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
-                    <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="sound-toggle-btn" aria-label="Matikan efek suara" aria-pressed="true" title="Suara & notif aktif (klik untuk senyapkan)" class="w-10 h-10 rounded-lg border-[1.5px] border-[#2A2B22] bg-[#DCE8AD] hover:bg-[#D4ED57] text-[#111827] flex items-center justify-center transition-colors shrink-0">
+                            <svg data-sound-on class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                            <svg data-sound-off class="w-4 h-4 hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                        </button>
                         <a href="{{ route('profile.show') }}" aria-label="Buka profil akun" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border-[1.5px] border-[#2A2B22] transition-colors {{ request()->routeIs('profile.*') ? 'bg-[#D4ED57] text-[#111827]' : 'bg-[#ECEEF0] hover:bg-[#DCE8AD] text-[#111827]' }}">
                             <span class="w-7 h-7 rounded-md bg-[#2A2B22] text-[#D4ED57] text-[11px] font-mono-data font-bold flex items-center justify-center shrink-0">{{ $initials }}</span>
                             <span class="text-left leading-tight hidden sm:block">

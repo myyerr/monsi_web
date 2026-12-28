@@ -155,7 +155,7 @@
                         <span class="text-[11px] text-[#4B5E63]">{{ $ms->created_at->diffForHumans() }}</span>
                         <form method="POST" action="{{ route('mahasiswa.milestones.cheer', $ms) }}">
                             @csrf
-                            <button type="submit" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border-[1.5px] transition-colors {{ $cheered ? 'bg-[#D4ED57] border-[#2A2B22] text-[#111827]' : 'bg-white border-[#2A2B22] text-[#111827] hover:bg-[#DCE8AD]' }}">
+                            <button type="submit" data-sound="cheer" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border-[1.5px] transition-colors {{ $cheered ? 'bg-[#D4ED57] border-[#2A2B22] text-[#111827]' : 'bg-white border-[#2A2B22] text-[#111827] hover:bg-[#DCE8AD]' }}">
                                 {{ $cheered ? 'Disemangati' : 'Beri semangat' }} ({{ $ms->cheers_count }})
                             </button>
                         </form>

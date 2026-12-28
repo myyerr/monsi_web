@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logo Preview | MonSI Concepts</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: 2rem;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  body.light { background: #ECEEF0; color: #111827; }
+  body.dark { background: #1B1C16; color: #F3F4F6; }
+  .header {
+    max-width: 1120px;
+    margin: 0 auto 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; }
+  h2 { font-size: 1.1rem; font-weight: 700; margin: 2.5rem auto 1rem; max-width: 1120px; }
+  .sub { font-size: 0.85rem; opacity: 0.72; margin-top: 0.25rem; }
+  .toggle {
+    padding: 0.55rem 1rem;
+    border: 1.5px solid #2A2B22;
+    border-radius: 8px;
+    background: #D4ED57;
+    color: #111827;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    border: 1.5px solid #2A2B22;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 0 rgba(42, 43, 34, 0.16);
+  }
+  .card-img {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.75rem;
+    min-height: 220px;
+  }
+  body.light .card-img { background: #FFFFFF; }
+  body.dark .card-img { background: #2A2B22; }
+  .card-img img {
+    max-width: 100%;
+    max-height: 175px;
+  }
+  .card-label {
+    padding: 0.9rem 1.15rem;
+    font-size: 0.875rem;
+    border-top: 1.5px solid #2A2B22;
+  }
+  body.light .card-label { background: #DCE8AD; color: #111827; }
+  body.dark .card-label { background: #23241C; color: #F3F4F6; }
+  .card-label strong { display: block; font-size: 0.95rem; margin-bottom: 0.2rem; }
+  .card-label span { font-size: 0.8rem; opacity: 0.85; }
+  .favicon-strip {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+  .fav-box {
+    border: 1.5px solid #2A2B22;
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  body.light .fav-box { background: #FFFFFF; }
+  body.dark .fav-box { background: #2A2B22; }
+  .fav-sizes { display: flex; gap: 1.25rem; align-items: end; }
+  .fav-item { text-align: center; font-size: 0.72rem; opacity: 0.7; }
+  .fav-item img { display: block; margin: 0 auto 0.25rem; }
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="light">
+  <div class="header">
+    <div>
+      <h1>Logo Preview | MonSI Concepts</h1>
+      <p class="sub">Diselaraskan dengan palet Unlock Potential (#D4ED57, #2A2B22, #5A6A18, #DCE8AD). Belum dipasang ke aplikasi.</p>
+    </div>
+    <button class="toggle" onclick="document.body.classList.toggle('dark'); document.body.classList.toggle('light'); this.textContent = document.body.classList.contains('dark') ? 'Mode Terang' : 'Mode Gelap';">Mode Gelap</button>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-img"><img src="concepts/concept-1.svg" alt="Concept 1"></div>
+      <div class="card-label">
+        <strong>Concept 1: Evolved Mi Signal</strong>
+        <span>Mempertahankan bentuk M+i dari logo lama di dalam tile charcoal #2A2B22 dengan titik sinyal acid lime #D4ED57.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img"><img src="concepts/concept-2.svg" alt="Concept 2"></div>
+      <div class="card-label">
+        <strong>Concept 2: Acid-Lime Wi-Fi Pulse</strong>
+        <span>Ikon kotak lime #D4ED57 berbingkai tegas #2A2B22 dengan monogram M dan 2 lengkung sinyal Wi-Fi lab.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img"><img src="concepts/concept-3.svg" alt="Concept 3"></div>
+      <div class="card-label">
+        <strong>Concept 3: Hex Progress Bars</strong>
+        <span>Perisai heksagon #2A2B22 (senada dengan badge pencapaian) berisi 3 batang progres menanjak menuju titik lime.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-img"><img src="concepts/concept-4.svg" alt="Concept 4"></div>
+      <div class="card-label">
+        <strong>Concept 4: Editorial Split Frame</strong>
+        <span>Bingkai neo-editorial terbelah putih/lime dengan monogram M geometris dan sorotan kotak lime di teks SI.</span>
+      </div>
+    </div>
+  </div>
+
+  <h2>Uji Keterbacaan Ikon &amp; Favicon (64px / 32px / 16px)</h2>
+  <div class="favicon-strip">
+    <div class="fav-box">
+      <strong>Concept 1 Icon</strong>
+      <div class="fav-sizes">
+        <div class="fav-item"><img src="concepts/concept-1-icon.svg" width="64" height="64" alt="Concept 1 64px">64px</div>
+        <div class="fav-item"><img src="concepts/concept-1-icon.svg" width="32" height="32" alt="Concept 1 32px">32px</div>
+        <div class="fav-item"><img src="concepts/concept-1-icon.svg" width="16" height="16" alt="Concept 1 16px">16px</div>
+      </div>
+    </div>
+    <div class="fav-box">
+      <strong>Concept 2 Icon</strong>
+      <div class="fav-sizes">
+        <div class="fav-item"><img src="concepts/concept-2-icon.svg" width="64" height="64" alt="Concept 2 64px">64px</div>
+        <div class="fav-item"><img src="concepts/concept-2-icon.svg" width="32" height="32" alt="Concept 2 32px">32px</div>
+        <div class="fav-item"><img src="concepts/concept-2-icon.svg" width="16" height="16" alt="Concept 2 16px">16px</div>
+      </div>
+    </div>
+    <div class="fav-box">
+      <strong>Concept 3 Icon</strong>
+      <div class="fav-sizes">
+        <div class="fav-item"><img src="concepts/concept-3-icon.svg" width="64" height="64" alt="Concept 3 64px">64px</div>
+        <div class="fav-item"><img src="concepts/concept-3-icon.svg" width="32" height="32" alt="Concept 3 32px">32px</div>
+        <div class="fav-item"><img src="concepts/concept-3-icon.svg" width="16" height="16" alt="Concept 3 16px">16px</div>
+      </div>
+    </div>
+    <div class="fav-box">
+      <strong>Concept 4 Icon</strong>
+      <div class="fav-sizes">
+        <div class="fav-item"><img src="concepts/concept-4-icon.svg" width="64" height="64" alt="Concept 4 64px">64px</div>
+        <div class="fav-item"><img src="concepts/concept-4-icon.svg" width="32" height="32" alt="Concept 4 32px">32px</div>
+        <div class="fav-item"><img src="concepts/concept-4-icon.svg" width="16" height="16" alt="Concept 4 16px">16px</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

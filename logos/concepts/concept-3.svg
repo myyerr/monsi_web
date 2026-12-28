@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512">
+  <g id="icon" transform="translate(56, 86)">
+    <!-- Beveled hexagonal badge (echoes achievement badges) -->
+    <polygon points="154,10 296,88 296,252 154,330 12,252 12,88" fill="#2A2B22" stroke="#D4ED57" stroke-width="14" stroke-linejoin="round"/>
+    <!-- 3 rising modular bars forming abstract progress + M silhouette -->
+    <rect x="74" y="168" width="38" height="84" rx="12" fill="#FFFFFF"/>
+    <rect x="135" y="132" width="38" height="120" rx="12" fill="#DCE8AD"/>
+    <rect x="196" y="102" width="38" height="150" rx="12" fill="#D4ED57"/>
+    <!-- Top peak accent dot -->
+    <circle cx="215" cy="74" r="16" fill="#D4ED57"/>
+  </g>
+
+  <g id="wordmark" transform="translate(408, 272)">
+    <text x="0" y="0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="164" font-weight="800" letter-spacing="-5" fill="#111827">MON<tspan fill="#5A6A18">SI</tspan></text>
+  </g>
+
+  <g id="tagline" transform="translate(414, 336)">
+    <text x="0" y="0" font-family="JetBrains Mono, Consolas, monospace" font-size="24" font-weight="700" letter-spacing="5" fill="#4B5563">MONITORING SKRIPSI LAB</text>
+  </g>
+</svg>

@@ -26,6 +26,29 @@ Route::post('/portal/login', [CaptivePortalController::class, 'authenticate'])->
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::get('/notifications/poll', function () {
+        $user = auth()->user();
+        if ($user->isAdmin()) {
+            $pendingStudents = \App\Models\Student::where('approval_status', 'pending')->count();
+            return response()->json([
+                'pending_count' => $pendingStudents,
+                'summary' => $pendingStudents > 0 ? "{$pendingStudents} pendaftaran mahasiswa baru menunggu persetujuan." : '',
+                'target_url' => route('admin.students', ['status' => 'pending']),
+            ]);
+        }
+        if ($user->isDosen() && $user->supervisor) {
+            $supIds = $user->supervisor->students()->pluck('students.id');
+            $pendingStudents = $user->supervisor->students()->where('approval_status', 'pending')->count();
+            $pendingLeaves = \App\Models\StudentLeave::whereIn('student_id', $supIds)->where('status', 'pending')->count();
+            $total = $pendingStudents + $pendingLeaves;
+            return response()->json([
+                'pending_count' => $total,
+                'summary' => $total > 0 ? "{$pendingStudents} akun mahasiswa & {$pendingLeaves} pengajuan izin menunggu." : '',
+                'target_url' => route('dosen.approvals'),
+            ]);
+        }
+        return response()->json(['pending_count' => 0, 'summary' => '', 'target_url' => '']);
+    })->name('notifications.poll');
 });
 
 // Laporan Cetak / PDF & Ekspor CSV (Admin & Dosen)

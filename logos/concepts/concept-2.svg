@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512">
+  <g id="icon" transform="translate(48, 96)">
+    <!-- Tactile hard shadow -->
+    <rect x="14" y="14" width="304" height="304" rx="64" fill="#2A2B22"/>
+    <!-- Electric acid lime tile -->
+    <rect x="0" y="0" width="304" height="304" rx="64" fill="#D4ED57" stroke="#2A2B22" stroke-width="14"/>
+    <!-- Bold M silhouette -->
+    <path d="M68 238 V138 L152 204 L236 138 V238" fill="none" stroke="#2A2B22" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Minimal Wi-Fi signal arcs above center -->
+    <path d="M118 106 A48 48 0 0 1 186 106" fill="none" stroke="#2A2B22" stroke-width="18" stroke-linecap="round"/>
+    <path d="M90 78 A86 86 0 0 1 214 78" fill="none" stroke="#5A6A18" stroke-width="16" stroke-linecap="round"/>
+  </g>
+
+  <g id="wordmark" transform="translate(404, 270)">
+    <text x="0" y="0" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="168" font-weight="800" letter-spacing="-6" fill="#111827">MonSI</text>
+  </g>
+
+  <g id="tagline" transform="translate(408, 338)">
+    <circle cx="10" cy="-8" r="9" fill="#5A6A18"/>
+    <text x="32" y="0" font-family="JetBrains Mono, Consolas, monospace" font-size="24" font-weight="700" letter-spacing="3.5" fill="#4B5563">LAB WIFI &amp; THESIS TRACKER</text>
+  </g>
+</svg>

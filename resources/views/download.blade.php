@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#2A2B22">
-    <link rel="icon" type="image/png" href="/favicon.png?v=2">
+    <link rel="icon" type="image/png" href="/favicon.png?v=3">
     <link rel="apple-touch-icon" href="/images/monsi-logo.png">
     <title>Unduh Aplikasi Android Dosen | MonSI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -90,8 +90,8 @@
                     <li class="flex gap-3.5">
                         <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <div>
-                            <div class="font-bold text-[#111827]">Isi Alamat Server dan login akun dosen</div>
-                            <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Masukkan alamat server <code class="font-mono-data text-[#5A6A18] font-semibold">{{ url('/') }}</code>, lalu login menggunakan email dosen dan password yang diberikan Admin Lab.</p>
+                            <div class="font-bold text-[#111827]">Masuk dengan akun dosen</div>
+                            <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Buka aplikasi lalu login menggunakan email dosen dan password yang diberikan Admin Lab. Alamat server (<code class="font-mono-data text-[#5A6A18] font-semibold">{{ url('/') }}</code>) sudah terisi otomatis; tekan ikon pengaturan di pojok kanan atas layar login jika suatu saat alamat server berubah.</p>
                         </div>
                     </li>
                     <li class="flex gap-3.5">
