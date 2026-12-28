@@ -11,6 +11,6 @@ return [
     ],
     'student_email_domain' => env('STUDENT_EMAIL_DOMAIN', 'student.trunojoyo.ac.id'),
     'fcm' => [
-        'server_key' => env('FCM_SERVER_KEY', ''),
+        'credentials_path' => env('FCM_CREDENTIALS_PATH', storage_path('app/firebase-service-account.json')),
     ],
 ];

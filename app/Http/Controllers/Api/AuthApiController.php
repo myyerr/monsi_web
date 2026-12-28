@@ -105,8 +105,20 @@ class AuthApiController extends Controller
         return response()->json(['message' => 'Password berhasil diperbarui.']);
     }
 
+    public function updateFcmToken(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'fcm_token' => ['required', 'string', 'max:255'],
+        ]);
+
+        $request->user()->update(['fcm_token' => trim($data['fcm_token'])]);
+
+        return response()->json(['message' => 'FCM token tersimpan.']);
+    }
+
     public function logout(Request $request): JsonResponse
     {
+        $request->user()->update(['fcm_token' => null]);
         $request->user()->currentAccessToken()?->delete();
 
         return response()->json(['message' => 'Logout berhasil.']);

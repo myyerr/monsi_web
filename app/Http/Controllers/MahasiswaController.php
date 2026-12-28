@@ -11,6 +11,7 @@ use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Services\AchievementService;
+use App\Services\FcmPushService;
 use App\Services\RadiusSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -225,7 +226,7 @@ class MahasiswaController extends Controller
         // Store medical/leave proof privately on local disk (served only via authenticated route)
         $attachmentPath = $request->file('attachment')->store('leaves', 'local');
 
-        StudentLeave::create([
+        $leave = StudentLeave::create([
             'student_id' => $student->id,
             'date' => $data['date'],
             'type' => $data['type'],
@@ -233,6 +234,25 @@ class MahasiswaController extends Controller
             'attachment_path' => $attachmentPath,
             'status' => 'pending',
         ]);
+
+        $student->loadMissing(['user', 'supervisors.user']);
+        $typeLabel = str_replace('_', ' ', $data['type']);
+        $notifTitle = "Pengajuan Izin: {$student->user->name}";
+        $notifBody = "{$student->user->name} ({$student->nim}) mengajukan {$typeLabel} pada {$data['date']}.";
+        $fcm = app(FcmPushService::class);
+        foreach ($student->supervisors as $sup) {
+            AppNotification::create([
+                'user_id' => $sup->user_id,
+                'type' => 'new_leave',
+                'title' => $notifTitle,
+                'body' => $notifBody,
+                'payload' => ['leave_id' => $leave->id, 'student_id' => $student->id],
+            ]);
+            $fcm->sendToUser($sup->user, $notifTitle, $notifBody, [
+                'type' => 'new_leave',
+                'leave_id' => $leave->id,
+            ]);
+        }
 
         return back()->with('status', 'Pengajuan izin dikirim ke dosen pembimbing.');
     }

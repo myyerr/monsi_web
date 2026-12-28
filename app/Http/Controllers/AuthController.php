@@ -6,6 +6,7 @@ use App\Models\AppNotification;
 use App\Models\Student;
 use App\Models\Supervisor;
 use App\Models\User;
+use App\Services\FcmPushService;
 use App\Services\RadiusSyncService;
 use App\Services\RegistrationApprovalService;
 use Illuminate\Http\RedirectResponse;
@@ -184,14 +185,22 @@ class AuthController extends Controller
             return $student->load('user');
         });
 
-        $supervisor = Supervisor::find($data['supervisor_id']);
+        $supervisor = Supervisor::with('user')->find($data['supervisor_id']);
         if ($supervisor) {
+            $notifTitle = "Pendaftaran Baru: {$student->user->name}";
+            $notifBody = "{$student->user->name} ({$student->nim}) mendaftar sebagai mahasiswa bimbingan dan menunggu persetujuan.";
+
             AppNotification::create([
                 'user_id' => $supervisor->user_id,
                 'type' => 'new_registration',
-                'title' => "Pendaftaran Baru: {$student->user->name}",
-                'body' => "{$student->user->name} ({$student->nim}) mendaftar sebagai mahasiswa bimbingan dan menunggu persetujuan.",
+                'title' => $notifTitle,
+                'body' => $notifBody,
                 'payload' => ['student_id' => $student->id, 'nim' => $student->nim],
+            ]);
+
+            app(FcmPushService::class)->sendToUser($supervisor->user, $notifTitle, $notifBody, [
+                'type' => 'new_registration',
+                'student_id' => $student->id,
             ]);
         }
 
