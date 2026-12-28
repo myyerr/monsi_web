@@ -260,6 +260,7 @@ class DosenApiController extends Controller
                 'date' => $lv->date->toDateString(),
                 'type' => $lv->type,
                 'reason' => $lv->reason,
+                'attachment_url' => $lv->attachment_path ? asset('storage/'.$lv->attachment_path) : null,
                 'status' => $lv->status,
             ]);
 

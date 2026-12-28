@@ -64,6 +64,9 @@
                     <span class="pill {{ $lv->status === 'approved' ? 'pill-teal' : ($lv->status === 'pending' ? 'pill-amber' : 'pill-crimson') }}">{{ $lv->status }}</span>
                 </div>
                 <p class="text-[#4B5E63] mt-1">{{ $lv->reason }}</p>
+                @if($lv->attachment_path)
+                    <a href="{{ asset('storage/'.$lv->attachment_path) }}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-[11px] font-semibold text-[#5A6A18] hover:underline">Lihat foto / surat bukti</a>
+                @endif
             </div>
         @empty
             <p class="text-xs text-[#4B5E63]">Belum ada pengajuan izin.</p>
@@ -77,16 +80,16 @@
             <h2 class="text-base font-bold text-[#122026]">Ajukan Izin / Sakit</h2>
             <button type="button" aria-label="Tutup dialog" onclick="this.closest('dialog').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
         </div>
-        <form method="POST" action="{{ route('mahasiswa.leaves.store') }}" class="space-y-3.5">
+        <form method="POST" action="{{ route('mahasiswa.leaves.store') }}" enctype="multipart/form-data" class="space-y-3.5">
             @csrf
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Tanggal</label>
-                    <input name="date" type="date" value="{{ today()->toDateString() }}" required class="field">
+                    <label for="lv-date" class="block text-xs font-semibold mb-1">Tanggal</label>
+                    <input id="lv-date" name="date" type="date" value="{{ today()->toDateString() }}" required class="field">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold mb-1">Jenis</label>
-                    <select name="type" class="field">
+                    <label for="lv-type" class="block text-xs font-semibold mb-1">Jenis</label>
+                    <select id="lv-type" name="type" class="field">
                         <option value="izin">Izin</option>
                         <option value="sakit">Sakit</option>
                         <option value="bimbingan_luar">Bimbingan luar</option>
@@ -94,8 +97,13 @@
                 </div>
             </div>
             <div>
-                <label class="block text-xs font-semibold mb-1">Alasan</label>
-                <textarea name="reason" rows="3" required class="field" placeholder="Jelaskan alasan singkat..."></textarea>
+                <label for="lv-reason" class="block text-xs font-semibold mb-1">Alasan</label>
+                <textarea id="lv-reason" name="reason" rows="3" required class="field" placeholder="Jelaskan alasan singkat..."></textarea>
+            </div>
+            <div>
+                <label for="lv-file" class="block text-xs font-semibold mb-1">Foto / surat bukti (opsional)</label>
+                <input id="lv-file" name="attachment" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="field text-xs">
+                <p class="text-[11px] text-[#4B5563] mt-1">Misal surat dokter atau bukti kegiatan (JPG/PNG/PDF, maks 4 MB).</p>
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
                 <button type="button" onclick="this.closest('dialog').close()" class="btn-secondary text-xs">Batal</button>

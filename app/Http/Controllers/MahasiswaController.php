@@ -217,13 +217,20 @@ class MahasiswaController extends Controller
             'date' => ['required', 'date'],
             'type' => ['required', 'in:izin,sakit,bimbingan_luar'],
             'reason' => ['required', 'string', 'max:1000'],
+            'attachment' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
         ]);
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $attachmentPath = $request->file('attachment')->store('leaves', 'public');
+        }
 
         StudentLeave::create([
             'student_id' => $student->id,
             'date' => $data['date'],
             'type' => $data['type'],
             'reason' => trim($data['reason']),
+            'attachment_path' => $attachmentPath,
             'status' => 'pending',
         ]);
 

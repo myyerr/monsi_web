@@ -20,6 +20,19 @@
                         <div class="font-bold text-[#122026]">{{ $lv->student->user->name }} <span class="font-mono-data text-[11px] font-normal text-[#4B5E63]">{{ $lv->student->nim }}</span></div>
                         <div class="text-[11px] text-[#4B5E63] mt-0.5">{{ $lv->date->format('d M Y') }} &bull; {{ str_replace('_', ' ', $lv->type) }}</div>
                         <p class="mt-2 text-[#122026] leading-relaxed">{{ $lv->reason }}</p>
+                        @if($lv->attachment_path)
+                            @php $isImg = preg_match('/\.(jpe?g|png|webp)$/i', $lv->attachment_path); @endphp
+                            <div class="mt-2">
+                                <a href="{{ asset('storage/'.$lv->attachment_path) }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-[#5A6A18] hover:underline">
+                                    Lihat bukti {{ $isImg ? 'foto' : 'surat' }}
+                                </a>
+                                @if($isImg)
+                                    <a href="{{ asset('storage/'.$lv->attachment_path) }}" target="_blank" rel="noopener" class="block mt-1.5">
+                                        <img src="{{ asset('storage/'.$lv->attachment_path) }}" alt="Bukti izin {{ $lv->student->user->name }}" width="160" height="100" class="rounded-lg border border-[#2A2B22]/30 max-h-28 w-auto object-cover">
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <form method="POST" action="{{ route('dosen.leaves.decide', $lv) }}">

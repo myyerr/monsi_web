@@ -6,7 +6,7 @@
     <div class="sheet overflow-hidden">
         <div class="bg-[#2A2B22] px-6 py-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-                <img src="/images/monsi-logo.png" alt="MonSI" width="38" height="38" class="rounded-lg bg-white p-1 shrink-0">
+                <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="38" height="38" class="rounded-lg bg-white p-1 shrink-0">
                 <div>
                     <h1 class="text-sm font-bold text-white leading-tight">Login Wi-Fi Lab Skripsi</h1>
                     <p class="text-[11px] text-[#D1D5DB]">Presensi otomatis berbasis FreeRADIUS</p>
@@ -17,13 +17,13 @@
 
         <div class="p-6">
             @if($mikrotikError)
-                <div class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
                     Hotspot: {{ $mikrotikError }}
                 </div>
             @endif
 
             @if($errors->any())
-                <div class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
                     {{ $errors->first() }}
                 </div>
             @endif

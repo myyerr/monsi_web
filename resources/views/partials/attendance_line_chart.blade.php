@@ -28,7 +28,7 @@
             <p class="text-[11px] text-[#4B5E63]">Total {{ $lineChart['total_hours'] }} jam di lab &bull; Puncak {{ $lineChart['max_hours'] }} jam.</p>
         </div>
         <div class="flex flex-wrap gap-1 text-xs no-print">
-            @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '30d' => '30 Hari', '90d' => '3 Bulan'] as $rk => $rl)
+            @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '90d' => '3 Bulan'] as $rk => $rl)
                 <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border-[1.5px] font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#4B5563] border-[#C9CFC6] hover:bg-[#DCE8AD]' }}">{{ $rl }}</a>
             @endforeach
         </div>

@@ -66,6 +66,9 @@
                                 <span class="pill {{ $lv->status === 'approved' ? 'pill-teal' : ($lv->status === 'pending' ? 'pill-amber' : 'pill-crimson') }}">{{ $lv->status }}</span>
                             </div>
                             <p class="text-[#4B5E63] mt-1">{{ $lv->reason }}</p>
+                            @if($lv->attachment_path)
+                                <a href="{{ asset('storage/'.$lv->attachment_path) }}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-[11px] font-semibold text-[#5A6A18] hover:underline">Lihat foto / surat bukti</a>
+                            @endif
                         </div>
                     @endforeach
                 </div>

@@ -7,7 +7,7 @@
         <div class="md:col-span-5 bg-[#2A2B22] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
-                    <img src="/images/monsi-logo.png" alt="MonSI" width="40" height="40" class="rounded-lg bg-white p-1 shrink-0">
+                    <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="40" height="40" class="rounded-lg bg-white p-1 shrink-0">
                     <span class="font-bold text-lg tracking-tight text-white">MonSI</span>
                 </a>
                 <div class="font-tech text-[10px] uppercase text-[#D4ED57] mt-6">PORTAL LAB SKRIPSI</div>
@@ -30,7 +30,7 @@
             <p class="text-xs text-[#4B5563] mb-5">Isi email atau NIM beserta password Anda.</p>
 
             @if($errors->any())
-                <div class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FFE4E6] border border-[#FDA4AF] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FFE4E6] border border-[#FDA4AF] text-xs text-[#9F1239]">
                     {{ $errors->first() }}
                 </div>
             @endif
