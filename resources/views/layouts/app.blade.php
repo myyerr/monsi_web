@@ -42,8 +42,11 @@
         @php
             $user = auth()->user();
             $initials = collect(explode(' ', trim($user->name)))->filter()->take(2)->map(fn ($w) => strtoupper(mb_substr($w, 0, 1)))->join('');
+            $adminPendingCount = 0;
             $dosenPendingCount = 0;
-            if ($user->isDosen() && $user->supervisor) {
+            if ($user->isAdmin()) {
+                $adminPendingCount = \App\Models\Student::where('approval_status', 'pending')->count();
+            } elseif ($user->isDosen() && $user->supervisor) {
                 $supStudentIds = $user->supervisor->students()->pluck('students.id');
                 $dosenPendingCount = $user->supervisor->students()->where('approval_status', 'pending')->count()
                     + \App\Models\StudentLeave::whereIn('student_id', $supStudentIds)->where('status', 'pending')->count();
@@ -66,7 +69,10 @@
                         </a>
                         <a href="{{ route('admin.students') }}" title="Mahasiswa & Wi-Fi" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-all {{ request()->routeIs('admin.students') ? $navActive : $navIdle }}">
                             <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                            <span class="nav-label truncate">Mahasiswa &amp; Wi-Fi</span>
+                            <span class="nav-label flex-1 truncate">Mahasiswa &amp; Wi-Fi</span>
+                            @if($adminPendingCount > 0)
+                                <span class="nav-badge pill pill-amber font-mono-data">{{ $adminPendingCount }}</span>
+                            @endif
                         </a>
                         <a href="{{ route('admin.supervisors') }}" title="Dosen Pembimbing" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-all {{ request()->routeIs('admin.supervisors*') ? $navActive : $navIdle }}">
                             <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
@@ -168,13 +174,23 @@
             <nav aria-label="Menu bawah" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-[1.5px] border-[#2A2B22] flex justify-around py-2 text-xs z-20">
                 @if($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Lab</a>
-                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.students') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Mhs</a>
+                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold inline-flex items-center gap-1 {{ request()->routeIs('admin.students') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
+                        <span>Mhs</span>
+                        @if($adminPendingCount > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-mono-data leading-none">{{ $adminPendingCount }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('admin.supervisors') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.supervisors*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Dosen</a>
                     <a href="{{ route('admin.rules') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.rules') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Aturan</a>
                     <a href="{{ route('reports.index') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
                 @elseif($user->isDosen())
                     <a href="{{ route('dosen.dashboard') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('dosen.dashboard', 'dosen.students.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Bimbingan</a>
-                    <a href="{{ route('dosen.approvals') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('dosen.approvals') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Izin{{ $dosenPendingCount > 0 ? " ({$dosenPendingCount})" : '' }}</a>
+                    <a href="{{ route('dosen.approvals') }}" class="px-3 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 {{ request()->routeIs('dosen.approvals') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
+                        <span>Izin</span>
+                        @if($dosenPendingCount > 0)
+                            <span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-mono-data leading-none">{{ $dosenPendingCount }}</span>
+                        @endif
+                    </a>
                     <a href="{{ route('reports.index') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
                 @else
                     <a href="{{ route('mahasiswa.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Beranda</a>

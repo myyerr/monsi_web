@@ -77,9 +77,8 @@
     </div>
 </div>
 
-<div class="space-y-5 mb-6">
+<div class="mb-6">
     @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('dosen.students.progress', $student)])
-    @include('partials.tiered_badges', ['tieredBadges' => $tieredBadges, 'heading' => 'Pencapaian '.$student->user->name])
 </div>
 
 <section>
