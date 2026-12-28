@@ -23,14 +23,14 @@
                     @else
                         @php
                             $style = match($cell['bucket']) {
-                                'high' => 'bg-[#0F766E] text-white border-[#0F766E]',
-                                'mid' => 'bg-[#14B8A6] text-white border-[#14B8A6]',
-                                'low' => 'bg-[#5EEAD4] text-[#13222E] border-[#5EEAD4]',
-                                'tiny' => 'bg-[#CCFBF1] text-[#13222E] border-[#99F6E4]',
-                                'izin' => 'bg-[#FEF3C7] text-[#B45309] border-[#FCD34D]',
+                                'high' => 'bg-[#5A6A18] text-white border-[#2A2B22]',
+                                'mid' => 'bg-[#8AA323] text-white border-[#2A2B22]',
+                                'low' => 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]',
+                                'tiny' => 'bg-[#DCE8AD] text-[#111827] border-[#5A6A18]',
+                                'izin' => 'bg-[#FEF3C7] text-[#B45309] border-[#D97706]',
                                 'absent' => 'bg-white text-[#BE123C] border-dashed border-[#FB7185]',
-                                'off' => 'bg-[#F5F7F9] text-[#94A3B8] border-[#E2E8F0]',
-                                default => 'bg-white text-[#94A3B8] border-[#E2E8F0]',
+                                'off' => 'bg-[#ECEEF0] text-[#9CA3AF] border-[#D1D5DB]',
+                                default => 'bg-white text-[#9CA3AF] border-[#D1D5DB]',
                             };
                         @endphp
                         <div class="h-14 p-1.5 rounded-lg border flex flex-col justify-between text-left {{ $style }} {{ $cell['is_today'] ? 'ring-2 ring-[#B45309]' : '' }}" title="{{ $cell['holiday'] ?? ($cell['minutes'] > 0 ? intdiv($cell['minutes'],60).'j '.($cell['minutes']%60).'m' : '') }}">
@@ -50,24 +50,24 @@
                     @endif
                 @endforeach
             </div>
-            <div class="mt-3 flex flex-wrap gap-3 text-[11px] text-[#526575]">
+            <div class="mt-3 flex flex-wrap gap-3 text-[11px] text-[#4B5563]">
                 <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded border border-dashed border-[#FB7185] bg-white inline-block"></span> Tidak hadir</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#CCFBF1] inline-block"></span> &lt; 60m</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#5EEAD4] inline-block"></span> 1–3j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#14B8A6] inline-block"></span> 3–6j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#0F766E] inline-block"></span> &ge; 6j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#F5F7F9] border border-[#E2E8F0] inline-block"></span> Libur/akhir pekan</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#DCE8AD] border border-[#5A6A18] inline-block"></span> &lt; 60m</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#D4ED57] border border-[#2A2B22] inline-block"></span> 1–3j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#8AA323] inline-block"></span> 3–6j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#5A6A18] inline-block"></span> &ge; 6j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#ECEEF0] border border-[#D1D5DB] inline-block"></span> Libur/akhir pekan</span>
             </div>
         </div>
 
-        <div class="p-3.5 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] text-xs space-y-2 h-fit">
-            <div class="font-semibold text-[#13222E] pb-1.5 border-b border-[#DCE3EA]">Ringkasan {{ $calendar['month_label'] }}</div>
-            <div class="flex justify-between"><span class="text-[#526575]">Hari hadir</span><span class="font-mono-data font-semibold">{{ $calendar['present_days'] }}/{{ $calendar['work_days'] }} hari</span></div>
-            <div class="flex justify-between"><span class="text-[#526575]">Kehadiran</span><span class="font-mono-data font-semibold text-[#0F766E]">{{ $calendar['attendance_pct'] }}%</span></div>
-            <div class="flex justify-between"><span class="text-[#526575]">Total di lab</span><span class="font-mono-data font-semibold">{{ $calendar['total_hours'] }} jam</span></div>
-            <div class="flex justify-between"><span class="text-[#526575]">Rata-rata datang</span><span class="font-mono-data font-semibold">{{ $calendar['avg_in'] }}</span></div>
-            <div class="flex justify-between"><span class="text-[#526575]">Rata-rata pulang</span><span class="font-mono-data font-semibold">{{ $calendar['avg_out'] }}</span></div>
-            <div class="flex justify-between"><span class="text-[#526575]">Jam / minggu</span><span class="font-mono-data font-semibold">{{ $calendar['hours_per_week'] }}</span></div>
+        <div class="p-3.5 rounded-xl bg-[#DCE8AD] border-[1.5px] border-[#2A2B22] text-xs space-y-2 h-fit">
+            <div class="font-bold text-[#111827] pb-1.5 border-b border-[#2A2B22]/25">Ringkasan {{ $calendar['month_label'] }}</div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Hari hadir</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['present_days'] }}/{{ $calendar['work_days'] }} hari</span></div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Kehadiran</span><span class="font-mono-data font-bold text-[#5A6A18]">{{ $calendar['attendance_pct'] }}%</span></div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Total di lab</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['total_hours'] }} jam</span></div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Rata-rata datang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_in'] }}</span></div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Rata-rata pulang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_out'] }}</span></div>
+            <div class="flex justify-between"><span class="text-[#2A2B22]">Jam / minggu</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['hours_per_week'] }}</span></div>
         </div>
     </div>
 </section>

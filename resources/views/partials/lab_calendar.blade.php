@@ -21,10 +21,10 @@
             @else
                 @php
                     $cls = match($cell['level']) {
-                        3 => 'bg-[#0F766E] text-white border-[#0F766E] hover:opacity-90',
-                        2 => 'bg-[#14B8A6] text-white border-[#14B8A6] hover:opacity-90',
-                        1 => 'bg-[#99F6E4] text-[#122026] border-[#5EEAD4] hover:opacity-90',
-                        default => $cell['is_weekend'] ? 'bg-[#F6F7F4] text-[#8A9A9E] border-[#DCE1DC] hover:border-[#9CA8A4]' : 'bg-white text-[#4B5E63] border-[#DCE1DC] hover:border-[#0F766E]',
+                        3 => 'bg-[#5A6A18] text-white border-[#2A2B22] hover:opacity-90',
+                        2 => 'bg-[#8AA323] text-white border-[#2A2B22] hover:opacity-90',
+                        1 => 'bg-[#D4ED57] text-[#111827] border-[#2A2B22] hover:opacity-90',
+                        default => $cell['is_weekend'] ? 'bg-[#ECEEF0] text-[#9CA3AF] border-[#D1D5DB] hover:border-[#2A2B22]' : 'bg-white text-[#4B5563] border-[#C9CFC6] hover:border-[#2A2B22]',
                     };
                 @endphp
                 <button type="button"
@@ -41,7 +41,7 @@
     </div>
 </section>
 
-<dialog id="lab-day-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-2xl w-full max-w-md m-auto">
+<dialog id="lab-day-modal" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto">
     <div class="p-5 bg-white">
         <div class="flex items-start justify-between gap-2 mb-3">
             <div>

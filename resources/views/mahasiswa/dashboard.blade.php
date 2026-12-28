@@ -14,7 +14,7 @@
             <div class="text-xs font-semibold text-[#92400E]">Kabar Progres Teman Lab ({{ $unreadCount }} baru)</div>
             <form method="POST" action="{{ route('mahasiswa.notifications.read') }}">
                 @csrf
-                <button type="submit" class="text-xs font-semibold text-[#0F766E] hover:underline">Tandai semua dibaca</button>
+                <button type="submit" class="text-xs font-semibold text-[#5A6A18] hover:underline">Tandai semua dibaca</button>
             </form>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -37,41 +37,42 @@
 <section class="sheet-focal p-5 sm:p-6 mb-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Halo, {{ $student->user->name }}</h1>
-            <p class="text-xs text-[#B4CEC9] mt-1 font-mono-data">NIM {{ $student->nim }} &bull; {{ $student->stageLabel() }}</p>
+            <div class="font-tech text-[10px] uppercase text-[#D4ED57]">MAHASISWA SKRIPSI</div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">Halo, {{ $student->user->name }}</h1>
+            <p class="text-xs text-[#D1D5DB] mt-1 font-mono-data">NIM {{ $student->nim }} &bull; {{ $student->stageLabel() }}</p>
         </div>
         <div class="flex items-center gap-2">
             @if($liveSession)
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#99E2D4]/20 text-[#99E2D4] border border-[#99E2D4]/30">Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
+                <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full bg-[#D4ED57] text-[#111827]">Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
             @else
-                <span class="text-xs font-medium px-3 py-1 rounded-full bg-white/10 text-[#CFE3DF]">Tidak terhubung Wi-Fi Lab</span>
+                <span class="text-xs font-mono-data font-medium px-3 py-1 rounded-full bg-white/10 text-[#D1D5DB] border border-white/15">Tidak terhubung Wi-Fi Lab</span>
             @endif
         </div>
     </div>
 
-    <div class="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <a href="{{ route('mahasiswa.attendance') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
-            <div class="text-[11px] text-[#B4CEC9]">Durasi hari ini</div>
+    <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <a href="{{ route('mahasiswa.attendance') }}" class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#D1D5DB]">Durasi hari ini</div>
             <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
             <div class="mt-2 h-1.5 bg-white/15 rounded-full overflow-hidden">
-                <div class="h-full bg-[#99E2D4]" style="width: {{ $pct }}%"></div>
+                <div class="h-full bg-[#D4ED57]" style="width: {{ $pct }}%"></div>
             </div>
-            <div class="text-[11px] text-[#A7C4BE] mt-1">{{ $pct }}% dari target {{ intdiv($targetMins, 60) }} jam</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-1">{{ $pct }}% dari target {{ intdiv($targetMins, 60) }} jam</div>
         </a>
-        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
-            <div class="text-[11px] text-[#B4CEC9]">Skor fokus hari ini</div>
-            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $todayAttendance->focus_score }}%</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-1">Streak: {{ $streak }} hari</div>
+        <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
+            <div class="text-[11px] text-[#D1D5DB]">Skor fokus hari ini</div>
+            <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $todayAttendance->focus_score }}%</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-1">Streak: {{ $streak }} hari</div>
         </div>
-        <a href="{{ route('mahasiswa.progress') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
-            <div class="text-[11px] text-[#B4CEC9]">Progres skripsi</div>
+        <a href="{{ route('mahasiswa.progress') }}" class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#D1D5DB]">Progres skripsi</div>
             <div class="text-2xl font-bold font-mono-data {{ $progress['is_behind'] ? 'text-[#FDA4AF]' : 'text-white' }} mt-1">{{ $progress['actual'] }}%</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-1">Target hari ini: {{ $progress['expected'] }}%</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-1">Target hari ini: {{ $progress['expected'] }}%</div>
         </a>
-        <a href="{{ route('profile.show') }}" class="rounded-xl bg-white/8 hover:bg-white/12 border border-white/10 p-3.5 transition-colors">
-            <div class="text-[11px] text-[#B4CEC9]">Pencapaian badge</div>
-            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $tieredBadges['earned_levels'] }}/{{ $tieredBadges['max_levels'] }}</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-1">Buka di halaman Profil</div>
+        <a href="{{ route('profile.show') }}" class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 p-3.5 transition-colors">
+            <div class="text-[11px] text-[#D1D5DB]">Pencapaian badge</div>
+            <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $tieredBadges['earned_levels'] }}/{{ $tieredBadges['max_levels'] }}</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-1">Buka di halaman Profil</div>
         </a>
     </div>
 </section>
@@ -112,7 +113,7 @@
         </div>
         <div class="divide-y divide-[#DCE1DC] text-xs">
             @forelse($leaderboard as $idx => $entry)
-                <div class="flex items-center justify-between gap-2 py-2.5 {{ $entry->student->id === $student->id ? 'font-bold text-[#0F766E]' : '' }}">
+                <div class="flex items-center justify-between gap-2 py-2.5 {{ $entry->student->id === $student->id ? 'font-bold text-[#5A6A18]' : '' }}">
                     <div class="min-w-0 flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-lg font-mono-data text-[11px] font-bold flex items-center justify-center {{ $idx === 0 ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#ECEFE9] text-[#4B5E63]' }}">#{{ $idx + 1 }}</span>
                         <div class="truncate">
@@ -154,7 +155,7 @@
                         <span class="text-[11px] text-[#4B5E63]">{{ $ms->created_at->diffForHumans() }}</span>
                         <form method="POST" action="{{ route('mahasiswa.milestones.cheer', $ms) }}">
                             @csrf
-                            <button type="submit" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-colors {{ $cheered ? 'bg-[#E3F2EF] border-[#0F766E] text-[#0B5E58]' : 'bg-white border-[#DCE1DC] text-[#122026] hover:bg-[#ECEFE9]' }}">
+                            <button type="submit" class="text-[11px] font-bold px-3 py-1.5 rounded-lg border-[1.5px] transition-colors {{ $cheered ? 'bg-[#D4ED57] border-[#2A2B22] text-[#111827]' : 'bg-white border-[#2A2B22] text-[#111827] hover:bg-[#DCE8AD]' }}">
                                 {{ $cheered ? 'Disemangati' : 'Beri semangat' }} ({{ $ms->cheers_count }})
                             </button>
                         </form>

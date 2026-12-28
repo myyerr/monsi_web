@@ -20,9 +20,9 @@
     <div>
         <div class="text-[11px] font-semibold text-[#4B5E63] mb-1">Periode cepat</div>
         <div class="flex gap-1.5">
-            <a href="{{ route('reports.index', ['preset' => 'week']) }}" class="px-3 py-2 rounded-lg border font-semibold {{ $preset === 'week' ? 'bg-[#0D2B2A] text-white border-[#0D2B2A]' : 'bg-white text-[#122026] border-[#DCE1DC] hover:bg-[#ECEFE9]' }}">Minggu ini</a>
-            <a href="{{ route('reports.index', ['preset' => 'month']) }}" class="px-3 py-2 rounded-lg border font-semibold {{ $preset === 'month' ? 'bg-[#0D2B2A] text-white border-[#0D2B2A]' : 'bg-white text-[#122026] border-[#DCE1DC] hover:bg-[#ECEFE9]' }}">Bulan ini</a>
-            <a href="{{ route('reports.index', ['preset' => '6months']) }}" class="px-3 py-2 rounded-lg border font-semibold {{ $preset === '6months' ? 'bg-[#0D2B2A] text-white border-[#0D2B2A]' : 'bg-white text-[#122026] border-[#DCE1DC] hover:bg-[#ECEFE9]' }}">6 Bulan</a>
+            <a href="{{ route('reports.index', ['preset' => 'week']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'week' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Minggu ini</a>
+            <a href="{{ route('reports.index', ['preset' => 'month']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'month' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Bulan ini</a>
+            <a href="{{ route('reports.index', ['preset' => '6months']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === '6months' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">6 Bulan</a>
         </div>
     </div>
     <input type="hidden" name="preset" value="custom">

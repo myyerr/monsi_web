@@ -15,8 +15,8 @@
 
 <div class="grid grid-cols-3 gap-3 mb-5">
     <div class="sheet p-4">
-        <div class="text-xs text-[#4B5E63]">Produktif</div>
-        <div class="text-2xl font-bold font-mono-data text-[#0F766E] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
+        <div class="text-xs text-[#4B5563]">Produktif</div>
+        <div class="text-2xl font-bold font-mono-data text-[#5A6A18] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
     </div>
     <div class="sheet p-4">
         <div class="text-xs text-[#4B5E63]">Netral / AI</div>

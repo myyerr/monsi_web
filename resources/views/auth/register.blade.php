@@ -4,31 +4,32 @@
 @section('content')
 <div class="w-full max-w-4xl">
     <div class="sheet overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-4 bg-[#0D2B2A] text-[#F4F7F6] p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <div class="md:col-span-4 bg-[#2A2B22] text-white p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
                     <img src="/images/monsi-logo.png" alt="MonSI" width="40" height="40" class="rounded-lg bg-white p-1 shrink-0">
                     <span class="font-bold text-lg tracking-tight text-white">MonSI</span>
                 </a>
-                <h1 class="text-xl font-bold text-white mt-6 leading-snug">
+                <div class="font-tech text-[10px] uppercase text-[#D4ED57] mt-6">REGISTRASI LAB</div>
+                <h1 class="text-xl font-bold text-white mt-2 leading-snug">
                     Pendaftaran Mahasiswa Skripsi
                 </h1>
-                <p class="text-xs text-[#B4CEC9] mt-2 leading-relaxed">
+                <p class="text-xs text-[#D1D5DB] mt-2 leading-relaxed">
                     Daftarkan NIM dan akun Anda agar bisa terhubung ke Wi-Fi Lab Skripsi dan mencatat progres harian.
                 </p>
             </div>
 
-            <ol class="space-y-2.5 text-xs text-[#D1E3DF] pt-4 border-t border-white/12">
+            <ol class="space-y-2.5 text-xs text-[#E5E7EB] pt-4 border-t border-white/15">
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#99F6E4]">1.</span>
+                    <span class="font-mono-data font-bold text-[#D4ED57]">1.</span>
                     <span>Isi identitas lengkap dan pilih dosen pembimbing.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#99F6E4]">2.</span>
+                    <span class="font-mono-data font-bold text-[#D4ED57]">2.</span>
                     <span>Tunggu persetujuan Admin Lab atau Dosen Pembimbing.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#99F6E4]">3.</span>
+                    <span class="font-mono-data font-bold text-[#D4ED57]">3.</span>
                     <span>Akun Wi-Fi lab dan dashboard aktif otomatis setelah disetujui.</span>
                 </li>
             </ol>
@@ -111,9 +112,9 @@
                 <button type="submit" class="btn-primary w-full mt-2">Kirim pendaftaran</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#DCE1DC] flex items-center justify-between text-xs">
-                <span class="text-[#4B5E63]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#0F766E] hover:underline">Masuk di sini</a></span>
-                <a href="{{ route('landing') }}" class="text-[#4B5E63] hover:text-[#122026]">Beranda</a>
+            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex items-center justify-between text-xs">
+                <span class="text-[#4B5563]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#5A6A18] hover:underline">Masuk di sini</a></span>
+                <a href="{{ route('landing') }}" class="text-[#4B5563] hover:text-[#111827]">Beranda</a>
             </div>
         </div>
     </div>

@@ -29,7 +29,7 @@
         </div>
         <div class="flex flex-wrap gap-1 text-xs no-print">
             @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '30d' => '30 Hari', '90d' => '3 Bulan'] as $rk => $rl)
-                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border font-medium {{ $lineChart['range'] === $rk ? 'bg-[#0D2B2A] text-white border-[#0D2B2A]' : 'bg-white text-[#4B5E63] border-[#DCE1DC] hover:bg-[#ECEFE9]' }}">{{ $rl }}</a>
+                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border-[1.5px] font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#4B5563] border-[#C9CFC6] hover:bg-[#DCE8AD]' }}">{{ $rl }}</a>
             @endforeach
         </div>
     </div>
@@ -46,14 +46,14 @@
             @endfor
 
             @if($area !== '')
-                <polygon points="{{ $area }}" fill="#0F766E" fill-opacity="0.12"/>
+                <polygon points="{{ $area }}" fill="#D4ED57" fill-opacity="0.35"/>
             @endif
             @if($poly !== '')
-                <polyline points="{{ $poly }}" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <polyline points="{{ $poly }}" fill="none" stroke="#5A6A18" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
             @endif
 
             @foreach($coords as $idx => $c)
-                <circle cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.5" fill="#0F766E" stroke="#FFFFFF" stroke-width="1.5">
+                <circle cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.8" fill="#2A2B22" stroke="#D4ED57" stroke-width="1.5">
                     <title>{{ $c['pt']['date'] }}: {{ $c['pt']['hours'] }} jam</title>
                 </circle>
                 @if($idx % $stepLabel === 0 || $idx === $count - 1)

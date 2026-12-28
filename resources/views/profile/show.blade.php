@@ -8,17 +8,17 @@
 
 <section class="sheet-focal p-5 sm:p-6 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-white/14 border border-white/20 text-[#99E2D4] text-lg font-extrabold flex items-center justify-center shrink-0">
+        <div class="w-14 h-14 rounded-2xl bg-[#D4ED57] border-[1.5px] border-[#D4ED57] text-[#111827] text-lg font-mono-data font-extrabold flex items-center justify-center shrink-0">
             {{ $initials }}
         </div>
         <div class="min-w-0">
-            <h1 class="text-xl font-extrabold text-white truncate">{{ $user->name }}</h1>
-            <p class="text-xs text-[#B4CEC9] mt-0.5 font-mono-data truncate">{{ $user->email }} &bull; <span class="capitalize font-sans">{{ $user->role }}</span></p>
+            <h1 class="text-xl font-bold text-white truncate">{{ $user->name }}</h1>
+            <p class="text-xs text-[#D1D5DB] mt-0.5 font-mono-data truncate">{{ $user->email }} &bull; <span class="capitalize font-sans">{{ $user->role }}</span></p>
             @if($student)
                 <div class="mt-1.5 flex flex-wrap items-center gap-2">
-                    <span class="text-[11px] font-mono-data px-2.5 py-0.5 rounded-full bg-white/12 text-[#99E2D4]">NIM {{ $student->nim }}</span>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/12 text-white">{{ $student->academicStatusLabel() }}</span>
-                    <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-white/12 text-[#CFE3DF]">{{ $student->stageLabel() }}</span>
+                    <span class="text-[11px] font-mono-data font-semibold px-2.5 py-0.5 rounded-full bg-[#D4ED57]/20 text-[#D4ED57] border border-[#D4ED57]/40">NIM {{ $student->nim }}</span>
+                    <span class="text-[11px] font-mono-data px-2.5 py-0.5 rounded-full bg-white/12 text-white">{{ $student->academicStatusLabel() }}</span>
+                    <span class="text-[11px] font-mono-data px-2.5 py-0.5 rounded-full bg-white/12 text-[#DCE8AD]">{{ $student->stageLabel() }}</span>
                 </div>
             @endif
         </div>

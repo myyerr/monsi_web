@@ -44,8 +44,8 @@
                         <p class="text-[#4B5E63] mt-1.5 leading-relaxed">{{ $row->logbook_summary }}</p>
                     @endif
                     @foreach($row->notes as $n)
-                        <div class="mt-2 p-2.5 rounded-lg bg-[#E3F2EF] text-[#122026]">
-                            <span class="font-semibold text-[#0B5E58]">{{ $n->supervisor->user->name }}:</span> {{ $n->note }}
+                        <div class="mt-2 p-2.5 rounded-lg bg-[#DCE8AD] border border-[#2A2B22]/30 text-[#111827]">
+                            <span class="font-bold text-[#111827]">{{ $n->supervisor->user->name }}:</span> {{ $n->note }}
                         </div>
                     @endforeach
                 </div>

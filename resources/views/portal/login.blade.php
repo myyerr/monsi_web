@@ -4,15 +4,15 @@
 @section('content')
 <div class="w-full max-w-md">
     <div class="sheet overflow-hidden">
-        <div class="bg-[#0D2B2A] px-6 py-5 flex items-center justify-between gap-3">
+        <div class="bg-[#2A2B22] px-6 py-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
                 <img src="/images/monsi-logo.png" alt="MonSI" width="38" height="38" class="rounded-lg bg-white p-1 shrink-0">
                 <div>
                     <h1 class="text-sm font-bold text-white leading-tight">Login Wi-Fi Lab Skripsi</h1>
-                    <p class="text-[11px] text-[#A7C4BE]">Presensi otomatis berbasis FreeRADIUS</p>
+                    <p class="text-[11px] text-[#D1D5DB]">Presensi otomatis berbasis FreeRADIUS</p>
                 </div>
             </div>
-            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/12 text-[#99E2D4]">Aktif</span>
+            <span class="text-[11px] font-mono-data font-semibold px-2.5 py-1 rounded-full bg-[#D4ED57] text-[#111827]">Aktif</span>
         </div>
 
         <div class="p-6">
@@ -69,8 +69,8 @@
             </div>
 
             <div class="mt-4 flex items-center justify-between text-xs">
-                <a href="{{ route('register') }}" class="font-semibold text-[#0F766E] hover:underline">Belum terdaftar? Daftar</a>
-                <a href="{{ route('login') }}" class="text-[#4B5E63] hover:text-[#122026]">Masuk Staf / Dosen</a>
+                <a href="{{ route('register') }}" class="font-semibold text-[#5A6A18] hover:underline">Belum terdaftar? Daftar</a>
+                <a href="{{ route('login') }}" class="text-[#4B5563] hover:text-[#111827]">Masuk Staf / Dosen</a>
             </div>
         </div>
     </div>

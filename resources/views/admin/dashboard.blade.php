@@ -5,8 +5,9 @@
 <section class="sheet-focal p-5 sm:p-6 mb-6">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Ringkasan Lab Skripsi</h1>
-            <p class="text-xs text-[#B4CEC9] mt-1">Target harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam kehadiran lab dan {{ intdiv($rule->min_active_minutes, 60) }} jam aktif.</p>
+            <div class="font-tech text-[10px] uppercase text-[#D4ED57]">ADMIN LAB</div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">Ringkasan Lab Skripsi</h1>
+            <p class="text-xs text-[#D1D5DB] mt-1">Target harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam kehadiran lab dan {{ intdiv($rule->min_active_minutes, 60) }} jam aktif.</p>
         </div>
         <form method="POST" action="{{ route('admin.sync') }}">
             @csrf
@@ -14,26 +15,26 @@
         </form>
     </div>
 
-    <div class="mt-5 pt-4 border-t border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
-            <div class="text-[11px] text-[#B4CEC9]">Online di lab</div>
-            <div class="text-2xl font-bold font-mono-data text-[#99E2D4] mt-1">{{ $stats['online_now'] }}</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Dari {{ $stats['total_students'] }} mahasiswa aktif</div>
+    <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
+            <div class="text-[11px] text-[#D1D5DB]">Online di lab</div>
+            <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $stats['online_now'] }}</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-0.5">Dari {{ $stats['total_students'] }} mahasiswa aktif</div>
         </div>
-        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
-            <div class="text-[11px] text-[#B4CEC9]">Hadir penuh hari ini</div>
+        <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
+            <div class="text-[11px] text-[#D1D5DB]">Hadir penuh hari ini</div>
             <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $stats['today_full'] }}</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Kurang jam: {{ $stats['today_partial'] }}</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-0.5">Kurang jam: {{ $stats['today_partial'] }}</div>
         </div>
-        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
-            <div class="text-[11px] text-[#B4CEC9]">Menunggu persetujuan</div>
-            <div class="text-2xl font-bold font-mono-data {{ $stats['pending_students'] > 0 ? 'text-[#FCD34D]' : 'text-white' }} mt-1">{{ $stats['pending_students'] }}</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Pendaftaran Wi-Fi baru</div>
+        <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
+            <div class="text-[11px] text-[#D1D5DB]">Menunggu persetujuan</div>
+            <div class="text-2xl font-bold font-mono-data {{ $stats['pending_students'] > 0 ? 'text-[#D4ED57]' : 'text-white' }} mt-1">{{ $stats['pending_students'] }}</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-0.5">Pendaftaran Wi-Fi baru</div>
         </div>
-        <div class="rounded-xl bg-white/8 border border-white/10 p-3.5">
-            <div class="text-[11px] text-[#B4CEC9]">Dosen pembimbing</div>
+        <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
+            <div class="text-[11px] text-[#D1D5DB]">Dosen pembimbing</div>
             <div class="text-2xl font-bold font-mono-data text-white mt-1">{{ $stats['total_supervisors'] }}</div>
-            <div class="text-[11px] text-[#A7C4BE] mt-0.5">Terhubung ke bimbingan</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-0.5">Terhubung ke bimbingan</div>
         </div>
     </div>
 </section>
@@ -73,7 +74,7 @@
             <section class="sheet p-4 border-l-4 border-l-[#B45309]">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-sm font-semibold text-[#122026]">Persetujuan Akun Baru ({{ $pendingStudents->count() }})</h2>
-                    <a href="{{ route('admin.students', ['status' => 'pending']) }}" class="text-xs font-semibold text-[#0F766E] hover:underline">Kelola semua</a>
+                    <a href="{{ route('admin.students', ['status' => 'pending']) }}" class="text-xs font-semibold text-[#5A6A18] hover:underline">Kelola semua</a>
                 </div>
                 <div class="space-y-2.5">
                     @foreach($pendingStudents as $ps)

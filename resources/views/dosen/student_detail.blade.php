@@ -4,7 +4,7 @@
 @section('content')
 <section class="sheet-focal p-5 sm:p-6 mb-5">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
-        <a href="{{ route('dosen.dashboard') }}" class="text-xs font-semibold text-[#99E2D4] hover:underline">Kembali ke daftar bimbingan</a>
+        <a href="{{ route('dosen.dashboard') }}" class="text-xs font-semibold text-[#D4ED57] hover:underline">Kembali ke daftar bimbingan</a>
         <div class="flex items-center gap-2">
             <button type="button" onclick="window.print()" class="btn-light text-xs py-1.5 px-3 min-h-[34px]">Cetak / PDF</button>
         </div>
@@ -12,19 +12,19 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">{{ $student->user->name }}</h1>
-            <p class="text-xs text-[#B4CEC9] mt-1 font-mono-data">{{ $student->nim }} &bull; {{ $student->prodi }} ({{ $student->angkatan }}) &bull; {{ $student->stageLabel() }}</p>
+            <h1 class="text-xl sm:text-2xl font-bold text-white">{{ $student->user->name }}</h1>
+            <p class="text-xs text-[#D1D5DB] mt-1 font-mono-data">{{ $student->nim }} &bull; {{ $student->prodi }} ({{ $student->angkatan }}) &bull; {{ $student->stageLabel() }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-white/12 text-white">{{ $student->academicStatusLabel() }}</span>
-            <span class="text-xs font-semibold px-3 py-1 rounded-full {{ $student->wifi_active ? 'bg-[#99E2D4]/20 text-[#99E2D4]' : 'bg-[#FDA4AF]/20 text-[#FDA4AF]' }}">
+            <span class="text-xs font-mono-data font-semibold px-3 py-1 rounded-full bg-white/12 text-white">{{ $student->academicStatusLabel() }}</span>
+            <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full {{ $student->wifi_active ? 'bg-[#D4ED57] text-[#111827]' : 'bg-[#FDA4AF]/20 text-[#FDA4AF]' }}">
                 Wi-Fi {{ $student->wifi_active ? 'Aktif' : 'Nonaktif' }}
             </span>
         </div>
     </div>
 
     @if($student->thesis_title)
-        <p class="text-sm text-[#E3F2EF] mt-3 pt-3 border-t border-white/12 leading-relaxed">{{ $student->thesis_title }}</p>
+        <p class="text-sm text-[#DCE8AD] mt-3 pt-3 border-t border-white/15 leading-relaxed">{{ $student->thesis_title }}</p>
     @endif
 </section>
 
@@ -113,20 +113,20 @@
                             </div>
                             <div class="flex flex-wrap gap-3">
                                 @if($att->evidence_link)
-                                    <a href="{{ $att->evidence_link }}" target="_blank" rel="noopener" class="text-[#0F766E] font-semibold hover:underline">Buka tautan bukti</a>
+                                    <a href="{{ $att->evidence_link }}" target="_blank" rel="noopener" class="text-[#5A6A18] font-semibold hover:underline">Buka tautan bukti</a>
                                 @endif
                                 @if($att->evidence_path)
-                                    <a href="{{ asset('storage/'.$att->evidence_path) }}" target="_blank" rel="noopener" class="text-[#0F766E] font-semibold hover:underline">Lihat lampiran bukti</a>
+                                    <a href="{{ asset('storage/'.$att->evidence_path) }}" target="_blank" rel="noopener" class="text-[#5A6A18] font-semibold hover:underline">Lihat lampiran bukti</a>
                                 @endif
                             </div>
                         </div>
 
                         @if($att->notes->isNotEmpty())
-                            <div class="mt-3 pt-2.5 border-t border-[#DCE1DC] space-y-1.5">
+                            <div class="mt-3 pt-2.5 border-t border-[#C9CFC6] space-y-1.5">
                                 @foreach($att->notes as $n)
-                                    <div class="p-2.5 rounded-lg bg-[#E3F2EF] text-xs">
-                                        <div class="font-semibold text-[#0B5E58]">{{ $n->supervisor->user->name }}</div>
-                                        <p class="text-[#122026] mt-0.5">{{ $n->note }}</p>
+                                    <div class="p-2.5 rounded-lg bg-[#DCE8AD] border border-[#2A2B22]/30 text-xs">
+                                        <div class="font-bold text-[#111827]">{{ $n->supervisor->user->name }}</div>
+                                        <p class="text-[#2A2B22] mt-0.5">{{ $n->note }}</p>
                                     </div>
                                 @endforeach
                             </div>

@@ -3,17 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0D2B2A">
+    <meta name="theme-color" content="#2A2B22">
     <link rel="icon" type="image/png" href="/favicon.png?v=2">
     <link rel="apple-touch-icon" href="/images/monsi-logo.png">
     <title>MonSI | Sistem Monitoring Skripsi &amp; Wi-Fi Lab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&family=Michroma&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col">
-    <header class="bg-white/95 border-b border-[#DCE1DC] sticky top-0 z-20">
+    <header class="bg-white/95 border-b-[1.5px] border-[#2A2B22] sticky top-0 z-20">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
             <a href="{{ route('landing') }}" class="flex items-center">
                 <img src="/images/monsi-lockup.png" alt="MonSI" width="132" height="36" style="height:36px;width:auto;" class="block">
@@ -25,7 +25,7 @@
                     @endphp
                     <a href="{{ $dash }}" class="btn-primary text-xs sm:text-sm">Buka Dashboard</a>
                 @else
-                    <a href="{{ route('portal.show') }}" class="hidden sm:inline-flex text-xs font-semibold text-[#4B5E63] hover:text-[#0F766E] px-2.5 py-2">Login Wi-Fi Lab</a>
+                    <a href="{{ route('portal.show') }}" class="hidden sm:inline-flex text-xs font-semibold text-[#4B5563] hover:text-[#111827] px-2.5 py-2">Login Wi-Fi Lab</a>
                     <a href="{{ route('register') }}" class="btn-secondary text-xs sm:text-sm">Daftar</a>
                     <a href="{{ route('login') }}" class="btn-primary text-xs sm:text-sm">Masuk</a>
                 @endauth
@@ -37,10 +37,10 @@
         <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-14 sm:pt-16 sm:pb-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
                 <div class="lg:col-span-7">
-                    <h1 class="text-3xl sm:text-5xl font-extrabold text-[#122026] leading-[1.12]">
+                    <h1 class="text-3xl sm:text-5xl font-bold text-[#111827] leading-[1.06]">
                         Kehadiran Wi-Fi Lab dan Progres Skripsi dalam Satu Portal.
                     </h1>
-                    <p class="mt-4 text-sm sm:text-base text-[#4B5E63] leading-relaxed max-w-xl">
+                    <p class="mt-4 text-sm sm:text-base text-[#4B5563] leading-relaxed max-w-xl">
                         Mahasiswa login Wi-Fi laboratorium memakai NIM, durasi hadir tercatat otomatis lewat FreeRADIUS, dan dosen pembimbing memantau logbook, skor fokus, serta jadwal tahapan skripsi tanpa rekap manual.
                     </p>
                     <div class="mt-7 flex flex-wrap items-center gap-3">
@@ -55,35 +55,35 @@
 
                 <div class="lg:col-span-5">
                     <div class="sheet-focal p-6 space-y-4">
-                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/12">
+                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
                             <div>
-                                <div class="text-xs font-semibold text-[#99E2D4]">Alur Sesi Laboratorium</div>
-                                <div class="text-sm font-bold text-white mt-0.5">Contoh catatan satu hari kerja</div>
+                                <div class="font-tech text-[10px] uppercase text-[#D4ED57]">ALUR SESI LAB</div>
+                                <div class="text-sm font-bold text-white mt-1">Contoh catatan satu hari kerja</div>
                             </div>
-                            <span class="text-[11px] font-mono-data px-2.5 py-1 rounded-full bg-white/12 text-[#CFE3DF]">Contoh</span>
+                            <span class="text-[11px] font-mono-data px-2.5 py-1 rounded-full bg-[#D4ED57]/15 text-[#D4ED57] border border-[#D4ED57]/40">Contoh</span>
                         </div>
 
                         <div class="space-y-3 text-xs">
-                            <div class="p-3 rounded-xl bg-white/8 border border-white/10 flex items-center justify-between gap-3">
+                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Login Wi-Fi Lab</div>
-                                    <div class="text-[#A7C4BE] mt-0.5">NIM + target pengerjaan hari ini</div>
+                                    <div class="text-[#D1D5DB] mt-0.5">NIM + target pengerjaan hari ini</div>
                                 </div>
-                                <span class="font-mono-data text-[#99E2D4] shrink-0">08:30 WIB</span>
+                                <span class="font-mono-data font-semibold text-[#D4ED57] shrink-0">08:30 WIB</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-white/8 border border-white/10 flex items-center justify-between gap-3">
+                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Pencatatan Otomatis</div>
-                                    <div class="text-[#A7C4BE] mt-0.5">Update sesi tiap 5 menit &amp; kategori domain DNS</div>
+                                    <div class="text-[#D1D5DB] mt-0.5">Update sesi tiap 5 menit &amp; kategori domain DNS</div>
                                 </div>
-                                <span class="font-mono-data text-[#99E2D4] shrink-0">FreeRADIUS</span>
+                                <span class="font-mono-data font-semibold text-[#D4ED57] shrink-0">FreeRADIUS</span>
                             </div>
-                            <div class="p-3 rounded-xl bg-white/8 border border-white/10 flex items-center justify-between gap-3">
+                            <div class="p-3.5 rounded-xl bg-white/8 border border-white/15 flex items-center justify-between gap-3">
                                 <div>
                                     <div class="font-semibold text-white">Logbook &amp; Pantauan Dosen</div>
-                                    <div class="text-[#A7C4BE] mt-0.5">Progres tahapan berbobot vs target jadwal</div>
+                                    <div class="text-[#D1D5DB] mt-0.5">Progres tahapan berbobot vs target jadwal</div>
                                 </div>
-                                <span class="font-mono-data text-[#99E2D4] shrink-0">Siap Cetak</span>
+                                <span class="font-mono-data font-semibold text-[#D4ED57] shrink-0">Siap Cetak</span>
                             </div>
                         </div>
                     </div>
@@ -91,31 +91,32 @@
             </div>
         </section>
 
-        <section class="border-t border-[#DCE1DC] bg-white">
+        <section class="border-y-[1.5px] border-[#2A2B22] bg-white">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <div class="lg:col-span-4">
-                    <h2 class="text-xl font-bold text-[#122026]">Cara Kerja Sistem di Lab</h2>
-                    <p class="text-xs sm:text-sm text-[#4B5E63] mt-2 leading-relaxed">
+                    <div class="font-tech text-[10px] uppercase text-[#5A6A18] mb-2">SISTEM TERINTEGRASI</div>
+                    <h2 class="text-xl font-bold text-[#111827]">Cara Kerja Sistem di Lab</h2>
+                    <p class="text-xs sm:text-sm text-[#4B5563] mt-2 leading-relaxed">
                         Setiap perangkat yang terhubung ke Access Point MikroTik lab otomatis terverifikasi ke akun MonSI tanpa perlu absen sidik jari atau foto wajah.
                     </p>
                 </div>
 
-                <div class="lg:col-span-8 divide-y divide-[#DCE1DC] border-y border-[#DCE1DC]">
+                <div class="lg:col-span-8 divide-y divide-[#C9CFC6] border-y-[1.5px] border-[#2A2B22]">
                     <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                        <div class="sm:col-span-4 font-semibold text-sm text-[#122026]">Presensi Wi-Fi Otomatis</div>
-                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5E63] leading-relaxed">
+                        <div class="sm:col-span-4 font-bold text-sm text-[#111827]">Presensi Wi-Fi Otomatis</div>
+                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                             Cukup sambungkan laptop atau ponsel ke Wi-Fi lab (maksimal 2 perangkat per NIM). Jam datang, durasi aktif, dan waktu pulang dihitung otomatis dari sesi jaringan.
                         </p>
                     </div>
                     <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                        <div class="sm:col-span-4 font-semibold text-sm text-[#122026]">Fokus Belajar &amp; Jadwal Skripsi</div>
-                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5E63] leading-relaxed">
+                        <div class="sm:col-span-4 font-bold text-sm text-[#111827]">Fokus Belajar &amp; Jadwal Skripsi</div>
+                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                             Aktivitas domain belajar dicatat oleh AdGuard Home sebagai skor fokus harian. Tahapan skripsi dihitung berbobot 100% dan langsung memberi tanda jika tertinggal dari target tanggal.
                         </p>
                     </div>
                     <div class="py-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
-                        <div class="sm:col-span-4 font-semibold text-sm text-[#122026]">Badge Progresif &amp; Laporan Rapat</div>
-                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5E63] leading-relaxed">
+                        <div class="sm:col-span-4 font-bold text-sm text-[#111827]">Badge Progresif &amp; Laporan Rapat</div>
+                        <p class="sm:col-span-8 text-xs sm:text-sm text-[#4B5563] leading-relaxed">
                             Mahasiswa mengumpulkan 6 jalur badge bertingkat (Perunggu sampai Zamrud) untuk menjaga ritme kerja, sementara dosen dan admin mencetak laporan kehadiran dalam format PDF atau CSV.
                         </p>
                     </div>
@@ -127,8 +128,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 <div class="lg:col-span-7 sheet p-6 sm:p-7 flex flex-col justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-bold text-[#122026]">Untuk Mahasiswa Skripsi</h2>
-                        <p class="text-xs sm:text-sm text-[#4B5E63] mt-1.5 leading-relaxed">
+                        <div class="font-tech text-[10px] uppercase text-[#5A6A18] mb-1.5">AKSES MAHASISWA</div>
+                        <h2 class="text-lg font-bold text-[#111827]">Untuk Mahasiswa Skripsi</h2>
+                        <p class="text-xs sm:text-sm text-[#4B5563] mt-1.5 leading-relaxed">
                             Daftarkan akun satu kali memakai NIM dan pilih dosen pembimbing. Setelah akun disetujui, Wi-Fi laboratorium langsung aktif untuk mencatat kehadiran harian, mengisi logbook progres, melihat kalender bulanan, dan mengajukan izin.
                         </p>
                     </div>
@@ -139,8 +141,9 @@
 
                 <div class="lg:col-span-5 sheet-inset p-6 sm:p-7 flex flex-col justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-bold text-[#122026]">Untuk Dosen &amp; Admin Lab</h2>
-                        <p class="text-xs sm:text-sm text-[#4B5E63] mt-1.5 leading-relaxed">
+                        <div class="font-tech text-[10px] uppercase text-[#2A2B22] mb-1.5">AKSES STAF</div>
+                        <h2 class="text-lg font-bold text-[#111827]">Untuk Dosen &amp; Admin Lab</h2>
+                        <p class="text-xs sm:text-sm text-[#2A2B22]/85 mt-1.5 leading-relaxed">
                             Pantau siapa yang hadir di kalender lab, buka grafik jam kerja per mahasiswa, beri catatan bimbingan, atur status lulus atau cuti, dan ekspor laporan bulanan.
                         </p>
                     </div>
@@ -152,13 +155,13 @@
         </section>
     </main>
 
-    <footer class="border-t border-[#DCE1DC] bg-white">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5E63]">
-            <span>&copy; {{ date('Y') }} MonSI | Monitoring Skripsi Laboratorium</span>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('login') }}" class="hover:text-[#0F766E]">Masuk</a>
-                <a href="{{ route('register') }}" class="hover:text-[#0F766E]">Daftar</a>
-                <a href="{{ route('portal.show') }}" class="hover:text-[#0F766E]">Login Wi-Fi Lab</a>
+    <footer class="border-t-[1.5px] border-[#2A2B22] bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
+            <span class="font-mono-data">&copy; {{ date('Y') }} MonSI | Monitoring Skripsi Laboratorium</span>
+            <div class="flex items-center gap-4 font-semibold">
+                <a href="{{ route('login') }}" class="hover:text-[#5A6A18]">Masuk</a>
+                <a href="{{ route('register') }}" class="hover:text-[#5A6A18]">Daftar</a>
+                <a href="{{ route('portal.show') }}" class="hover:text-[#5A6A18]">Login Wi-Fi Lab</a>
             </div>
         </div>
     </footer>

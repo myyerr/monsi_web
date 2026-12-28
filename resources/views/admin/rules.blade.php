@@ -28,7 +28,7 @@
                 <div class="text-xs font-semibold text-[#122026] mb-2">Hari wajib ke lab</div>
                 <div class="flex flex-wrap gap-2">
                     @foreach($days as $num => $label)
-                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#DCE1DC] text-xs bg-[#F3F4F0] hover:bg-[#E3F2EF]/60">
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border-[1.5px] border-[#2A2B22] text-xs bg-[#ECEEF0] hover:bg-[#DCE8AD]">
                             <input type="checkbox" name="active_days[]" value="{{ $num }}" @checked(in_array($num, $selectedDays))>
                             <span class="font-medium text-[#122026]">{{ $label }}</span>
                         </label>
@@ -85,45 +85,46 @@
 
     <div class="lg:col-span-4 space-y-4">
         <section class="sheet-focal p-5 text-xs space-y-3">
+            <div class="font-tech text-[10px] uppercase text-[#D4ED57]">KONFIGURASI AKTIF</div>
             <h2 class="text-sm font-bold text-white">Ringkasan Aturan Aktif</h2>
-            <div class="space-y-2 pt-2 border-t border-white/12">
+            <div class="space-y-2 pt-2 border-t border-white/15">
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Hari wajib</span>
+                    <span class="text-[#D1D5DB]">Hari wajib</span>
                     <span class="font-semibold text-white text-right">{{ $activeDayNames ?: '-' }}</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Target hadir</span>
-                    <span class="font-mono-data font-semibold text-[#99E2D4]">{{ round($rule->min_presence_minutes / 60, 1) }} jam/hari</span>
+                    <span class="text-[#D1D5DB]">Target hadir</span>
+                    <span class="font-mono-data font-semibold text-[#D4ED57]">{{ round($rule->min_presence_minutes / 60, 1) }} jam/hari</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Target aktif</span>
+                    <span class="text-[#D1D5DB]">Target aktif</span>
                     <span class="font-mono-data font-semibold text-white">{{ round($rule->min_active_minutes / 60, 1) }} jam/hari</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Target mingguan</span>
+                    <span class="text-[#D1D5DB]">Target mingguan</span>
                     <span class="font-mono-data font-semibold text-white">{{ round($rule->min_weekly_minutes / 60, 1) }} jam/minggu</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Idle timeout</span>
+                    <span class="text-[#D1D5DB]">Idle timeout</span>
                     <span class="font-mono-data font-semibold text-white">{{ $rule->idle_timeout_minutes }} menit</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Batas perangkat</span>
+                    <span class="text-[#D1D5DB]">Batas perangkat</span>
                     <span class="font-mono-data font-semibold text-white">{{ $rule->max_devices_per_student }} perangkat/NIM</span>
                 </div>
                 <div class="flex justify-between gap-2">
-                    <span class="text-[#B4CEC9]">Mode blokir distraksi</span>
-                    <span class="font-semibold {{ $rule->block_distractions ? 'text-[#99E2D4]' : 'text-[#A7C4BE]' }}">{{ $rule->block_distractions ? 'Aktif' : 'Pantau saja' }}</span>
+                    <span class="text-[#D1D5DB]">Mode blokir distraksi</span>
+                    <span class="font-semibold {{ $rule->block_distractions ? 'text-[#D4ED57]' : 'text-[#9CA3AF]' }}">{{ $rule->block_distractions ? 'Aktif' : 'Pantau saja' }}</span>
                 </div>
             </div>
         </section>
 
-        <section class="sheet-inset p-4 text-xs text-[#4B5E63] space-y-2">
-            <div class="font-semibold text-[#122026]">Sinkronisasi Otomatis</div>
-            <p class="leading-relaxed">Saat tombol simpan ditekan, nilai <code class="font-mono-data text-[#122026]">Idle-Timeout</code> langsung diperbarui di tabel <code class="font-mono-data text-[#122026]">radreply</code> untuk semua mahasiswa aktif.</p>
-            <div class="pt-2 border-t border-[#DCE1DC] flex items-center justify-between">
+        <section class="sheet-inset p-4 text-xs text-[#2A2B22] space-y-2">
+            <div class="font-bold text-[#111827]">Sinkronisasi Otomatis</div>
+            <p class="leading-relaxed">Saat tombol simpan ditekan, nilai <code class="font-mono-data font-semibold text-[#111827]">Idle-Timeout</code> langsung diperbarui di tabel <code class="font-mono-data font-semibold text-[#111827]">radreply</code> untuk semua mahasiswa aktif.</p>
+            <div class="pt-2 border-t border-[#2A2B22]/25 flex items-center justify-between">
                 <span>Pratinjau halaman login Wi-Fi:</span>
-                <a href="{{ route('portal.show') }}" class="font-semibold text-[#0F766E] hover:underline">Buka Portal</a>
+                <a href="{{ route('portal.show') }}" class="font-bold text-[#111827] underline">Buka Portal</a>
             </div>
         </section>
     </div>
