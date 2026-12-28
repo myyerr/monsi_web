@@ -1,8 +1,8 @@
 <section class="sheet p-5">
     <div class="flex flex-wrap items-start justify-between gap-2 mb-4">
         <div>
-            <h2 class="text-sm font-semibold text-[#13222E]">Progres Skripsi Berbobot &amp; Jadwal</h2>
-            <p class="text-[11px] text-[#526575]">
+            <h2 class="text-sm font-semibold text-[#122026]">Progres Skripsi Berbobot &amp; Jadwal</h2>
+            <p class="text-[11px] text-[#4B5E63]">
                 Jadwal {{ $progress['start_date']->format('d M Y') }} s.d. {{ $progress['end_date']->format('d M Y') }}
                 &bull; {{ $progress['completed_count'] }}/{{ $progress['total_stages'] }} tahapan selesai.
             </p>
@@ -57,25 +57,25 @@
     </div>
 
     @if(!empty($actionUrl))
-        <details class="mt-4 pt-3 border-t border-[#DCE3EA] no-print">
+        <details class="mt-4 pt-3 border-t border-[#DCE1DC] no-print">
             <summary class="text-xs font-semibold text-[#0F766E] cursor-pointer">Ubah jadwal &amp; persentase per tahapan</summary>
             <form method="POST" action="{{ $actionUrl }}" class="mt-3 space-y-3">
                 @csrf
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[11px] font-medium text-[#526575] mb-1">Tanggal mulai di lab</label>
+                        <label class="block text-[11px] font-medium text-[#4B5E63] mb-1">Tanggal mulai di lab</label>
                         <input type="date" name="lab_start_date" value="{{ $progress['start_date']->toDateString() }}" class="field text-xs py-1.5">
                     </div>
                     <div>
-                        <label class="block text-[11px] font-medium text-[#526575] mb-1">Target selesai skripsi</label>
+                        <label class="block text-[11px] font-medium text-[#4B5E63] mb-1">Target selesai skripsi</label>
                         <input type="date" name="target_finish_date" value="{{ $progress['end_date']->toDateString() }}" class="field text-xs py-1.5">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     @foreach($progress['stages'] as $st)
-                        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] text-xs">
+                        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] text-xs">
                             <span class="truncate">{{ $st['label'] }} ({{ $st['weight'] }}%)</span>
-                            <input type="number" name="stage_progress[{{ $st['key'] }}]" value="{{ $st['progress'] }}" min="0" max="100" class="w-16 px-2 py-1 rounded border border-[#CBD5E1] bg-white font-mono-data text-right text-xs">
+                            <input type="number" name="stage_progress[{{ $st['key'] }}]" value="{{ $st['progress'] }}" min="0" max="100" class="w-16 px-2 py-1 rounded border border-[#CFD6D0] bg-white font-mono-data text-right text-xs">
                         </div>
                     @endforeach
                 </div>

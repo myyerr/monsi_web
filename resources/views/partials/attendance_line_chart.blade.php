@@ -24,12 +24,12 @@
 <section class="sheet p-5">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-            <h2 class="text-sm font-semibold text-[#13222E]">Grafik Kehadiran ({{ $lineChart['range_label'] }})</h2>
-            <p class="text-[11px] text-[#526575]">Total {{ $lineChart['total_hours'] }} jam di lab &bull; Puncak {{ $lineChart['max_hours'] }} jam.</p>
+            <h2 class="text-sm font-semibold text-[#122026]">Grafik Kehadiran ({{ $lineChart['range_label'] }})</h2>
+            <p class="text-[11px] text-[#4B5E63]">Total {{ $lineChart['total_hours'] }} jam di lab &bull; Puncak {{ $lineChart['max_hours'] }} jam.</p>
         </div>
         <div class="flex flex-wrap gap-1 text-xs no-print">
             @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '30d' => '30 Hari', '90d' => '3 Bulan'] as $rk => $rl)
-                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border font-medium {{ $lineChart['range'] === $rk ? 'bg-[#0F766E] text-white border-[#0F766E]' : 'bg-white text-[#526575] border-[#DCE3EA] hover:bg-[#F5F7F9]' }}">{{ $rl }}</a>
+                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border font-medium {{ $lineChart['range'] === $rk ? 'bg-[#0D2B2A] text-white border-[#0D2B2A]' : 'bg-white text-[#4B5E63] border-[#DCE1DC] hover:bg-[#ECEFE9]' }}">{{ $rl }}</a>
             @endforeach
         </div>
     </div>

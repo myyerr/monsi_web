@@ -3,25 +3,25 @@
 
 @section('content')
 @if($student->approval_status === 'pending')
-    <div class="mb-5 p-4 rounded-lg bg-[#FEF3C7] border border-[#FCD34D] text-sm text-[#B45309]">
-        Akun pendaftaran kamu masih menunggu persetujuan Admin Lab atau Dosen Pembimbing. Setelah disetujui, akses Wi-Fi lab akan aktif otomatis.
+    <div class="mb-5 p-4 rounded-xl bg-[#FEF3C7] border border-[#FCD34D] text-sm text-[#92400E]">
+        Akun pendaftaran Anda masih menunggu persetujuan Admin Lab atau Dosen Pembimbing. Setelah disetujui, akses Wi-Fi lab akan aktif otomatis.
     </div>
 @endif
 
 @if($unreadCount > 0)
     <div class="mb-5 sheet p-4 border-l-4 border-l-[#B45309]">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="text-xs font-semibold text-[#B45309]">Kabar Progres Teman Lab ({{ $unreadCount }} baru)</div>
+            <div class="text-xs font-semibold text-[#92400E]">Kabar Progres Teman Lab ({{ $unreadCount }} baru)</div>
             <form method="POST" action="{{ route('mahasiswa.notifications.read') }}">
                 @csrf
-                <button type="submit" class="text-xs font-medium text-[#0F766E] hover:underline">Tandai semua dibaca</button>
+                <button type="submit" class="text-xs font-semibold text-[#0F766E] hover:underline">Tandai semua dibaca</button>
             </form>
         </div>
-        <div class="space-y-2">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
             @foreach($notifications->whereNull('read_at')->take(3) as $notif)
-                <div class="text-xs bg-[#FEF3C7]/50 rounded-lg px-3 py-2">
-                    <div class="font-semibold text-[#13222E]">{{ $notif->title }}</div>
-                    <p class="text-[#526575] mt-0.5">{{ $notif->body }}</p>
+                <div class="text-xs bg-[#FEF3C7]/45 rounded-lg px-3 py-2 border border-[#FDE68A]">
+                    <div class="font-semibold text-[#122026]">{{ $notif->title }}</div>
+                    <p class="text-[#4B5E63] mt-0.5">{{ $notif->body }}</p>
                 </div>
             @endforeach
         </div>
@@ -76,96 +76,92 @@
     </div>
 </section>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-    <div class="lg:col-span-2 space-y-5">
-        <section class="sheet p-5">
-            <h2 class="text-sm font-semibold text-[#13222E] mb-1">Logbook Progres Hari Ini</h2>
-            <p class="text-xs text-[#526575] mb-4">Isi atau perbarui kapan saja selama di lab. Kehadiran Wi-Fi tetap tersimpan otomatis.</p>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6 items-start">
+    <section class="lg:col-span-7 sheet p-5 sm:p-6">
+        <h2 class="text-sm font-bold text-[#122026] mb-1">Logbook Progres Hari Ini</h2>
+        <p class="text-xs text-[#4B5E63] mb-4">Isi atau perbarui kapan saja selama di lab. Kehadiran Wi-Fi tetap tersimpan otomatis.</p>
 
-            <form method="POST" action="{{ route('mahasiswa.logbook.save') }}" enctype="multipart/form-data" class="space-y-3.5">
-                @csrf
-                <div>
-                    <label class="block text-xs font-medium mb-1">Target hari ini</label>
-                    <input name="daily_goal" type="text" value="{{ old('daily_goal', $todayAttendance->daily_goal) }}" class="field" placeholder="Misal: Menyelesaikan implementasi fitur laporan">
-                </div>
-                <div>
-                    <label class="block text-xs font-medium mb-1">Ringkasan progres yang dikerjakan</label>
-                    <textarea name="logbook_summary" rows="3" required class="field" placeholder="Ceritakan hasil kerja hari ini secara singkat...">{{ old('logbook_summary', $todayAttendance->logbook_summary) }}</textarea>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium mb-1">Tautan commit / dokumen (opsional)</label>
-                        <input name="evidence_link" type="url" value="{{ old('evidence_link', $todayAttendance->evidence_link) }}" class="field" placeholder="https://github.com/...">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium mb-1">Unggah bukti gambar / PDF (opsional)</label>
-                        <input name="evidence_file" type="file" accept=".jpg,.jpeg,.png,.pdf" class="field text-xs">
-                    </div>
-                </div>
-                <button type="submit" class="btn-primary">Simpan progres hari ini</button>
-            </form>
-        </section>
-
-        <section class="sheet p-5">
-            <h2 class="text-sm font-semibold text-[#13222E] mb-3">Feed Pencapaian Teman Lab</h2>
-            @if($milestones->isEmpty())
-                <p class="text-xs text-[#526575]">Belum ada pencapaian baru di lab minggu ini.</p>
-            @else
-                <div class="space-y-3">
-                    @foreach($milestones as $ms)
-                        @php $cheered = $ms->cheerers->contains('id', auth()->id()); @endphp
-                        <div class="p-3 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-semibold text-[#13222E]">{{ $ms->student->user->name }}</span>
-                                @if($ms->badge)
-                                    <span class="pill pill-teal">{{ $ms->badge->name }}</span>
-                                @endif
-                            </div>
-                            <p class="text-[#526575] mt-1 leading-relaxed">{{ $ms->message }}</p>
-                            <div class="mt-2.5 flex items-center justify-between">
-                                <span class="text-[11px] text-[#526575]">{{ $ms->created_at->diffForHumans() }}</span>
-                                <form method="POST" action="{{ route('mahasiswa.milestones.cheer', $ms) }}">
-                                    @csrf
-                                    <button type="submit" class="text-[11px] font-semibold px-2.5 py-1 rounded-md border {{ $cheered ? 'bg-[#E6F4F1] border-[#0F766E] text-[#0F766E]' : 'bg-white border-[#DCE3EA] text-[#13222E]' }}">
-                                        {{ $cheered ? 'Disemangati' : 'Beri semangat' }} ({{ $ms->cheers_count }})
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            @endif
-        </section>
-    </div>
-
-    <div class="space-y-5">
-        <section class="sheet p-4">
-            <h2 class="text-sm font-semibold text-[#13222E] mb-3">Peringkat Mingguan Lab</h2>
-            <div class="space-y-2 text-xs">
-                @foreach($leaderboard as $idx => $entry)
-                    <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#DCE3EA] last:border-0 {{ $entry->student->id === $student->id ? 'font-semibold text-[#0F766E]' : '' }}">
-                        <div class="min-w-0 flex items-center gap-2">
-                            <span class="font-mono-data w-5 text-[#526575]">#{{ $idx + 1 }}</span>
-                            <div class="truncate">
-                                <div class="truncate text-[#13222E]">{{ $entry->student->user->name }}</div>
-                                <div class="text-[11px] text-[#526575]">{{ $entry->student->stageLabel() }}</div>
-                            </div>
-                        </div>
-                        <div class="text-right font-mono-data shrink-0">
-                            <div>{{ intdiv($entry->weekly_minutes, 60) }}j {{ $entry->weekly_minutes % 60 }}m</div>
-                            <div class="text-[11px] text-[#B45309]">{{ $entry->badge_count }} badge</div>
-                        </div>
-                    </div>
-                @endforeach
+        <form method="POST" action="{{ route('mahasiswa.logbook.save') }}" enctype="multipart/form-data" class="space-y-3.5">
+            @csrf
+            <div>
+                <label for="lb-goal" class="block text-xs font-semibold mb-1">Target hari ini</label>
+                <input id="lb-goal" name="daily_goal" type="text" value="{{ old('daily_goal', $todayAttendance->daily_goal) }}" class="field" placeholder="Misal: Menyelesaikan implementasi fitur laporan">
             </div>
-        </section>
+            <div>
+                <label for="lb-summary" class="block text-xs font-semibold mb-1">Ringkasan progres yang dikerjakan</label>
+                <textarea id="lb-summary" name="logbook_summary" rows="3" required class="field" placeholder="Ceritakan hasil kerja hari ini secara singkat...">{{ old('logbook_summary', $todayAttendance->logbook_summary) }}</textarea>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="lb-link" class="block text-xs font-semibold mb-1">Tautan commit / dokumen (opsional)</label>
+                    <input id="lb-link" name="evidence_link" type="url" value="{{ old('evidence_link', $todayAttendance->evidence_link) }}" class="field" placeholder="https://github.com/...">
+                </div>
+                <div>
+                    <label for="lb-file" class="block text-xs font-semibold mb-1">Unggah bukti gambar / PDF (opsional)</label>
+                    <input id="lb-file" name="evidence_file" type="file" accept=".jpg,.jpeg,.png,.pdf" class="field text-xs">
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Simpan Progres Hari Ini</button>
+        </form>
+    </section>
 
-        <section class="sheet-inset p-4 text-xs space-y-2">
-            <h2 class="text-sm font-semibold text-[#122026] mb-1">Akses Cepat</h2>
-            <a href="{{ route('mahasiswa.progress') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Update Progres &amp; Tahapan Skripsi</a>
-            <a href="{{ route('mahasiswa.attendance') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Kalender Bulanan &amp; Ajukan Izin</a>
-            <a href="{{ route('profile.show') }}" class="block p-2.5 rounded-lg bg-white hover:bg-[#E3F2EF]/60 border border-[#DCE1DC] font-medium text-[#122026]">Pencapaian Badge &amp; Ganti Password</a>
-        </section>
-    </div>
+    <section class="lg:col-span-5 sheet p-5">
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-[#122026]">Peringkat Mingguan Lab</h2>
+            <span class="pill pill-slate">Top {{ $leaderboard->count() }}</span>
+        </div>
+        <div class="divide-y divide-[#DCE1DC] text-xs">
+            @forelse($leaderboard as $idx => $entry)
+                <div class="flex items-center justify-between gap-2 py-2.5 {{ $entry->student->id === $student->id ? 'font-bold text-[#0F766E]' : '' }}">
+                    <div class="min-w-0 flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-lg font-mono-data text-[11px] font-bold flex items-center justify-center {{ $idx === 0 ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#ECEFE9] text-[#4B5E63]' }}">#{{ $idx + 1 }}</span>
+                        <div class="truncate">
+                            <div class="truncate text-[#122026]">{{ $entry->student->user->name }}</div>
+                            <div class="text-[11px] text-[#4B5E63]">{{ $entry->student->stageLabel() }}</div>
+                        </div>
+                    </div>
+                    <div class="text-right font-mono-data shrink-0">
+                        <div class="text-[#122026] font-semibold">{{ intdiv($entry->weekly_minutes, 60) }}j {{ $entry->weekly_minutes % 60 }}m</div>
+                        <div class="text-[11px] text-[#B45309]">{{ $entry->badge_count }} badge</div>
+                    </div>
+                </div>
+            @empty
+                <p class="py-3 text-[#4B5E63]">Belum ada peringkat minggu ini.</p>
+            @endforelse
+        </div>
+    </section>
 </div>
+
+<section>
+    <h2 class="text-base font-bold text-[#122026] mb-3">Feed Pencapaian Teman Lab</h2>
+    @if($milestones->isEmpty())
+        <div class="sheet p-6 text-xs text-[#4B5E63]">Belum ada pencapaian baru di lab minggu ini.</div>
+    @else
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach($milestones as $ms)
+                @php $cheered = $ms->cheerers->contains('id', auth()->id()); @endphp
+                <div class="sheet p-4 text-xs flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-sm text-[#122026]">{{ $ms->student->user->name }}</span>
+                            @if($ms->badge)
+                                <span class="pill pill-teal">{{ $ms->badge->name }}</span>
+                            @endif
+                        </div>
+                        <p class="text-[#4B5E63] mt-1.5 leading-relaxed">{{ $ms->message }}</p>
+                    </div>
+                    <div class="pt-2.5 border-t border-[#DCE1DC] flex items-center justify-between">
+                        <span class="text-[11px] text-[#4B5E63]">{{ $ms->created_at->diffForHumans() }}</span>
+                        <form method="POST" action="{{ route('mahasiswa.milestones.cheer', $ms) }}">
+                            @csrf
+                            <button type="submit" class="text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-colors {{ $cheered ? 'bg-[#E3F2EF] border-[#0F766E] text-[#0B5E58]' : 'bg-white border-[#DCE1DC] text-[#122026] hover:bg-[#ECEFE9]' }}">
+                                {{ $cheered ? 'Disemangati' : 'Beri semangat' }} ({{ $ms->cheers_count }})
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+</section>
 @endsection

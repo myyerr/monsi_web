@@ -2,16 +2,16 @@
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
             <h2 class="text-sm font-semibold text-[#122026]">{{ $title ?? 'Kalender Kehadiran Lab' }}: {{ $labCalendar['month_label'] }}</h2>
-            <p class="text-[11px] text-[#526575]">Klik tanggal untuk lihat siapa saja yang hadir &bull; Total {{ $labCalendar['total_student_days'] }} kunjungan.</p>
+            <p class="text-[11px] text-[#4B5E63]">Klik tanggal untuk lihat siapa saja yang hadir &bull; Total {{ $labCalendar['total_student_days'] }} kunjungan.</p>
         </div>
         <div class="flex items-center gap-1.5 no-print">
-            <a href="{{ request()->fullUrlWithQuery(['month' => $labCalendar['prev_month']]) }}" class="btn-secondary text-xs py-1 px-2.5">&larr;</a>
-            <a href="{{ request()->fullUrlWithQuery(['month' => today()->format('Y-m')]) }}" class="btn-secondary text-xs py-1 px-2.5">Bulan ini</a>
-            <a href="{{ request()->fullUrlWithQuery(['month' => $labCalendar['next_month']]) }}" class="btn-secondary text-xs py-1 px-2.5">&rarr;</a>
+            <a href="{{ request()->fullUrlWithQuery(['month' => $labCalendar['prev_month']]) }}" aria-label="Bulan sebelumnya" class="btn-secondary text-xs py-1 px-2.5 min-h-[34px]">&larr;</a>
+            <a href="{{ request()->fullUrlWithQuery(['month' => today()->format('Y-m')]) }}" class="btn-secondary text-xs py-1 px-2.5 min-h-[34px]">Bulan ini</a>
+            <a href="{{ request()->fullUrlWithQuery(['month' => $labCalendar['next_month']]) }}" aria-label="Bulan berikutnya" class="btn-secondary text-xs py-1 px-2.5 min-h-[34px]">&rarr;</a>
         </div>
     </div>
 
-    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#526575] mb-1.5">
+    <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-semibold text-[#4B5E63] mb-1.5">
         <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
     </div>
     <div class="grid grid-cols-7 gap-1.5">
@@ -23,8 +23,8 @@
                     $cls = match($cell['level']) {
                         3 => 'bg-[#0F766E] text-white border-[#0F766E] hover:opacity-90',
                         2 => 'bg-[#14B8A6] text-white border-[#14B8A6] hover:opacity-90',
-                        1 => 'bg-[#99F6E4] text-[#13222E] border-[#5EEAD4] hover:opacity-90',
-                        default => $cell['is_weekend'] ? 'bg-[#F5F7F9] text-[#94A3B8] border-[#E2E8F0] hover:border-[#94A3B8]' : 'bg-white text-[#526575] border-[#E2E8F0] hover:border-[#0F766E]',
+                        1 => 'bg-[#99F6E4] text-[#122026] border-[#5EEAD4] hover:opacity-90',
+                        default => $cell['is_weekend'] ? 'bg-[#F6F7F4] text-[#8A9A9E] border-[#DCE1DC] hover:border-[#9CA8A4]' : 'bg-white text-[#4B5E63] border-[#DCE1DC] hover:border-[#0F766E]',
                     };
                 @endphp
                 <button type="button"
@@ -41,12 +41,12 @@
     </div>
 </section>
 
-<dialog id="lab-day-modal" class="rounded-xl p-0 border border-[#DCE3EA] shadow-xl w-full max-w-md m-auto">
-    <div class="p-5">
+<dialog id="lab-day-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-2xl w-full max-w-md m-auto">
+    <div class="p-5 bg-white">
         <div class="flex items-start justify-between gap-2 mb-3">
             <div>
-                <h3 id="lab-day-title" class="text-sm font-bold text-[#13222E]">Ringkasan Kehadiran</h3>
-                <p id="lab-day-sub" class="text-[11px] text-[#526575] mt-0.5"></p>
+                <h3 id="lab-day-title" class="text-sm font-bold text-[#122026]">Ringkasan Kehadiran</h3>
+                <p id="lab-day-sub" class="text-[11px] text-[#4B5E63] mt-0.5"></p>
             </div>
             <button type="button" aria-label="Tutup ringkasan" onclick="document.getElementById('lab-day-modal').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
         </div>
@@ -70,18 +70,18 @@
             : 'Belum ada mahasiswa hadir tercatat pada tanggal ini.';
         const list = document.getElementById('lab-day-list');
         if (!cell.attendees.length) {
-            list.innerHTML = '<div class="p-3 rounded-lg bg-[#F5F7F9] text-[#526575]">Tidak ada catatan kehadiran.</div>';
+            list.innerHTML = '<div class="p-3 rounded-lg bg-[#F6F7F4] text-[#4B5E63]">Tidak ada catatan kehadiran.</div>';
         } else {
             list.innerHTML = cell.attendees.map(function (a) {
                 const clock = (a.in && a.out) ? (a.in + '–' + a.out) : (a.in ? ('Masuk ' + a.in) : '');
                 const pill = a.status === 'hadir_penuh' ? 'pill-teal' : (a.status === 'izin' ? 'pill-slate' : 'pill-amber');
-                return '<div class="p-2.5 rounded-lg bg-[#F5F7F9] border border-[#DCE3EA] flex items-center justify-between gap-2">' +
+                return '<div class="p-2.5 rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] flex items-center justify-between gap-2">' +
                     '<div class="min-w-0">' +
-                        '<div class="font-semibold text-[#13222E] truncate">' + esc(a.name) + '</div>' +
-                        '<div class="font-mono-data text-[11px] text-[#526575]">' + esc(a.nim) + (clock ? ' • ' + esc(clock) : '') + '</div>' +
+                        '<div class="font-semibold text-[#122026] truncate">' + esc(a.name) + '</div>' +
+                        '<div class="font-mono-data text-[11px] text-[#4B5E63]">' + esc(a.nim) + (clock ? ' • ' + esc(clock) : '') + '</div>' +
                     '</div>' +
                     '<div class="text-right shrink-0">' +
-                        '<div class="font-mono-data font-semibold text-[#13222E]">' + esc(a.duration) + '</div>' +
+                        '<div class="font-mono-data font-semibold text-[#122026]">' + esc(a.duration) + '</div>' +
                         '<span class="pill ' + pill + '">Fokus ' + esc(a.focus) + '%</span>' +
                     '</div>' +
                 '</div>';

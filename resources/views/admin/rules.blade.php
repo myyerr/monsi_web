@@ -2,81 +2,130 @@
 @section('title', 'Aturan Jam Lab | MonSI')
 
 @section('content')
-<div class="mb-6">
-    <h1 class="text-xl font-bold text-[#13222E]">Aturan Jam Wajib Lab</h1>
-    <p class="text-xs text-[#526575] mt-0.5">Jam buka dan tutup lab bersifat fleksibel; sistem menghitung seluruh durasi terhubung pada hari wajib.</p>
+@php
+    $days = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
+    $selectedDays = old('active_days', $rule->active_days ?? [1,2,3,4,5]);
+    $activeDayNames = collect($selectedDays)->map(fn ($d) => $days[(int) $d] ?? null)->filter()->join(', ');
+@endphp
+
+<div class="mb-5">
+    <h1 class="text-xl font-bold text-[#122026]">Aturan Jam Wajib Lab</h1>
+    <p class="text-xs text-[#4B5E63] mt-0.5">Jam buka dan tutup lab bersifat fleksibel; sistem menghitung seluruh durasi terhubung pada hari wajib.</p>
 </div>
 
-<div class="sheet p-6 max-w-2xl">
-    <form method="POST" action="{{ route('admin.rules.update') }}" class="space-y-4">
-        @csrf
-        @method('PUT')
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-8 sheet p-6">
+        <form method="POST" action="{{ route('admin.rules.update') }}" class="space-y-5">
+            @csrf
+            @method('PUT')
 
-        <div>
-            <label class="block text-xs font-medium mb-1">Nama profil aturan</label>
-            <input name="name" type="text" value="{{ old('name', $rule->name) }}" required class="field">
-        </div>
+            <div>
+                <label for="rule-name" class="block text-xs font-semibold text-[#122026] mb-1">Nama profil aturan</label>
+                <input id="rule-name" name="name" type="text" value="{{ old('name', $rule->name) }}" required class="field">
+            </div>
 
-        <div>
-            <label class="block text-xs font-medium mb-2">Hari wajib ke lab</label>
-            @php
-                $days = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'];
-                $selectedDays = old('active_days', $rule->active_days ?? [1,2,3,4,5]);
-            @endphp
-            <div class="flex flex-wrap gap-2">
-                @foreach($days as $num => $label)
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DCE3EA] text-xs cursor-pointer bg-[#F5F7F9]">
-                        <input type="checkbox" name="active_days[]" value="{{ $num }}" @checked(in_array($num, $selectedDays))>
-                        <span>{{ $label }}</span>
-                    </label>
-                @endforeach
+            <div>
+                <div class="text-xs font-semibold text-[#122026] mb-2">Hari wajib ke lab</div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach($days as $num => $label)
+                        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#DCE1DC] text-xs bg-[#F3F4F0] hover:bg-[#E3F2EF]/60">
+                            <input type="checkbox" name="active_days[]" value="{{ $num }}" @checked(in_array($num, $selectedDays))>
+                            <span class="font-medium text-[#122026]">{{ $label }}</span>
+                        </label>
+                    @endforeach
+                </div>
             </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-                <label class="block text-xs font-medium mb-1">Target hadir/hari (menit)</label>
-                <input name="min_presence_minutes" type="number" value="{{ old('min_presence_minutes', $rule->min_presence_minutes) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">360 = 6 jam di lab</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="min-presence" class="block text-xs font-semibold text-[#122026] mb-1">Target hadir/hari (menit)</label>
+                    <input id="min-presence" name="min_presence_minutes" type="number" value="{{ old('min_presence_minutes', $rule->min_presence_minutes) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">360 = 6 jam di lab</div>
+                </div>
+                <div>
+                    <label for="min-active" class="block text-xs font-semibold text-[#122026] mb-1">Target aktif/hari (menit)</label>
+                    <input id="min-active" name="min_active_minutes" type="number" value="{{ old('min_active_minutes', $rule->min_active_minutes) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">180 = 3 jam aktif</div>
+                </div>
+                <div>
+                    <label for="min-weekly" class="block text-xs font-semibold text-[#122026] mb-1">Target mingguan (menit)</label>
+                    <input id="min-weekly" name="min_weekly_minutes" type="number" value="{{ old('min_weekly_minutes', $rule->min_weekly_minutes) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">1800 = 30 jam/minggu</div>
+                </div>
             </div>
-            <div>
-                <label class="block text-xs font-medium mb-1">Target aktif/hari (menit)</label>
-                <input name="min_active_minutes" type="number" value="{{ old('min_active_minutes', $rule->min_active_minutes) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">180 = 3 jam aktif</div>
-            </div>
-            <div>
-                <label class="block text-xs font-medium mb-1">Target mingguan (menit)</label>
-                <input name="min_weekly_minutes" type="number" value="{{ old('min_weekly_minutes', $rule->min_weekly_minutes) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">1800 = 30 jam/minggu</div>
-            </div>
-        </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-                <label class="block text-xs font-medium mb-1">Idle timeout (menit)</label>
-                <input name="idle_timeout_minutes" type="number" value="{{ old('idle_timeout_minutes', $rule->idle_timeout_minutes) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">Longgar agar aman saat running code</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label for="idle-timeout" class="block text-xs font-semibold text-[#122026] mb-1">Idle timeout (menit)</label>
+                    <input id="idle-timeout" name="idle_timeout_minutes" type="number" value="{{ old('idle_timeout_minutes', $rule->idle_timeout_minutes) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">Longgar agar aman saat running code</div>
+                </div>
+                <div>
+                    <label for="max-dev" class="block text-xs font-semibold text-[#122026] mb-1">Maks perangkat/NIM</label>
+                    <input id="max-dev" name="max_devices_per_student" type="number" value="{{ old('max_devices_per_student', $rule->max_devices_per_student) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">Default 2 (laptop + HP)</div>
+                </div>
+                <div>
+                    <label for="absent-alert" class="block text-xs font-semibold text-[#122026] mb-1">Alert absen (hari)</label>
+                    <input id="absent-alert" name="absent_alert_days" type="number" value="{{ old('absent_alert_days', $rule->absent_alert_days) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[#4B5E63] mt-1">Notifikasi otomatis ke dosen</div>
+                </div>
             </div>
-            <div>
-                <label class="block text-xs font-medium mb-1">Maks perangkat/NIM</label>
-                <input name="max_devices_per_student" type="number" value="{{ old('max_devices_per_student', $rule->max_devices_per_student) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">Default 2 (laptop + HP)</div>
-            </div>
-            <div>
-                <label class="block text-xs font-medium mb-1">Alert absen (hari)</label>
-                <input name="absent_alert_days" type="number" value="{{ old('absent_alert_days', $rule->absent_alert_days) }}" required class="field font-mono-data">
-                <div class="text-[11px] text-[#526575] mt-0.5">Notifikasi otomatis ke dosen</div>
-            </div>
-        </div>
 
-        <label class="flex items-center gap-2 text-xs text-[#13222E] pt-1">
-            <input type="checkbox" name="block_distractions" value="1" @checked(old('block_distractions', $rule->block_distractions))>
-            <span>Tandai domain distraksi untuk diblokir di AdGuard Home pada hari wajib lab</span>
-        </label>
+            <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#F3F4F0] border border-[#DCE1DC] text-xs text-[#122026]">
+                <input type="checkbox" name="block_distractions" value="1" class="mt-0.5" @checked(old('block_distractions', $rule->block_distractions))>
+                <span>Tandai domain distraksi untuk diblokir di AdGuard Home pada hari wajib lab</span>
+            </label>
 
-        <div class="pt-2">
-            <button type="submit" class="btn-primary">Simpan & Perbarui FreeRADIUS</button>
-        </div>
-    </form>
+            <div class="pt-1 flex justify-end">
+                <button type="submit" class="btn-primary">Simpan &amp; Perbarui FreeRADIUS</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="lg:col-span-4 space-y-4">
+        <section class="sheet-focal p-5 text-xs space-y-3">
+            <h2 class="text-sm font-bold text-white">Ringkasan Aturan Aktif</h2>
+            <div class="space-y-2 pt-2 border-t border-white/12">
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Hari wajib</span>
+                    <span class="font-semibold text-white text-right">{{ $activeDayNames ?: '-' }}</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Target hadir</span>
+                    <span class="font-mono-data font-semibold text-[#99E2D4]">{{ round($rule->min_presence_minutes / 60, 1) }} jam/hari</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Target aktif</span>
+                    <span class="font-mono-data font-semibold text-white">{{ round($rule->min_active_minutes / 60, 1) }} jam/hari</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Target mingguan</span>
+                    <span class="font-mono-data font-semibold text-white">{{ round($rule->min_weekly_minutes / 60, 1) }} jam/minggu</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Idle timeout</span>
+                    <span class="font-mono-data font-semibold text-white">{{ $rule->idle_timeout_minutes }} menit</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Batas perangkat</span>
+                    <span class="font-mono-data font-semibold text-white">{{ $rule->max_devices_per_student }} perangkat/NIM</span>
+                </div>
+                <div class="flex justify-between gap-2">
+                    <span class="text-[#B4CEC9]">Mode blokir distraksi</span>
+                    <span class="font-semibold {{ $rule->block_distractions ? 'text-[#99E2D4]' : 'text-[#A7C4BE]' }}">{{ $rule->block_distractions ? 'Aktif' : 'Pantau saja' }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="sheet-inset p-4 text-xs text-[#4B5E63] space-y-2">
+            <div class="font-semibold text-[#122026]">Sinkronisasi Otomatis</div>
+            <p class="leading-relaxed">Saat tombol simpan ditekan, nilai <code class="font-mono-data text-[#122026]">Idle-Timeout</code> langsung diperbarui di tabel <code class="font-mono-data text-[#122026]">radreply</code> untuk semua mahasiswa aktif.</p>
+            <div class="pt-2 border-t border-[#DCE1DC] flex items-center justify-between">
+                <span>Pratinjau halaman login Wi-Fi:</span>
+                <a href="{{ route('portal.show') }}" class="font-semibold text-[#0F766E] hover:underline">Buka Portal</a>
+            </div>
+        </section>
+    </div>
 </div>
 @endsection

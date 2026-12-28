@@ -220,6 +220,11 @@ textarea:focus-visible {
     transform: translateY(1px);
 }
 
+dialog::backdrop {
+    background: rgba(13, 43, 42, 0.48);
+    backdrop-filter: blur(2px);
+}
+
 @media (max-width: 640px) {
     .icon-btn {
         width: 44px;
