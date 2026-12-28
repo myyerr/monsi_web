@@ -61,8 +61,8 @@
         </a>
         <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
             <div class="text-[11px] text-[#D1D5DB]">Skor fokus hari ini</div>
-            <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $todayAttendance->focus_score }}%</div>
-            <div class="text-[11px] text-[#9CA3AF] mt-1">Streak: {{ $streak }} hari</div>
+            <div class="text-2xl font-bold font-mono-data {{ $mins > 0 ? 'text-[#D4ED57]' : 'text-[#9CA3AF]' }} mt-1">{{ $mins > 0 ? $todayAttendance->focus_score.'%' : '-' }}</div>
+            <div class="text-[11px] text-[#9CA3AF] mt-1">{{ $mins > 0 ? "Streak: {$streak} hari" : 'Belum ada sesi hari ini' }}</div>
         </div>
         <a href="{{ route('mahasiswa.progress') }}" class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 p-3.5 transition-colors">
             <div class="text-[11px] text-[#D1D5DB]">Progres skripsi</div>

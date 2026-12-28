@@ -142,6 +142,11 @@ class MonitoringSystemTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['data']);
 
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/reports?preset=month')
+            ->assertOk()
+            ->assertJsonStructure(['preset', 'range_label', 'summary' => ['total_students', 'behind_count', 'total_hours'], 'rows']);
+
         $pendingStudent = Student::where('approval_status', 'pending')->firstOrFail();
 
         $this->withHeader('Authorization', "Bearer {$token}")

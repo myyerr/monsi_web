@@ -110,7 +110,7 @@ class ReportController extends Controller
             $fullDays = $list->where('status', 'hadir_penuh')->count();
             $totalMinutes = (int) $list->sum('total_presence_minutes');
             $withActivity = $list->where('total_presence_minutes', '>', 0);
-            $avgFocus = $withActivity->isNotEmpty() ? (int) round($withActivity->avg('focus_score')) : 100;
+            $avgFocus = $withActivity->isNotEmpty() ? (int) round($withActivity->avg('focus_score')) : 0;
 
             $rows[] = [
                 'student' => $student,

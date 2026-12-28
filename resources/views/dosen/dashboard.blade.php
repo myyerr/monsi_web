@@ -111,7 +111,7 @@
                         </div>
                         <div class="text-right shrink-0">
                             <div class="font-mono-data text-sm font-bold text-[#122026]">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
-                            <div class="text-[11px] text-[#4B5E63]">Fokus {{ $todayAtt?->focus_score ?? 100 }}%</div>
+                            <div class="text-[11px] text-[#4B5E63]">{{ $mins > 0 ? 'Fokus '.($todayAtt?->focus_score ?? 0).'%' : 'Belum hadir' }}</div>
                         </div>
                     </div>
 

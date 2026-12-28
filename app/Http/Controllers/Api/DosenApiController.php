@@ -101,7 +101,7 @@ class DosenApiController extends Controller
                 'is_online' => in_array($st->nim, $liveNims, true),
                 'today_minutes' => $today?->total_presence_minutes ?? 0,
                 'target_minutes' => $rule->min_presence_minutes,
-                'focus_score' => $today?->focus_score ?? 100,
+                'focus_score' => ($today?->total_presence_minutes ?? 0) > 0 ? (int) $today->focus_score : 0,
                 'status' => $today?->status ?? 'tidak_hadir',
                 'daily_goal' => $today?->daily_goal,
                 'has_logbook' => ! empty($today?->logbook_summary),
@@ -321,5 +321,79 @@ class DosenApiController extends Controller
             ]);
 
         return response()->json(['data' => $items]);
+    }
+
+    public function reports(Request $request): JsonResponse
+    {
+        $supervisor = $request->user()->supervisor;
+        $preset = (string) $request->query('preset', 'month');
+        $today = today();
+
+        if ($preset === 'week') {
+            $from = $today->copy()->startOfWeek();
+            $label = 'Minggu ini';
+        } elseif ($preset === '6months') {
+            $from = $today->copy()->subMonths(6)->startOfDay();
+            $label = '6 Bulan Terakhir';
+        } else {
+            $preset = 'month';
+            $from = $today->copy()->startOfMonth();
+            $label = 'Bulan ini';
+        }
+
+        $students = $supervisor
+            ? $supervisor->students()->with('user')->where('approval_status', 'approved')->orderBy('nim')->get()
+            : collect();
+
+        $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
+            ->whereBetween('date', [$from->toDateString(), $today->toDateString()])
+            ->get()
+            ->groupBy('student_id');
+
+        $rows = [];
+        $totalHoursAll = 0.0;
+        $behindCount = 0;
+
+        foreach ($students as $student) {
+            $list = $attendances->get($student->id, collect());
+            $presentDays = $list->filter(fn ($a) => $a->total_presence_minutes >= 60 || $a->status === 'hadir_penuh')->count();
+            $fullDays = $list->where('status', 'hadir_penuh')->count();
+            $totalMinutes = (int) $list->sum('total_presence_minutes');
+            $hours = round($totalMinutes / 60, 1);
+            $withActivity = $list->where('total_presence_minutes', '>', 0);
+            $avgFocus = $withActivity->isNotEmpty() ? (int) round($withActivity->avg('focus_score')) : 0;
+            $progress = $student->progressSummary();
+            if ($progress['is_behind']) {
+                $behindCount++;
+            }
+            $totalHoursAll += $hours;
+
+            $rows[] = [
+                'id' => $student->id,
+                'nim' => $student->nim,
+                'name' => $student->user->name,
+                'academic_status' => $student->academicStatusLabel(),
+                'stage_label' => $student->stageLabel(),
+                'present_days' => $presentDays,
+                'full_days' => $fullDays,
+                'total_hours' => $hours,
+                'avg_focus' => $avgFocus,
+                'progress_actual' => $progress['actual'],
+                'progress_expected' => $progress['expected'],
+                'is_behind' => $progress['is_behind'],
+            ];
+        }
+
+        return response()->json([
+            'preset' => $preset,
+            'range_label' => $label,
+            'period_text' => $from->format('d M Y').' s.d. '.$today->format('d M Y'),
+            'summary' => [
+                'total_students' => count($rows),
+                'behind_count' => $behindCount,
+                'total_hours' => round($totalHoursAll, 1),
+            ],
+            'rows' => $rows,
+        ]);
     }
 }

@@ -12,7 +12,10 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-            <h1 class="text-xl sm:text-2xl font-bold text-white">{{ $student->user->name }}</h1>
+            <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="text-xl sm:text-2xl font-bold text-white">{{ $student->user->name }}</h1>
+                @include('partials.mini_badges', ['tieredBadges' => $tieredBadges])
+            </div>
             <p class="text-xs text-[#D1D5DB] mt-1 font-mono-data">{{ $student->nim }} &bull; {{ $student->prodi }} ({{ $student->angkatan }}) &bull; {{ $student->stageLabel() }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">

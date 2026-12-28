@@ -25,5 +25,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/leaves/{leave}/decide', [DosenApiController::class, 'decideLeave']);
         Route::get('/notifications', [DosenApiController::class, 'notifications']);
         Route::get('/milestones', [DosenApiController::class, 'milestones']);
+        Route::get('/reports', [DosenApiController::class, 'reports']);
     });
 });
