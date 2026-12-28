@@ -22,22 +22,22 @@
             <ol class="space-y-2.5 text-xs text-[#E5E7EB] pt-4 border-t border-white/15">
                 <li class="flex items-start gap-2">
                     <span class="font-mono-data font-bold text-[#D4ED57]">1.</span>
-                    <span>Isi identitas lengkap dan pilih dosen pembimbing.</span>
+                    <span>Isi identitas lengkap memakai email kampus <code class="font-mono-data text-[#D4ED57]">nim@{{ $emailDomain }}</code>.</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="font-mono-data font-bold text-[#D4ED57]">2.</span>
-                    <span>Tunggu persetujuan Admin Lab atau Dosen Pembimbing.</span>
+                    <span>Dosen pembimbing meninjau pendaftaran Anda.</span>
                 </li>
                 <li class="flex items-start gap-2">
                     <span class="font-mono-data font-bold text-[#D4ED57]">3.</span>
-                    <span>Akun Wi-Fi lab dan dashboard aktif otomatis setelah disetujui.</span>
+                    <span>Setelah disetujui, masukkan kode 6 digit dari email kampus untuk mengaktifkan akun &amp; Wi-Fi lab.</span>
                 </li>
             </ol>
         </div>
 
         <div class="md:col-span-8 p-6 sm:p-7 bg-white">
             <h2 class="text-base font-bold text-[#122026] mb-1">Data Mahasiswa</h2>
-            <p class="text-xs text-[#4B5E63] mb-5">Pastikan NIM dan email aktif karena digunakan untuk login portal.</p>
+            <p class="text-xs text-[#4B5E63] mb-5">Wajib gunakan email kampus resmi sesuai NIM (<code class="font-mono-data text-[#5A6A18] font-semibold">nim@{{ $emailDomain }}</code>).</p>
 
             @if($errors->any())
                 <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FFE4E6] border border-[#FDA4AF] text-xs text-[#9F1239]">
@@ -64,8 +64,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_email" class="block text-xs font-semibold text-[#122026] mb-1">Email</label>
-                        <input id="reg_email" name="email" type="email" value="{{ old('email') }}" required class="field">
+                        <label for="reg_email" class="block text-xs font-semibold text-[#122026] mb-1">Email Kampus ({{ '@' . $emailDomain }})</label>
+                        <input id="reg_email" name="email" type="email" value="{{ old('email') }}" required class="field font-mono-data text-xs" placeholder="220411100001@{{ $emailDomain }}">
                     </div>
                     <div>
                         <label for="reg_angkatan" class="block text-xs font-semibold text-[#122026] mb-1">Angkatan</label>
@@ -112,11 +112,28 @@
                 <button type="submit" class="btn-primary w-full mt-2">Kirim pendaftaran</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex items-center justify-between text-xs">
+            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="text-[#4B5563]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#5A6A18] hover:underline">Masuk di sini</a></span>
-                <a href="{{ route('landing') }}" class="text-[#4B5563] hover:text-[#111827]">Beranda</a>
+                <a href="{{ route('verify.show') }}" class="font-semibold text-[#5A6A18] hover:underline">Masukkan kode verifikasi</a>
             </div>
         </div>
     </div>
 </div>
+<script>
+    (function () {
+        const nimInput = document.getElementById('reg_nim');
+        const emailInput = document.getElementById('reg_email');
+        if (!nimInput || !emailInput) return;
+        const domain = @json($emailDomain);
+        nimInput.addEventListener('input', function () {
+            const digits = nimInput.value.replace(/[^0-9]/g, '');
+            if (digits.length >= 4 && (!emailInput.dataset.manual || emailInput.value === '')) {
+                emailInput.value = digits + '@' + domain;
+            }
+        });
+        emailInput.addEventListener('input', function () {
+            emailInput.dataset.manual = '1';
+        });
+    })();
+</script>
 @endsection

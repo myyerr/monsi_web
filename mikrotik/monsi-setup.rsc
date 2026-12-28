@@ -33,7 +33,7 @@
 /ip firewall filter add chain=forward in-interface=wlan1 protocol=tcp dst-port=853 action=drop comment="Block Private DNS DoT"
 
 # Koneksi FreeRADIUS (CT 102 - 10.5.6.103)
-/radius add service=hotspot address=10.5.6.103 secret=RahasiaMikrotik123 authentication-port=1812 accounting-port=1813 timeout=3000ms
+/radius add service=hotspot address=10.5.6.103 secret=<GANTI_RADIUS_SECRET> authentication-port=1812 accounting-port=1813 timeout=3000ms
 /radius incoming set accept=yes port=3799
 
 # Hotspot Lab Skripsi (maks 2 perangkat/NIM, idle 60 menit) & Walled Garden

@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
 use App\Services\RadiusSyncService;
+use App\Services\RegistrationApprovalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -115,7 +116,7 @@ class DosenApiController extends Controller
         $supervisor = $request->user()->supervisor;
         $items = $supervisor
             ? $supervisor->students()
-                ->where('approval_status', 'pending')
+                ->whereIn('approval_status', ['pending', 'awaiting_verification'])
                 ->with('user')
                 ->latest()
                 ->get()
@@ -127,6 +128,7 @@ class DosenApiController extends Controller
                     'prodi' => $st->prodi,
                     'angkatan' => $st->angkatan,
                     'thesis_title' => $st->thesis_title,
+                    'approval_status' => $st->approval_status,
                     'created_at' => $st->created_at?->toIso8601String(),
                 ])
             : collect();
@@ -134,39 +136,40 @@ class DosenApiController extends Controller
         return response()->json(['data' => $items]);
     }
 
-    public function decideStudent(Request $request, Student $student, RadiusSyncService $radiusService): JsonResponse
-    {
+    public function decideStudent(
+        Request $request,
+        Student $student,
+        RadiusSyncService $radiusService,
+        RegistrationApprovalService $approvalService
+    ): JsonResponse {
         $supervisor = $request->user()->supervisor;
         if (! $supervisor || ! $supervisor->students()->where('students.id', $student->id)->exists()) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
-        $data = $request->validate(['decision' => ['required', 'in:approved,rejected']]);
+        $data = $request->validate([
+            'decision' => ['required', 'in:approved,rejected,resend'],
+            'reason' => ['nullable', 'string', 'max:500'],
+        ]);
 
-        if ($data['decision'] === 'approved') {
-            $student->update([
-                'approval_status' => 'approved',
-                'wifi_active' => true,
-                'approved_by' => $request->user()->id,
-                'approved_at' => now(),
-            ]);
-            $radiusService->syncStudent($student, $student->nim);
+        if ($data['decision'] === 'rejected') {
+            $reason = trim((string) ($data['reason'] ?? ''));
+            if ($reason === '') {
+                return response()->json(['message' => 'Alasan penolakan wajib diisi.'], 422);
+            }
+            $res = $approvalService->rejectWithReason($student, $request->user(), $reason, $radiusService);
 
             return response()->json([
-                'message' => "Mahasiswa {$student->user->name} disetujui. Password awal Wi-Fi: {$student->nim}.",
-                'approval_status' => 'approved',
+                'message' => $res['message'],
+                'approval_status' => 'rejected',
             ]);
         }
 
-        $student->update([
-            'approval_status' => 'rejected',
-            'wifi_active' => false,
-        ]);
-        $radiusService->syncStudent($student);
+        $res = $approvalService->approveAndSendCode($student, $request->user());
 
         return response()->json([
-            'message' => "Pendaftaran {$student->user->name} ditolak.",
-            'approval_status' => 'rejected',
+            'message' => $res['message'],
+            'approval_status' => 'awaiting_verification',
         ]);
     }
 
@@ -260,7 +263,7 @@ class DosenApiController extends Controller
                 'date' => $lv->date->toDateString(),
                 'type' => $lv->type,
                 'reason' => $lv->reason,
-                'attachment_url' => $lv->attachment_path ? asset('storage/'.$lv->attachment_path) : null,
+                'attachment_url' => $lv->attachment_path ? route('api.dosen.leaves.attachment', $lv) : null,
                 'status' => $lv->status,
             ]);
 

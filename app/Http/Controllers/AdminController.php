@@ -10,6 +10,7 @@ use App\Models\Supervisor;
 use App\Models\User;
 use App\Services\AdGuardSyncService;
 use App\Services\RadiusSyncService;
+use App\Services\RegistrationApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -35,7 +36,7 @@ class AdminController extends Controller
         ];
 
         $pendingStudents = Student::with(['user', 'supervisors.user'])
-            ->where('approval_status', 'pending')
+            ->whereIn('approval_status', ['pending', 'awaiting_verification'])
             ->latest()
             ->get();
 
@@ -58,9 +59,9 @@ class AdminController extends Controller
         $query = Student::with(['user', 'supervisors.user']);
 
         if ($statusFilter === 'pending') {
-            $query->where('approval_status', 'pending');
+            $query->whereIn('approval_status', ['pending', 'awaiting_verification']);
         } elseif (array_key_exists($statusFilter, Student::ACADEMIC_STATUSES)) {
-            $query->where('approval_status', '!=', 'pending')
+            $query->where('approval_status', 'approved')
                 ->where('academic_status', $statusFilter);
         }
 
@@ -79,10 +80,11 @@ class AdminController extends Controller
         $students = $query
             ->orderByRaw("CASE
                 WHEN approval_status = 'pending' THEN 0
-                WHEN academic_status = 'aktif' THEN 1
-                WHEN academic_status = 'cuti' THEN 2
-                WHEN academic_status = 'lulus' THEN 3
-                ELSE 4 END")
+                WHEN approval_status = 'awaiting_verification' THEN 1
+                WHEN academic_status = 'aktif' THEN 2
+                WHEN academic_status = 'cuti' THEN 3
+                WHEN academic_status = 'lulus' THEN 4
+                ELSE 5 END")
             ->orderBy('nim')
             ->get();
 
@@ -141,34 +143,31 @@ class AdminController extends Controller
         return back()->with('status', "Mahasiswa {$data['name']} ({$data['nim']}) ditambahkan dan akun Wi-Fi disinkronkan ke FreeRADIUS.");
     }
 
-    public function approveStudent(Request $request, Student $student, RadiusSyncService $radiusService): RedirectResponse
-    {
+    public function approveStudent(
+        Request $request,
+        Student $student,
+        RadiusSyncService $radiusService,
+        RegistrationApprovalService $approvalService
+    ): RedirectResponse {
         $data = $request->validate([
-            'action' => ['required', 'in:approve,reject'],
-            'wifi_password' => ['nullable', 'string', 'min:6'],
+            'action' => ['required', 'in:approve,resend,reject'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        if ($data['action'] === 'approve') {
-            $student->update([
-                'approval_status' => 'approved',
-                'wifi_active' => true,
-                'approved_by' => $request->user()->id,
-                'approved_at' => now(),
-            ]);
+        if (in_array($data['action'], ['approve', 'resend'], true)) {
+            $res = $approvalService->approveAndSendCode($student, $request->user());
 
-            $wifiPass = ($data['wifi_password'] ?? null) ?: $student->nim;
-            $radiusService->syncStudent($student, $wifiPass);
-
-            return back()->with('status', "Akun {$student->user->name} disetujui. Password awal Wi-Fi: {$wifiPass}.");
+            return back()->with('status', $res['message']);
         }
 
-        $student->update([
-            'approval_status' => 'rejected',
-            'wifi_active' => false,
-        ]);
-        $radiusService->syncStudent($student);
+        $reason = trim((string) ($data['reason'] ?? ''));
+        if ($reason === '') {
+            return back()->withErrors(['reason' => 'Alasan penolakan wajib diisi agar dikirim ke email mahasiswa.']);
+        }
 
-        return back()->with('status', "Pendaftaran {$student->user->name} ditolak.");
+        $res = $approvalService->rejectWithReason($student, $request->user(), $reason, $radiusService);
+
+        return back()->with('status', $res['message']);
     }
 
     public function toggleWifi(Student $student, RadiusSyncService $radiusService): RedirectResponse
@@ -326,6 +325,9 @@ class AdminController extends Controller
     {
         $user = $supervisor->user;
         $user->update(['is_active' => ! $user->is_active]);
+        if (! $user->is_active) {
+            $user->tokens()->delete();
+        }
         $state = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
 
         return back()->with('status', "Akun dosen {$user->name} {$state}.");
@@ -342,6 +344,7 @@ class AdminController extends Controller
             'password' => Hash::make($newPass),
             'must_change_password' => true,
         ]);
+        $supervisor->user->tokens()->delete();
 
         return back()->with('status', "Password baru {$supervisor->user->name} ({$supervisor->user->email}): {$newPass}. Catat dan berikan ke dosen.");
     }

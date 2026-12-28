@@ -11,6 +11,7 @@ use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
 use App\Services\AchievementService;
 use App\Services\RadiusSyncService;
+use App\Services\RegistrationApprovalService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -27,7 +28,7 @@ class DosenController extends Controller
             : collect();
 
         $approvedStudents = $students->where('approval_status', 'approved')->values();
-        $pendingStudents = $students->where('approval_status', 'pending')->values();
+        $pendingStudents = $students->whereIn('approval_status', ['pending', 'awaiting_verification'])->values();
         $nims = $approvedStudents->pluck('nim');
 
         $liveSessions = $radiusService->getLiveSessions($nims);
@@ -98,7 +99,7 @@ class DosenController extends Controller
         $supervisor = $request->user()->supervisor;
         $students = $supervisor ? $supervisor->students()->with('user')->get() : collect();
         $approvedIds = $students->where('approval_status', 'approved')->pluck('id');
-        $pendingStudents = $students->where('approval_status', 'pending')->values();
+        $pendingStudents = $students->whereIn('approval_status', ['pending', 'awaiting_verification'])->values();
 
         $pendingLeaves = StudentLeave::with('student.user')
             ->whereIn('student_id', $approvedIds)
@@ -215,20 +216,34 @@ class DosenController extends Controller
         return back()->with('status', 'Pengajuan izin diperbarui.');
     }
 
-    public function approveStudent(Request $request, Student $student, RadiusSyncService $radiusService): RedirectResponse
-    {
+    public function approveStudent(
+        Request $request,
+        Student $student,
+        RadiusSyncService $radiusService,
+        RegistrationApprovalService $approvalService
+    ): RedirectResponse {
         $supervisor = $request->user()->supervisor;
         abort_unless($supervisor && $supervisor->students()->where('students.id', $student->id)->exists(), 403);
 
-        $student->update([
-            'approval_status' => 'approved',
-            'wifi_active' => true,
-            'approved_by' => $request->user()->id,
-            'approved_at' => now(),
+        $data = $request->validate([
+            'action' => ['nullable', 'in:approve,resend,reject'],
+            'reason' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $radiusService->syncStudent($student, $student->nim);
+        $action = $data['action'] ?? 'approve';
 
-        return back()->with('status', "Mahasiswa {$student->user->name} disetujui. Password awal Wi-Fi: {$student->nim}.");
+        if ($action === 'reject') {
+            $reason = trim((string) ($data['reason'] ?? ''));
+            if ($reason === '') {
+                return back()->withErrors(['reason' => 'Alasan penolakan wajib diisi agar mahasiswa mengetahui perbaikannya.']);
+            }
+            $res = $approvalService->rejectWithReason($student, $request->user(), $reason, $radiusService);
+
+            return back()->with('status', $res['message']);
+        }
+
+        $res = $approvalService->approveAndSendCode($student, $request->user());
+
+        return back()->with('status', $res['message']);
     }
 }

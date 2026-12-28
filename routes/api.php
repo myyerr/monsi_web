@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthApiController;
 use App\Http\Controllers\Api\DosenApiController;
+use App\Http\Controllers\LeaveAttachmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthApiController::class, 'login']);
@@ -20,6 +21,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/students/{student}/history', [DosenApiController::class, 'studentHistory']);
         Route::post('/attendances/{attendance}/note', [DosenApiController::class, 'storeNote']);
         Route::get('/leaves', [DosenApiController::class, 'leaves']);
+        Route::get('/leaves/{leave}/attachment', [LeaveAttachmentController::class, 'show'])->name('api.dosen.leaves.attachment');
         Route::post('/leaves/{leave}/decide', [DosenApiController::class, 'decideLeave']);
         Route::get('/notifications', [DosenApiController::class, 'notifications']);
         Route::get('/milestones', [DosenApiController::class, 'milestones']);

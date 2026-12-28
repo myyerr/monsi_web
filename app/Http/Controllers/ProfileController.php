@@ -46,6 +46,9 @@ class ProfileController extends Controller
             'must_change_password' => false,
         ]);
 
+        // Revoke any Sanctum API tokens after password change
+        $user->tokens()->delete();
+
         if ($user->isMahasiswa() && $user->student) {
             $radiusService->syncStudent($user->student, $data['password']);
         }

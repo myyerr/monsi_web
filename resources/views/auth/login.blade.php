@@ -55,9 +55,9 @@
                 <button type="submit" class="btn-primary w-full">Masuk ke Dashboard</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex items-center justify-between text-xs">
+            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex flex-wrap items-center justify-between gap-2 text-xs">
                 <a href="{{ route('register') }}" class="font-semibold text-[#5A6A18] hover:underline">Daftar mahasiswa baru</a>
-                <a href="{{ route('landing') }}" class="text-[#4B5563] hover:text-[#111827]">Kembali ke Beranda</a>
+                <a href="{{ route('verify.show') }}" class="font-semibold text-[#5A6A18] hover:underline">Aktivasi kode email</a>
             </div>
         </div>
     </div>

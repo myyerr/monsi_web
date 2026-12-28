@@ -62,10 +62,20 @@ class Student extends Model
         'target_finish_date',
         'stage_progress',
         'wifi_active',
+        'pending_wifi_secret',
+        'verification_code_hash',
+        'verification_expires_at',
+        'verification_attempts',
+        'rejection_reason',
         'max_devices',
         'registered_macs',
         'approved_by',
         'approved_at',
+    ];
+
+    protected $hidden = [
+        'pending_wifi_secret',
+        'verification_code_hash',
     ];
 
     protected function casts(): array
@@ -77,6 +87,7 @@ class Student extends Model
             'lab_start_date' => 'date',
             'target_finish_date' => 'date',
             'approved_at' => 'datetime',
+            'verification_expires_at' => 'datetime',
         ];
     }
 

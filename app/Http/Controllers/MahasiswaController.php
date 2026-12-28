@@ -222,7 +222,8 @@ class MahasiswaController extends Controller
             'attachment.required' => 'Foto atau surat bukti izin/sakit wajib dilampirkan.',
         ]);
 
-        $attachmentPath = $request->file('attachment')->store('leaves', 'public');
+        // Store medical/leave proof privately on local disk (served only via authenticated route)
+        $attachmentPath = $request->file('attachment')->store('leaves', 'local');
 
         StudentLeave::create([
             'student_id' => $student->id,

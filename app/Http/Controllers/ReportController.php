@@ -37,7 +37,7 @@ class ReportController extends Controller
             ]);
 
             foreach ($rows as $r) {
-                fputcsv($out, [
+                fputcsv($out, array_map([$this, 'safeCsvCell'], [
                     $r['student']->nim,
                     $r['student']->user->name,
                     $r['student']->academicStatusLabel(),
@@ -49,11 +49,21 @@ class ReportController extends Controller
                     $r['progress']['actual'],
                     $r['progress']['expected'],
                     $r['progress']['is_behind'] ? 'Terlambat' : 'Sesuai jadwal',
-                ]);
+                ]));
             }
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function safeCsvCell(mixed $value): string
+    {
+        $str = (string) $value;
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$str;
+        }
+
+        return $str;
     }
 
     private function resolveRange(Request $request): array

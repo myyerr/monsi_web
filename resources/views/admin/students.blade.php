@@ -87,6 +87,10 @@
                         <td class="px-5 py-3.5">
                             @if($st->approval_status === 'pending')
                                 <span class="pill pill-amber">Menunggu</span>
+                            @elseif($st->approval_status === 'awaiting_verification')
+                                <span class="pill pill-teal">Menunggu OTP</span>
+                            @elseif($st->approval_status === 'rejected')
+                                <span class="pill pill-crimson">Ditolak</span>
                             @elseif($st->wifi_active)
                                 <span class="pill pill-teal">Aktif</span>
                             @else
@@ -95,18 +99,21 @@
                         </td>
                         <td class="px-5 py-3.5">
                             <div class="flex items-center justify-center gap-1.5">
-                                @if($st->approval_status === 'pending')
+                                @if(in_array($st->approval_status, ['pending', 'awaiting_verification'], true))
                                     <form method="POST" action="{{ route('admin.students.approve', $st) }}">
                                         @csrf
-                                        <input type="hidden" name="action" value="approve">
-                                        <button type="submit" aria-label="Setujui dan aktifkan Wi-Fi {{ $st->user->name }}" title="Setujui & Aktifkan Wi-Fi" class="icon-btn bg-[#0F766E]">
+                                        <input type="hidden" name="action" value="{{ $st->approval_status === 'awaiting_verification' ? 'resend' : 'approve' }}">
+                                        <button type="submit" aria-label="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang OTP' : 'Setujui dan kirim OTP' }} {{ $st->user->name }}" title="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang kode OTP' : 'Setujui & Kirim Kode OTP' }}" class="icon-btn bg-[#5A6A18]">
                                             <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                         </button>
                                     </form>
+                                    <button type="button" onclick="openStudentRejectModal('{{ route('admin.students.approve', $st) }}', @js($st->user->name . ' (' . $st->nim . ')'))" aria-label="Tolak pendaftaran {{ $st->user->name }}" title="Tolak dengan alasan" class="icon-btn bg-[#B45309]">
+                                        <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                    </button>
                                 @else
                                     <form method="POST" action="{{ route('admin.students.toggle-wifi', $st) }}">
                                         @csrf
-                                        <button type="submit" aria-label="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }} {{ $st->user->name }}" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="icon-btn {{ $st->wifi_active ? 'bg-[#D97706]' : 'bg-[#0F766E]' }}">
+                                        <button type="submit" aria-label="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }} {{ $st->user->name }}" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="icon-btn {{ $st->wifi_active ? 'bg-[#D97706]' : 'bg-[#5A6A18]' }}">
                                             <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                                         </button>
                                     </form>
@@ -267,4 +274,34 @@
         </form>
     </div>
 </dialog>
+
+<dialog id="student-reject-modal" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto">
+    <div class="p-5 sm:p-6 bg-white">
+        <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-[#111827]">Tolak Pendaftaran Mahasiswa</h2>
+            <button type="button" aria-label="Tutup dialog" onclick="document.getElementById('student-reject-modal').close()" class="text-[#4B5563] hover:text-[#111827] text-lg leading-none px-1">&times;</button>
+        </div>
+        <p id="student-reject-target" class="text-xs text-[#4B5563] mb-3"></p>
+        <form id="student-reject-form" method="POST" action="" class="space-y-3.5">
+            @csrf
+            <input type="hidden" name="action" value="reject">
+            <div>
+                <label for="student-reject-reason" class="block text-xs font-semibold text-[#111827] mb-1">Alasan penolakan (wajib, dikirim ke email mahasiswa)</label>
+                <textarea id="student-reject-reason" name="reason" rows="3" required class="field" placeholder="Tuliskan alasan penolakan..."></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" onclick="document.getElementById('student-reject-modal').close()" class="btn-secondary text-xs">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs border-[1.5px] border-[#2A2B22] min-h-[40px]">Tolak &amp; Kirim Email</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+<script>
+    window.openStudentRejectModal = function (url, label) {
+        document.getElementById('student-reject-form').action = url;
+        document.getElementById('student-reject-target').textContent = 'Mahasiswa: ' + label;
+        document.getElementById('student-reject-reason').value = '';
+        document.getElementById('student-reject-modal').showModal();
+    };
+</script>
 @endsection

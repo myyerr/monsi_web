@@ -16,12 +16,15 @@ class CaptivePortalController extends Controller
 {
     public function show(Request $request): View
     {
+        $rawLoginOnly = (string) $request->query('link-login-only', '');
+        $rawOrig = (string) $request->query('link-orig', '');
+
         return view('portal.login', [
-            'mac' => $request->query('mac', ''),
-            'ip' => $request->query('ip', $request->ip()),
-            'linkLoginOnly' => $request->query('link-login-only', ''),
-            'linkOrig' => $request->query('link-orig', route('mahasiswa.dashboard')),
-            'mikrotikError' => $request->query('error', ''),
+            'mac' => (string) $request->query('mac', ''),
+            'ip' => (string) $request->query('ip', $request->ip()),
+            'linkLoginOnly' => $this->isAllowedMikrotikLoginUrl($rawLoginOnly) ? $rawLoginOnly : '',
+            'linkOrig' => $this->sanitizeOrigUrl($rawOrig),
+            'mikrotikError' => (string) $request->query('error', ''),
         ]);
     }
 
@@ -31,13 +34,13 @@ class CaptivePortalController extends Controller
             'nim' => ['required', 'string', 'max:30'],
             'password' => ['required', 'string'],
             'daily_goal' => ['nullable', 'string', 'max:255'],
-            'link_login_only' => ['nullable', 'string'],
-            'link_orig' => ['nullable', 'string'],
-            'mac' => ['nullable', 'string'],
+            'link_login_only' => ['nullable', 'string', 'max:255'],
+            'link_orig' => ['nullable', 'string', 'max:500'],
+            'mac' => ['nullable', 'string', 'max:32'],
         ]);
 
         $nim = trim($data['nim']);
-        $throttleKey = 'portal-login:'.strtolower($nim);
+        $throttleKey = 'portal-login:'.strtolower($nim).'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $minutes = max(1, (int) ceil(RateLimiter::availableIn($throttleKey) / 60));
 
@@ -54,9 +57,24 @@ class CaptivePortalController extends Controller
                 ->withErrors(['nim' => 'NIM atau password Wi-Fi salah.']);
         }
 
+        if (! $student->user->is_active) {
+            return back()->withInput($request->only('nim'))
+                ->withErrors(['nim' => 'Akun dinonaktifkan oleh admin lab.']);
+        }
+
         if (($student->academic_status ?? 'aktif') !== 'aktif') {
             return back()->withInput($request->only('nim'))
                 ->withErrors(['nim' => "Status mahasiswa: {$student->academicStatusLabel()}. Login Wi-Fi ditolak, hubungi admin lab."]);
+        }
+
+        if ($student->approval_status === 'awaiting_verification') {
+            return back()->withInput($request->only('nim'))
+                ->withErrors(['nim' => 'Akun disetujui tetapi belum diaktivasi. Masukkan kode verifikasi 6 digit dari email kampus terlebih dahulu.']);
+        }
+
+        if ($student->approval_status === 'rejected') {
+            return back()->withInput($request->only('nim'))
+                ->withErrors(['nim' => 'Pendaftaran akun ditolak. Cek email kampus untuk melihat alasannya.']);
         }
 
         if ($student->approval_status !== 'approved' || ! $student->wifi_active) {
@@ -78,21 +96,77 @@ class CaptivePortalController extends Controller
             );
         }
 
-        // If invoked from real MikroTik Hotspot, forward credentials to MikroTik Hotspot login endpoint
-        if (! empty($data['link_login_only'])) {
+        // Strict allowlist check: only forward credentials to configured MikroTik Hotspot login URL
+        $requestedLoginUrl = trim((string) ($data['link_login_only'] ?? ''));
+        if ($requestedLoginUrl !== '') {
+            if (! $this->isAllowedMikrotikLoginUrl($requestedLoginUrl)) {
+                return back()->withInput($request->only('nim', 'daily_goal'))
+                    ->withErrors(['nim' => 'Alamat tujuan Hotspot MikroTik tidak valid atau tidak diizinkan.']);
+            }
+
             return view('portal.mikrotik_handoff', [
-                'linkLoginOnly' => $data['link_login_only'],
-                'linkOrig' => $data['link_orig'] ?: route('mahasiswa.dashboard'),
+                'linkLoginOnly' => $requestedLoginUrl,
+                'linkOrig' => $this->sanitizeOrigUrl((string) ($data['link_orig'] ?? '')),
                 'username' => $student->nim,
                 'password' => $data['password'],
             ]);
         }
 
-        // Local preview mode (before physical MikroTik arrives)
+        // Local preview mode (before physical MikroTik redirects here)
         Auth::login($student->user);
         $request->session()->regenerate();
 
         return redirect()->route('mahasiswa.dashboard')
             ->with('status', 'Login Captive Portal berhasil (mode simulasi lokal). Target harian tersimpan.');
+    }
+
+    private function isAllowedMikrotikLoginUrl(string $url): bool
+    {
+        if ($url === '') {
+            return false;
+        }
+
+        $expected = (string) config('monitoring.mikrotik.hotspot_login_url', 'http://192.168.50.1/login');
+        $parsedActual = parse_url($url);
+        $parsedExpected = parse_url($expected);
+
+        if (! is_array($parsedActual) || ! is_array($parsedExpected)) {
+            return false;
+        }
+
+        $actualScheme = strtolower((string) ($parsedActual['scheme'] ?? ''));
+        $expectedScheme = strtolower((string) ($parsedExpected['scheme'] ?? 'http'));
+        $actualHost = strtolower((string) ($parsedActual['host'] ?? ''));
+        $expectedHost = strtolower((string) ($parsedExpected['host'] ?? ''));
+        $actualPort = (int) ($parsedActual['port'] ?? ($actualScheme === 'https' ? 443 : 80));
+        $expectedPort = (int) ($parsedExpected['port'] ?? ($expectedScheme === 'https' ? 443 : 80));
+        $actualPath = '/'.ltrim((string) ($parsedActual['path'] ?? ''), '/');
+        $expectedPath = '/'.ltrim((string) ($parsedExpected['path'] ?? '/login'), '/');
+
+        return $actualScheme === $expectedScheme
+            && $actualHost === $expectedHost
+            && $actualPort === $expectedPort
+            && $actualPath === $expectedPath;
+    }
+
+    private function sanitizeOrigUrl(string $url): string
+    {
+        $fallback = route('mahasiswa.dashboard');
+        $trimmed = trim($url);
+        if ($trimmed === '') {
+            return $fallback;
+        }
+
+        $parsed = parse_url($trimmed);
+        if (! is_array($parsed)) {
+            return $fallback;
+        }
+
+        $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || empty($parsed['host'])) {
+            return $fallback;
+        }
+
+        return $trimmed;
     }
 }

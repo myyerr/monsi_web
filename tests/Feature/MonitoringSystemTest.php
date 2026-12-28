@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Mail\StudentRegistrationRejectedMail;
+use App\Mail\StudentVerificationCodeMail;
 use App\Models\Student;
+use App\Models\StudentLeave;
+use App\Models\Supervisor;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class MonitoringSystemTest extends TestCase
@@ -21,6 +28,7 @@ class MonitoringSystemTest extends TestCase
 
     public function test_admin_can_access_dashboard_and_approve_pending_student(): void
     {
+        Mail::fake();
         $admin = User::where('email', 'admin@lab.local')->firstOrFail();
         $pending = Student::where('approval_status', 'pending')->firstOrFail();
 
@@ -34,9 +42,25 @@ class MonitoringSystemTest extends TestCase
             ->assertRedirect();
 
         $pending->refresh();
+        $this->assertEquals('awaiting_verification', $pending->approval_status);
+        $this->assertFalse($pending->wifi_active);
+
+        $sentCode = null;
+        Mail::assertSent(StudentVerificationCodeMail::class, function ($mail) use ($pending, &$sentCode) {
+            $sentCode = $mail->code;
+
+            return $mail->hasTo($pending->user->email);
+        });
+        $this->assertNotNull($sentCode);
+
+        $this->post('/verify-email', [
+            'nim' => $pending->nim,
+            'code' => $sentCode,
+        ])->assertRedirect('/login');
+
+        $pending->refresh();
         $this->assertEquals('approved', $pending->approval_status);
         $this->assertTrue($pending->wifi_active);
-        $this->assertTrue(DB::table('radcheck')->where('username', $pending->nim)->where('attribute', 'Cleartext-Password')->exists());
     }
 
     public function test_mahasiswa_can_login_via_captive_portal_and_save_logbook(): void
@@ -125,12 +149,118 @@ class MonitoringSystemTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['nim' => $pendingStudent->nim]);
 
+        Mail::fake();
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson("/api/dosen/students/{$pendingStudent->id}/decide", ['decision' => 'approved'])
             ->assertOk()
-            ->assertJsonFragment(['approval_status' => 'approved']);
+            ->assertJsonFragment(['approval_status' => 'awaiting_verification']);
 
-        $this->assertEquals('approved', $pendingStudent->fresh()->approval_status);
+        $this->assertEquals('awaiting_verification', $pendingStudent->fresh()->approval_status);
+        Mail::assertSent(StudentVerificationCodeMail::class);
+    }
+
+    public function test_utm_email_otp_registration_reject_with_reason_and_security_controls(): void
+    {
+        Mail::fake();
+        Storage::fake('local');
+
+        $supervisor = Supervisor::firstOrFail();
+        $dosenUser = $supervisor->user;
+
+        // 1. Reject non-UTM email
+        $this->post('/register', [
+            'name' => 'Bima Sakti',
+            'nim' => '230411100088',
+            'email' => 'bima@gmail.com',
+            'prodi' => 'Sistem Informasi',
+            'angkatan' => 2023,
+            'supervisor_id' => $supervisor->id,
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+        ])->assertSessionHasErrors('email');
+
+        // 2. Register with valid UTM email matching NIM
+        $this->post('/register', [
+            'name' => 'Bima Sakti',
+            'nim' => '230411100088',
+            'email' => '230411100088@student.trunojoyo.ac.id',
+            'prodi' => 'Sistem Informasi',
+            'angkatan' => 2023,
+            'supervisor_id' => $supervisor->id,
+            'password' => 'Rahasia123',
+            'password_confirmation' => 'Rahasia123',
+        ])->assertRedirect('/verify-email?nim=230411100088');
+
+        $student = Student::where('nim', '230411100088')->firstOrFail();
+        $this->assertEquals('pending', $student->approval_status);
+        $this->assertNotNull($student->pending_wifi_secret);
+
+        // 3. Reject with reason sends rejection email without OTP
+        $this->actingAs($dosenUser)
+            ->post("/dosen/students/{$student->id}/approve", [
+                'action' => 'reject',
+                'reason' => 'Judul skripsi belum disepakati.',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals('rejected', $student->fresh()->approval_status);
+        Mail::assertSent(StudentRegistrationRejectedMail::class, fn ($m) => $m->reason === 'Judul skripsi belum disepakati.');
+
+        // 4. Rejected student can re-register, then approve -> OTP -> activates with real password (not NIM!)
+        $this->post('/logout');
+        $this->post('/register', [
+            'name' => 'Bima Sakti',
+            'nim' => '230411100088',
+            'email' => '230411100088@student.trunojoyo.ac.id',
+            'prodi' => 'Sistem Informasi',
+            'angkatan' => 2023,
+            'supervisor_id' => $supervisor->id,
+            'password' => 'RahasiaBaru99',
+            'password_confirmation' => 'RahasiaBaru99',
+        ])->assertRedirect('/verify-email?nim=230411100088');
+
+        $student = Student::where('nim', '230411100088')->firstOrFail();
+        $this->actingAs($dosenUser)
+            ->post("/dosen/students/{$student->id}/approve", ['action' => 'approve'])
+            ->assertRedirect();
+
+        $otp = null;
+        Mail::assertSent(StudentVerificationCodeMail::class, function ($m) use (&$otp) {
+            $otp = $m->code;
+
+            return $m->hasTo('230411100088@student.trunojoyo.ac.id');
+        });
+        $this->post('/logout');
+        $this->post('/verify-email', ['nim' => '230411100088', 'code' => $otp])->assertRedirect('/login');
+
+        $student->refresh();
+        $this->assertEquals('approved', $student->approval_status);
+        $this->assertNull($student->pending_wifi_secret);
+        $this->assertTrue(DB::table('radcheck')->where('username', '230411100088')->where('value', 'RahasiaBaru99')->exists());
+
+        // 5. Captive Portal blocks attacker link_login_only exfiltration
+        $this->post('/portal/login', [
+            'nim' => '230411100088',
+            'password' => 'RahasiaBaru99',
+            'link_login_only' => 'https://evil.example/steal',
+        ])->assertSessionHasErrors('nim');
+
+        // 6. Private leave attachment requires attachment and blocks unrelated student
+        $andi = User::where('email', 'andi@lab.local')->firstOrFail();
+        $dewi = User::where('email', 'dewi@lab.local')->firstOrFail();
+
+        $this->actingAs($andi)
+            ->post('/mahasiswa/leaves', [
+                'date' => today()->toDateString(),
+                'type' => 'sakit',
+                'reason' => 'Demam tinggi',
+                'attachment' => UploadedFile::fake()->create('surat-dokter.pdf', 100, 'application/pdf'),
+            ])
+            ->assertRedirect();
+
+        $leave = StudentLeave::latest('id')->firstOrFail();
+        $this->actingAs($dewi)->get("/leaves/{$leave->id}/attachment")->assertForbidden();
+        $this->actingAs($andi)->get("/leaves/{$leave->id}/attachment")->assertOk();
     }
 
     public function test_stage_advance_awards_badge_and_notifies_peer_students(): void

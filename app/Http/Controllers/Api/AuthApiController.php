@@ -8,19 +8,29 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthApiController extends Controller
 {
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'identifier' => ['required', 'string'],
+            'identifier' => ['required', 'string', 'max:150'],
             'password' => ['required', 'string'],
             'device_name' => ['nullable', 'string', 'max:100'],
             'fcm_token' => ['nullable', 'string', 'max:255'],
         ]);
 
         $identifier = trim($data['identifier']);
+        $throttleKey = 'api-login:'.strtolower($identifier).'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return response()->json([
+                'message' => "Terlalu banyak percobaan login gagal. Coba lagi dalam {$seconds} detik.",
+            ], 429);
+        }
+
         $user = User::where('email', $identifier)->first();
 
         if (! $user) {
@@ -28,12 +38,16 @@ class AuthApiController extends Controller
         }
 
         if (! $user || ! Hash::check($data['password'], $user->password)) {
+            RateLimiter::hit($throttleKey, 300);
+
             return response()->json(['message' => 'Email/NIM atau password salah.'], 401);
         }
 
         if (! $user->is_active) {
             return response()->json(['message' => 'Akun dinonaktifkan.'], 403);
         }
+
+        RateLimiter::clear($throttleKey);
 
         if (! empty($data['fcm_token'])) {
             $user->update(['fcm_token' => $data['fcm_token']]);
@@ -83,6 +97,10 @@ class AuthApiController extends Controller
             'password' => Hash::make($data['password']),
             'must_change_password' => false,
         ]);
+
+        // Revoke all other Sanctum tokens on password change
+        $currentId = $user->currentAccessToken()?->id;
+        $user->tokens()->when($currentId, fn ($q) => $q->where('id', '!=', $currentId))->delete();
 
         return response()->json(['message' => 'Password berhasil diperbarui.']);
     }

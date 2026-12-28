@@ -81,27 +81,55 @@
                         <div class="p-3 rounded-xl border border-[#DCE1DC] bg-[#F3F4F0] flex items-center justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="font-semibold text-xs text-[#122026] truncate">{{ $ps->user->name }}</div>
-                                <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $ps->nim }}</div>
+                                <div class="font-mono-data text-[11px] text-[#4B5E63]">
+                                    {{ $ps->nim }} &bull; {{ $ps->approval_status === 'awaiting_verification' ? 'Menunggu OTP' : 'Menunggu setuju' }}
+                                </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <form method="POST" action="{{ route('admin.students.approve', $ps) }}">
                                     @csrf
-                                    <input type="hidden" name="action" value="approve">
-                                    <button type="submit" aria-label="Setujui {{ $ps->user->name }}" title="Setujui & Aktifkan Wi-Fi" class="icon-btn bg-[#0F766E]">
+                                    <input type="hidden" name="action" value="{{ $ps->approval_status === 'awaiting_verification' ? 'resend' : 'approve' }}">
+                                    <button type="submit" aria-label="{{ $ps->approval_status === 'awaiting_verification' ? 'Kirim ulang OTP' : 'Setujui dan kirim OTP' }} {{ $ps->user->name }}" title="{{ $ps->approval_status === 'awaiting_verification' ? 'Kirim ulang kode OTP' : 'Setujui & Kirim Kode OTP' }}" class="icon-btn bg-[#5A6A18]">
                                         <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                     </button>
                                 </form>
-                                <form method="POST" action="{{ route('admin.students.approve', $ps) }}">
-                                    @csrf
-                                    <input type="hidden" name="action" value="reject">
-                                    <button type="submit" aria-label="Tolak {{ $ps->user->name }}" title="Tolak pendaftaran" class="icon-btn bg-[#DC2626]">
-                                        <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                                    </button>
-                                </form>
+                                <button type="button" onclick="openAdminRejectModal('{{ route('admin.students.approve', $ps) }}', @js($ps->user->name . ' (' . $ps->nim . ')'))" aria-label="Tolak {{ $ps->user->name }}" title="Tolak dengan alasan" class="icon-btn bg-[#DC2626]">
+                                    <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
                             </div>
                         </div>
                     @endforeach
                 </div>
+
+                <dialog id="admin-reject-modal" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto">
+                    <div class="p-5 sm:p-6 bg-white">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-base font-bold text-[#111827]">Tolak Pendaftaran</h3>
+                            <button type="button" aria-label="Tutup dialog" onclick="document.getElementById('admin-reject-modal').close()" class="text-[#4B5563] hover:text-[#111827] text-lg leading-none px-1">&times;</button>
+                        </div>
+                        <p id="admin-reject-target" class="text-xs text-[#4B5563] mb-3"></p>
+                        <form id="admin-reject-form" method="POST" action="" class="space-y-3.5">
+                            @csrf
+                            <input type="hidden" name="action" value="reject">
+                            <div>
+                                <label for="admin-reject-reason" class="block text-xs font-semibold text-[#111827] mb-1">Alasan penolakan (dikirim ke email mahasiswa)</label>
+                                <textarea id="admin-reject-reason" name="reason" rows="3" required class="field" placeholder="Tuliskan alasan penolakan secara singkat..."></textarea>
+                            </div>
+                            <div class="flex items-center justify-end gap-2 pt-1">
+                                <button type="button" onclick="document.getElementById('admin-reject-modal').close()" class="btn-secondary text-xs">Batal</button>
+                                <button type="submit" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs border-[1.5px] border-[#2A2B22] min-h-[40px]">Tolak &amp; Kirim Email</button>
+                            </div>
+                        </form>
+                    </div>
+                </dialog>
+                <script>
+                    window.openAdminRejectModal = function (url, label) {
+                        document.getElementById('admin-reject-form').action = url;
+                        document.getElementById('admin-reject-target').textContent = 'Mahasiswa: ' + label;
+                        document.getElementById('admin-reject-reason').value = '';
+                        document.getElementById('admin-reject-modal').showModal();
+                    };
+                </script>
             </section>
         @endif
 

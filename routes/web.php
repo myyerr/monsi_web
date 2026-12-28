@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CaptivePortalController;
 use App\Http\Controllers\DosenController;
+use App\Http\Controllers\LeaveAttachmentController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
@@ -16,6 +17,8 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::get('/verify-email', [AuthController::class, 'showVerify'])->name('verify.show');
+Route::post('/verify-email', [AuthController::class, 'verifyEmail'])->name('verify.post');
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // Captive Portal (diarahkan dari MikroTik Hotspot)
@@ -24,6 +27,7 @@ Route::post('/portal/login', [CaptivePortalController::class, 'authenticate'])->
 
 // Profil & Ganti Password (semua role)
 Route::middleware('auth')->group(function () {
+    Route::get('/leaves/{leave}/attachment', [LeaveAttachmentController::class, 'show'])->name('leaves.attachment');
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::get('/notifications/poll', function () {

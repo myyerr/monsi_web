@@ -53,14 +53,17 @@
                         <div class="font-mono-data text-[11px] text-[#D4ED57]">Rilis terbaru (GitHub Releases)</div>
                     </div>
                 </div>
-                <div>
-                    <div class="text-[#D1D5DB] mb-1">Alamat Server untuk dimasukkan di aplikasi:</div>
-                    <div class="flex items-center gap-2">
-                        <code id="server-url-val" class="flex-1 px-3 py-2 rounded-lg bg-[#1A1B15] text-[#D4ED57] font-mono-data text-xs border border-[#D4ED57]/30 truncate">{{ url('/') }}</code>
-                        <button type="button" id="copy-server-btn" onclick="copyServerUrl()" class="px-3 py-2 rounded-lg bg-[#D4ED57] hover:bg-[#E2F47A] text-[#111827] font-bold text-xs min-h-[36px]">Salin</button>
+                <div class="space-y-1.5 text-[#E5E7EB]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#D1D5DB]">Perangkat</span>
+                        <span class="font-mono-data font-semibold text-white">Android 8.0+</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#D1D5DB]">Konfigurasi Server</span>
+                        <span class="font-mono-data font-semibold text-[#D4ED57]">Otomatis</span>
                     </div>
                 </div>
-                <p class="text-[11px] text-[#D1D5DB] leading-relaxed">
+                <p class="text-[11px] text-[#D1D5DB] pt-2 border-t border-white/15 leading-relaxed">
                     Halaman ini ditujukan khusus untuk dosen pembimbing. Mahasiswa cukup mengakses portal web melalui browser.
                 </p>
             </div>
@@ -91,7 +94,7 @@
                         <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <div>
                             <div class="font-bold text-[#111827]">Masuk dengan akun dosen</div>
-                            <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Buka aplikasi lalu login menggunakan email dosen dan password yang diberikan Admin Lab. Alamat server (<code class="font-mono-data text-[#5A6A18] font-semibold">{{ url('/') }}</code>) sudah terisi otomatis; tekan ikon pengaturan di pojok kanan atas layar login jika suatu saat alamat server berubah.</p>
+                            <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Buka aplikasi lalu login menggunakan email dosen dan password yang diberikan Admin Lab. Koneksi ke server lab sudah diatur otomatis di dalam aplikasi.</p>
                         </div>
                     </li>
                     <li class="flex gap-3.5">
