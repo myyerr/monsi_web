@@ -258,8 +258,8 @@ class AuthController extends Controller
 
         RateLimiter::clear($throttleKey);
 
-        return redirect()->route('login')
-            ->with('status', 'Email kampus berhasil diverifikasi! Akun portal dan akses Wi-Fi lab Anda sudah aktif. Silakan masuk.');
+        return redirect()->route('portal.show', ['nim' => $student->nim])
+            ->with('status', 'Email kampus berhasil diverifikasi! Akun dan akses Wi-Fi lab sudah aktif. Silakan login Wi-Fi lab terlebih dahulu.');
     }
 
     public function logout(Request $request): RedirectResponse

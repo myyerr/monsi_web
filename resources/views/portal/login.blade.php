@@ -16,6 +16,12 @@
         </div>
 
         <div class="p-6">
+            @if(session('status'))
+                <div role="status" class="mb-4 px-3 py-2.5 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-xs font-medium text-[#111827]">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             @if($mikrotikError)
                 <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
                     Hotspot: {{ $mikrotikError }}
@@ -36,12 +42,12 @@
 
                 <div>
                     <label for="portal-nim" class="block text-xs font-semibold text-[#122026] mb-1">NIM</label>
-                    <input id="portal-nim" name="nim" type="text" value="{{ old('nim') }}" required autofocus class="field font-mono-data" placeholder="Contoh: 20220001">
+                    <input id="portal-nim" name="nim" type="text" value="{{ old('nim', $prefillNim ?? '') }}" required {{ empty(old('nim', $prefillNim ?? '')) ? 'autofocus' : '' }} class="field font-mono-data" placeholder="Contoh: 20220001">
                 </div>
 
                 <div>
                     <label for="portal-pw" class="block text-xs font-semibold text-[#122026] mb-1">Password Wi-Fi</label>
-                    <input id="portal-pw" name="password" type="password" required class="field" placeholder="Masukkan password akun">
+                    <input id="portal-pw" name="password" type="password" required {{ !empty(old('nim', $prefillNim ?? '')) ? 'autofocus' : '' }} class="field" placeholder="Masukkan password akun">
                 </div>
 
                 <div>

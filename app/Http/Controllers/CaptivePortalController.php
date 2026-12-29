@@ -22,6 +22,7 @@ class CaptivePortalController extends Controller
         return view('portal.login', [
             'mac' => (string) $request->query('mac', ''),
             'ip' => (string) $request->query('ip', $request->ip()),
+            'prefillNim' => trim((string) $request->query('nim', '')),
             'linkLoginOnly' => $this->isAllowedMikrotikLoginUrl($rawLoginOnly) ? $rawLoginOnly : '',
             'linkOrig' => $this->sanitizeOrigUrl($rawOrig),
             'mikrotikError' => (string) $request->query('error', ''),

@@ -5,21 +5,26 @@ namespace App\Http\Controllers;
 use App\Models\AppNotification;
 use App\Models\DailyAttendance;
 use App\Models\DnsActivityLog;
+use App\Models\DomainCategory;
 use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
 use App\Services\AchievementService;
+use App\Services\AdGuardSyncService;
+use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
 use App\Services\RegistrationApprovalService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DosenController extends Controller
 {
-    public function dashboard(Request $request, RadiusSyncService $radiusService): View
+    public function dashboard(Request $request, RadiusSyncService $radiusService, MonitoringAutoSyncService $autoSync): View
     {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         $rule = LabRule::current();
 
@@ -110,8 +115,13 @@ class DosenController extends Controller
         return view('dosen.approvals', compact('pendingStudents', 'pendingLeaves'));
     }
 
-    public function studentDetail(Request $request, Student $student, AchievementService $achievementService): View
-    {
+    public function studentDetail(
+        Request $request,
+        Student $student,
+        AchievementService $achievementService,
+        MonitoringAutoSyncService $autoSync
+    ): View {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         abort_unless($supervisor && $supervisor->students()->where('students.id', $student->id)->exists(), 403);
 
@@ -124,11 +134,24 @@ class DosenController extends Controller
             ->limit(14)
             ->get();
 
+        $rawDnsDate = (string) $request->query('dns_date', '');
+        try {
+            $dnsDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDnsDate)
+                ? Carbon::createFromFormat('Y-m-d', $rawDnsDate)->startOfDay()
+                : today();
+        } catch (\Throwable) {
+            $dnsDate = today();
+        }
+
+        $domainCategories = DomainCategory::all();
         $dnsLogs = DnsActivityLog::where('student_id', $student->id)
-            ->whereDate('date', '>=', today()->subDays(6))
+            ->whereDate('date', $dnsDate->toDateString())
             ->orderByDesc('hit_count')
-            ->limit(20)
-            ->get();
+            ->limit(40)
+            ->get()
+            ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
+            ->take(20)
+            ->values();
 
         $leaves = StudentLeave::where('student_id', $student->id)
             ->orderByDesc('date')
@@ -139,7 +162,7 @@ class DosenController extends Controller
         $progress = $student->progressSummary();
         $tieredBadges = $achievementService->tieredProgress($student);
 
-        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'leaves', 'lineChart', 'progress', 'tieredBadges'));
+        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'dnsDate', 'leaves', 'lineChart', 'progress', 'tieredBadges'));
     }
 
     public function updateProgress(Request $request, Student $student): RedirectResponse

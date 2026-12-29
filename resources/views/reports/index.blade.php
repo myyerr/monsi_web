@@ -66,8 +66,16 @@
                             </span>
                         </td>
                         <td class="px-5 py-3 text-right font-mono-data">{{ $r['present_days'] }} hr ({{ $r['full_days'] }} tuntas)</td>
-                        <td class="px-5 py-3 text-right font-mono-data font-semibold text-[#122026]">{{ $r['total_hours'] }} jam</td>
-                        <td class="px-5 py-3 text-right font-mono-data">{{ $r['avg_focus'] }}%</td>
+                        <td class="px-5 py-3 text-right font-mono-data font-semibold text-[#122026]">
+                            @if($r['total_hours'] > 0)
+                                {{ $r['total_hours'] }} jam
+                            @elseif(($r['total_minutes'] ?? 0) > 0)
+                                {{ $r['total_minutes'] }} mnt
+                            @else
+                                0 jam
+                            @endif
+                        </td>
+                        <td class="px-5 py-3 text-right font-mono-data">{{ (($r['total_minutes'] ?? 0) > 0 || $r['present_days'] > 0) ? $r['avg_focus'].'%' : '-' }}</td>
                         <td class="px-5 py-3 text-right font-mono-data font-bold text-[#122026]">{{ $r['progress']['actual'] }}%</td>
                         <td class="px-5 py-3">
                             <span class="pill {{ $r['progress']['is_behind'] ? 'pill-crimson' : 'pill-teal' }}">

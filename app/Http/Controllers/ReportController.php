@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\DailyAttendance;
 use App\Models\LabRule;
 use App\Models\Student;
+use App\Services\MonitoringAutoSyncService;
+use App\Services\RadiusSyncService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,19 +14,27 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
-    public function index(Request $request): View
-    {
+    public function index(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): View {
+        $autoSync->syncIfStale();
         [$preset, $from, $to] = $this->resolveRange($request);
-        $rows = $this->buildRows($request, $from, $to);
+        $rows = $this->buildRows($request, $from, $to, $radiusService);
         $rule = LabRule::current();
 
         return view('reports.index', compact('preset', 'from', 'to', 'rows', 'rule'));
     }
 
-    public function csv(Request $request): StreamedResponse
-    {
+    public function csv(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): StreamedResponse {
+        $autoSync->syncIfStale();
         [$preset, $from, $to] = $this->resolveRange($request);
-        $rows = $this->buildRows($request, $from, $to);
+        $rows = $this->buildRows($request, $from, $to, $radiusService);
         $filename = "laporan-monsi-{$from->format('Ymd')}-{$to->format('Ymd')}.csv";
 
         return response()->streamDownload(function () use ($rows) {
@@ -90,7 +100,7 @@ class ReportController extends Controller
         return ['month', $today->copy()->startOfMonth(), $today->copy()];
     }
 
-    private function buildRows(Request $request, Carbon $from, Carbon $to): array
+    private function buildRows(Request $request, Carbon $from, Carbon $to, RadiusSyncService $radiusService): array
     {
         $user = $request->user();
         $query = $user->isAdmin()
@@ -99,23 +109,55 @@ class ReportController extends Controller
 
         $students = $query->orderBy('nim')->get();
         $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
-            ->whereBetween('date', [$from->toDateString(), $to->toDateString()])
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
             ->get()
             ->groupBy('student_id');
+
+        $includesToday = today()->between($from, $to);
+        $liveByNim = $includesToday
+            ? $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim')
+            : collect();
+        $todayStr = today()->toDateString();
 
         $rows = [];
         foreach ($students as $student) {
             $list = $attendances->get($student->id, collect());
-            $presentDays = $list->filter(fn ($a) => $a->total_presence_minutes >= 60 || $a->status === 'hadir_penuh')->count();
+            $live = $liveByNim->get($student->nim);
+            $todayAtt = $list->first(fn ($a) => $a->date->toDateString() === $todayStr);
+
+            $extraTodayMinutes = 0;
+            $hasLiveOnlyDay = false;
+            if ($live) {
+                $recordedToday = (int) ($todayAtt?->total_presence_minutes ?? 0);
+                $liveMins = (int) $live->today_total_minutes;
+                if ($liveMins > $recordedToday) {
+                    $extraTodayMinutes = $liveMins - $recordedToday;
+                }
+                if ($recordedToday === 0 && $liveMins > 0) {
+                    $hasLiveOnlyDay = true;
+                }
+            }
+
+            $presentDays = $list->filter(fn ($a) => $a->total_presence_minutes > 0 || $a->status === 'hadir_penuh')->count()
+                + ($hasLiveOnlyDay ? 1 : 0);
             $fullDays = $list->where('status', 'hadir_penuh')->count();
-            $totalMinutes = (int) $list->sum('total_presence_minutes');
-            $withActivity = $list->where('total_presence_minutes', '>', 0);
-            $avgFocus = $withActivity->isNotEmpty() ? (int) round($withActivity->avg('focus_score')) : 0;
+            $totalMinutes = (int) $list->sum('total_presence_minutes') + $extraTodayMinutes;
+
+            $focusSamples = $list
+                ->filter(fn ($a) => $a->total_presence_minutes > 0 || ($a->productive_hits + $a->neutral_hits + $a->distraction_hits) > 0)
+                ->pluck('focus_score')
+                ->all();
+            if ($hasLiveOnlyDay && $live) {
+                $focusSamples[] = (int) $live->focus_score;
+            }
+            $avgFocus = count($focusSamples) > 0 ? (int) round(array_sum($focusSamples) / count($focusSamples)) : 0;
 
             $rows[] = [
                 'student' => $student,
                 'present_days' => $presentDays,
                 'full_days' => $fullDays,
+                'total_minutes' => $totalMinutes,
                 'total_hours' => round($totalMinutes / 60, 1),
                 'avg_focus' => $avgFocus,
                 'progress' => $student->progressSummary(),

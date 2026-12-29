@@ -6,20 +6,28 @@ use App\Http\Controllers\Controller;
 use App\Models\AppNotification;
 use App\Models\DailyAttendance;
 use App\Models\DnsActivityLog;
+use App\Models\DomainCategory;
 use App\Models\LabMilestone;
 use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
+use App\Services\AdGuardSyncService;
+use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
 use App\Services\RegistrationApprovalService;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class DosenApiController extends Controller
 {
-    public function dashboard(Request $request, RadiusSyncService $radiusService): JsonResponse
-    {
+    public function dashboard(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): JsonResponse {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         $rule = LabRule::current();
 
@@ -54,8 +62,12 @@ class DosenApiController extends Controller
         ]);
     }
 
-    public function liveLab(Request $request, RadiusSyncService $radiusService): JsonResponse
-    {
+    public function liveLab(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): JsonResponse {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         $nims = $supervisor
             ? $supervisor->students()->where('approval_status', 'approved')->pluck('nim')
@@ -75,8 +87,12 @@ class DosenApiController extends Controller
         return response()->json(['data' => $sessions]);
     }
 
-    public function students(Request $request, RadiusSyncService $radiusService): JsonResponse
-    {
+    public function students(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): JsonResponse {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         $rule = LabRule::current();
 
@@ -84,10 +100,16 @@ class DosenApiController extends Controller
             ? $supervisor->students()->where('approval_status', 'approved')->with(['user', 'badges', 'attendances' => fn ($q) => $q->whereDate('date', today())])->get()
             : collect();
 
-        $liveNims = $radiusService->getLiveSessions($students->pluck('nim'))->pluck('nim')->all();
+        $liveByNim = $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim');
 
-        $data = $students->map(function (Student $st) use ($liveNims, $rule) {
+        $data = $students->map(function (Student $st) use ($liveByNim, $rule) {
             $today = $st->attendances->first();
+            $live = $liveByNim->get($st->nim);
+            $todayMinutes = max((int) ($today?->total_presence_minutes ?? 0), (int) ($live?->today_total_minutes ?? 0));
+            $hasActivity = $todayMinutes > 0 || (($today?->productive_hits ?? 0) + ($today?->neutral_hits ?? 0) + ($today?->distraction_hits ?? 0)) > 0;
+            $focusScore = $hasActivity
+                ? (int) ($today?->focus_score ?? $live?->focus_score ?? 100)
+                : 0;
 
             return [
                 'id' => $st->id,
@@ -98,11 +120,11 @@ class DosenApiController extends Controller
                 'stage_label' => $st->stageLabel(),
                 'badges_count' => $st->badges->count(),
                 'badge_points' => (int) $st->badges->sum('points'),
-                'is_online' => in_array($st->nim, $liveNims, true),
-                'today_minutes' => $today?->total_presence_minutes ?? 0,
+                'is_online' => $live !== null,
+                'today_minutes' => $todayMinutes,
                 'target_minutes' => $rule->min_presence_minutes,
-                'focus_score' => ($today?->total_presence_minutes ?? 0) > 0 ? (int) $today->focus_score : 0,
-                'status' => $today?->status ?? 'tidak_hadir',
+                'focus_score' => $focusScore,
+                'status' => $today?->status ?? ($live !== null ? 'kurang_jam' : 'tidak_hadir'),
                 'daily_goal' => $today?->daily_goal,
                 'has_logbook' => ! empty($today?->logbook_summary),
             ];
@@ -173,8 +195,12 @@ class DosenApiController extends Controller
         ]);
     }
 
-    public function studentHistory(Request $request, Student $student): JsonResponse
-    {
+    public function studentHistory(
+        Request $request,
+        Student $student,
+        MonitoringAutoSyncService $autoSync
+    ): JsonResponse {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         if (! $supervisor || ! $supervisor->students()->where('students.id', $student->id)->exists()) {
             return response()->json(['message' => 'Akses ditolak.'], 403);
@@ -203,11 +229,24 @@ class DosenApiController extends Controller
                 ]),
             ]);
 
+        $rawDnsDate = (string) $request->query('dns_date', '');
+        try {
+            $dnsDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDnsDate)
+                ? Carbon::createFromFormat('Y-m-d', $rawDnsDate)->startOfDay()
+                : today();
+        } catch (\Throwable) {
+            $dnsDate = today();
+        }
+
+        $domainCategories = DomainCategory::all();
         $dnsSummary = DnsActivityLog::where('student_id', $student->id)
-            ->whereDate('date', '>=', today()->subDays(6))
+            ->whereDate('date', $dnsDate->toDateString())
             ->orderByDesc('hit_count')
-            ->limit(15)
-            ->get(['domain', 'category', 'hit_count', 'date']);
+            ->limit(35)
+            ->get(['domain', 'category', 'hit_count', 'date'])
+            ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
+            ->take(15)
+            ->values();
 
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
 
@@ -221,6 +260,8 @@ class DosenApiController extends Controller
             ],
             'line_chart' => $lineChart,
             'attendances' => $attendances,
+            'dns_date' => $dnsDate->toDateString(),
+            'dns_date_label' => $dnsDate->isToday() ? 'Hari Ini' : $dnsDate->translatedFormat('d M Y'),
             'dns_summary' => $dnsSummary,
         ]);
     }
@@ -323,8 +364,12 @@ class DosenApiController extends Controller
         return response()->json(['data' => $items]);
     }
 
-    public function reports(Request $request): JsonResponse
-    {
+    public function reports(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): JsonResponse {
+        $autoSync->syncIfStale();
         $supervisor = $request->user()->supervisor;
         $preset = (string) $request->query('preset', 'month');
         $today = today();
@@ -346,9 +391,13 @@ class DosenApiController extends Controller
             : collect();
 
         $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
-            ->whereBetween('date', [$from->toDateString(), $today->toDateString()])
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $today->toDateString())
             ->get()
             ->groupBy('student_id');
+
+        $liveByNim = $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim');
+        $todayStr = $today->toDateString();
 
         $rows = [];
         $totalHoursAll = 0.0;
@@ -356,12 +405,37 @@ class DosenApiController extends Controller
 
         foreach ($students as $student) {
             $list = $attendances->get($student->id, collect());
-            $presentDays = $list->filter(fn ($a) => $a->total_presence_minutes >= 60 || $a->status === 'hadir_penuh')->count();
+            $live = $liveByNim->get($student->nim);
+            $todayAtt = $list->first(fn ($a) => $a->date->toDateString() === $todayStr);
+
+            $extraTodayMinutes = 0;
+            $hasLiveOnlyDay = false;
+            if ($live) {
+                $recordedToday = (int) ($todayAtt?->total_presence_minutes ?? 0);
+                $liveMins = (int) $live->today_total_minutes;
+                if ($liveMins > $recordedToday) {
+                    $extraTodayMinutes = $liveMins - $recordedToday;
+                }
+                if ($recordedToday === 0 && $liveMins > 0) {
+                    $hasLiveOnlyDay = true;
+                }
+            }
+
+            $presentDays = $list->filter(fn ($a) => $a->total_presence_minutes > 0 || $a->status === 'hadir_penuh')->count()
+                + ($hasLiveOnlyDay ? 1 : 0);
             $fullDays = $list->where('status', 'hadir_penuh')->count();
-            $totalMinutes = (int) $list->sum('total_presence_minutes');
+            $totalMinutes = (int) $list->sum('total_presence_minutes') + $extraTodayMinutes;
             $hours = round($totalMinutes / 60, 1);
-            $withActivity = $list->where('total_presence_minutes', '>', 0);
-            $avgFocus = $withActivity->isNotEmpty() ? (int) round($withActivity->avg('focus_score')) : 0;
+
+            $focusSamples = $list
+                ->filter(fn ($a) => $a->total_presence_minutes > 0 || ($a->productive_hits + $a->neutral_hits + $a->distraction_hits) > 0)
+                ->pluck('focus_score')
+                ->all();
+            if ($hasLiveOnlyDay && $live) {
+                $focusSamples[] = (int) $live->focus_score;
+            }
+            $avgFocus = count($focusSamples) > 0 ? (int) round(array_sum($focusSamples) / count($focusSamples)) : 0;
+
             $progress = $student->progressSummary();
             if ($progress['is_behind']) {
                 $behindCount++;
@@ -376,6 +450,7 @@ class DosenApiController extends Controller
                 'stage_label' => $student->stageLabel(),
                 'present_days' => $presentDays,
                 'full_days' => $fullDays,
+                'total_minutes' => $totalMinutes,
                 'total_hours' => $hours,
                 'avg_focus' => $avgFocus,
                 'progress_actual' => $progress['actual'],

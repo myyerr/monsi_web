@@ -72,11 +72,13 @@ class DailyAttendance extends Model
         $end = $cursor->copy()->endOfMonth();
 
         $records = self::where('student_id', $student->id)
-            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
             ->get()
             ->keyBy(fn ($r) => $r->date->toDateString());
 
-        $holidays = Holiday::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+        $holidays = Holiday::whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
             ->pluck('name', 'date')
             ->mapWithKeys(fn ($name, $d) => [\Carbon\Carbon::parse($d)->toDateString() => $name])
             ->all();
@@ -176,7 +178,8 @@ class DailyAttendance extends Model
         $end = today();
         $start = $end->copy()->subDays($days - 1);
 
-        $query = self::whereBetween('date', [$start->toDateString(), $end->toDateString()])
+        $query = self::whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
             ->where(function ($q) {
                 $q->where('total_presence_minutes', '>=', 60)
                     ->orWhere('status', 'hadir_penuh');
@@ -229,7 +232,8 @@ class DailyAttendance extends Model
         $end = $cursor->copy()->endOfMonth();
 
         $query = self::with('student.user')
-            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
             ->where(function ($q) {
                 $q->where('total_presence_minutes', '>', 0)
                     ->orWhereIn('status', ['hadir_penuh', 'izin']);
@@ -241,8 +245,22 @@ class DailyAttendance extends Model
             $rows = $query->get();
         }
 
+        $dnsQuery = DnsActivityLog::whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
+            ->orderByDesc('hit_count');
+        if ($studentIds !== null) {
+            $dnsRows = empty($studentIds) ? collect() : $dnsQuery->whereIn('student_id', $studentIds)->get();
+        } else {
+            $dnsRows = $dnsQuery->get();
+        }
+
+        $domainCategories = DomainCategory::all();
+        $dnsByStudentDate = $dnsRows
+            ->filter(fn ($d) => ! \App\Services\AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
+            ->groupBy(fn ($d) => $d->student_id.'|'.($d->date instanceof \Carbon\Carbon ? $d->date->toDateString() : \Carbon\Carbon::parse($d->date)->toDateString()));
+
         $byDate = $rows->groupBy(fn ($r) => $r->date->toDateString());
-        $counts = $byDate->map(fn ($g) => $g->filter(fn ($r) => $r->total_presence_minutes >= 60 || $r->status === 'hadir_penuh')->pluck('student_id')->unique()->count());
+        $counts = $byDate->map(fn ($g) => $g->filter(fn ($r) => $r->total_presence_minutes > 0 || $r->status === 'hadir_penuh')->pluck('student_id')->unique()->count());
 
         $max = max(1, (int) $counts->max());
         $cells = [];
@@ -259,17 +277,30 @@ class DailyAttendance extends Model
             $attendees = ($byDate->get($key) ?? collect())
                 ->sortByDesc('total_presence_minutes')
                 ->values()
-                ->map(fn ($r) => [
-                    'student_id' => $r->student_id,
-                    'name' => $r->student?->user?->name ?? '-',
-                    'nim' => $r->student?->nim ?? '-',
-                    'minutes' => (int) $r->total_presence_minutes,
-                    'duration' => $r->formattedPresence(),
-                    'in' => $r->first_login_at?->format('H:i'),
-                    'out' => $r->last_activity_at?->format('H:i'),
-                    'focus' => (int) $r->focus_score,
-                    'status' => $r->status,
-                ])
+                ->map(function ($r) use ($dnsByStudentDate, $key) {
+                    $domains = ($dnsByStudentDate->get($r->student_id.'|'.$key) ?? collect())
+                        ->take(8)
+                        ->values()
+                        ->map(fn ($d) => [
+                            'domain' => $d->domain,
+                            'category' => $d->category,
+                            'hit_count' => (int) $d->hit_count,
+                        ])
+                        ->all();
+
+                    return [
+                        'student_id' => $r->student_id,
+                        'name' => $r->student?->user?->name ?? '-',
+                        'nim' => $r->student?->nim ?? '-',
+                        'minutes' => (int) $r->total_presence_minutes,
+                        'duration' => $r->formattedPresence(),
+                        'in' => $r->first_login_at?->format('H:i'),
+                        'out' => $r->last_activity_at?->format('H:i'),
+                        'focus' => (int) $r->focus_score,
+                        'status' => $r->status,
+                        'domains' => $domains,
+                    ];
+                })
                 ->all();
 
             $cells[] = [
@@ -308,7 +339,8 @@ class DailyAttendance extends Model
         };
 
         $records = self::where('student_id', $student->id)
-            ->whereBetween('date', [$start->toDateString(), $end->toDateString()])
+            ->whereDate('date', '>=', $start->toDateString())
+            ->whereDate('date', '<=', $end->toDateString())
             ->get(['date', 'total_presence_minutes', 'focus_score'])
             ->keyBy(fn ($r) => $r->date->toDateString());
 

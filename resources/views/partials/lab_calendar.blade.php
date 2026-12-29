@@ -2,7 +2,7 @@
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
             <h2 class="text-sm font-semibold text-[#122026]">{{ $title ?? 'Kalender Kehadiran Lab' }}: {{ $labCalendar['month_label'] }}</h2>
-            <p class="text-[11px] text-[#4B5E63]">Klik tanggal untuk lihat siapa saja yang hadir &bull; Total {{ $labCalendar['total_student_days'] }} kunjungan.</p>
+            <p class="text-[11px] text-[#4B5E63]">Klik tanggal untuk lihat kehadiran, lalu klik nama mahasiswa untuk cek domain harian &bull; Total {{ $labCalendar['total_student_days'] }} kunjungan.</p>
         </div>
         <div class="flex items-center gap-1.5 no-print">
             <a href="{{ request()->fullUrlWithQuery(['month' => $labCalendar['prev_month']]) }}" aria-label="Bulan sebelumnya" class="btn-secondary text-xs py-1 px-2.5 min-h-[34px]">&larr;</a>
@@ -59,6 +59,7 @@
 
 <script>
     window.__labCalCells = @json($labCalendar['cells']);
+    window.__labCalIsDosen = @json(auth()->user()?->isDosen() ?? false);
     window.openLabDayModal = function (idx) {
         const cell = window.__labCalCells[idx];
         if (!cell) return;
@@ -66,25 +67,52 @@
         const modal = document.getElementById('lab-day-modal');
         document.getElementById('lab-day-title').textContent = cell.date_label;
         document.getElementById('lab-day-sub').textContent = cell.attendees.length > 0
-            ? cell.attendees.length + ' mahasiswa tercatat pada tanggal ini'
+            ? cell.attendees.length + ' mahasiswa tercatat. Klik nama untuk melihat aktivitas domain.'
             : 'Belum ada mahasiswa hadir tercatat pada tanggal ini.';
         const list = document.getElementById('lab-day-list');
         if (!cell.attendees.length) {
             list.innerHTML = '<div class="p-3 rounded-lg bg-[#F6F7F4] text-[#4B5E63]">Tidak ada catatan kehadiran.</div>';
         } else {
             list.innerHTML = cell.attendees.map(function (a) {
-                const clock = (a.in && a.out) ? (a.in + '–' + a.out) : (a.in ? ('Masuk ' + a.in) : '');
+                const clock = (a.in && a.out) ? (a.in + ' - ' + a.out) : (a.in ? ('Masuk ' + a.in) : '');
                 const pill = a.status === 'hadir_penuh' ? 'pill-teal' : (a.status === 'izin' ? 'pill-slate' : 'pill-amber');
-                return '<div class="p-2.5 rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] flex items-center justify-between gap-2">' +
-                    '<div class="min-w-0">' +
-                        '<div class="font-semibold text-[#122026] truncate">' + esc(a.name) + '</div>' +
-                        '<div class="font-mono-data text-[11px] text-[#4B5E63]">' + esc(a.nim) + (clock ? ' • ' + esc(clock) : '') + '</div>' +
+                const domains = Array.isArray(a.domains) ? a.domains : [];
+                let domHtml = '';
+                if (domains.length > 0) {
+                    domHtml = '<div class="space-y-1">' + domains.map(function (d) {
+                        const dp = d.category === 'productive' ? 'pill-teal' : (d.category === 'distraction' ? 'pill-crimson' : 'pill-slate');
+                        const dl = d.category === 'productive' ? 'produktif' : (d.category === 'distraction' ? 'distraksi' : 'netral');
+                        return '<div class="flex items-center justify-between gap-2 py-1 border-b border-[#DCE1DC]/70 last:border-0">' +
+                            '<span class="font-mono-data text-[11px] text-[#122026] truncate">' + esc(d.domain) + '</span>' +
+                            '<div class="flex items-center gap-1.5 shrink-0">' +
+                                '<span class="font-mono-data text-[10px] text-[#4B5E63]">' + esc(d.hit_count) + 'x</span>' +
+                                '<span class="pill ' + dp + '">' + dl + '</span>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('') + '</div>';
+                } else {
+                    domHtml = '<p class="text-[11px] text-[#4B5E63]">Belum ada domain tercatat pada tanggal ini.</p>';
+                }
+                const detailLink = (window.__labCalIsDosen && a.student_id)
+                    ? '<div class="mt-2 pt-2 border-t border-[#DCE1DC] text-right"><a href="/dosen/students/' + encodeURIComponent(a.student_id) + '?dns_date=' + encodeURIComponent(cell.date) + '" class="text-[11px] font-semibold text-[#5A6A18] hover:underline">Buka detail mahasiswa</a></div>'
+                    : '';
+                return '<details class="rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] overflow-hidden">' +
+                    '<summary class="p-2.5 flex items-center justify-between gap-2 cursor-pointer list-none hover:bg-[#ECEFE6]">' +
+                        '<div class="min-w-0">' +
+                            '<div class="font-semibold text-[#122026] truncate">' + esc(a.name) + '</div>' +
+                            '<div class="font-mono-data text-[11px] text-[#4B5E63]">' + esc(a.nim) + (clock ? ' &bull; ' + esc(clock) : '') + ' &bull; ' + domains.length + ' domain</div>' +
+                        '</div>' +
+                        '<div class="text-right shrink-0">' +
+                            '<div class="font-mono-data font-semibold text-[#122026]">' + esc(a.duration) + '</div>' +
+                            '<span class="pill ' + pill + '">' + (a.minutes > 0 ? 'Fokus ' + esc(a.focus) + '%' : esc(a.status)) + '</span>' +
+                        '</div>' +
+                    '</summary>' +
+                    '<div class="px-3 py-2.5 bg-white border-t border-[#DCE1DC]">' +
+                        '<div class="text-[10px] font-semibold uppercase tracking-wide text-[#4B5E63] mb-1.5">Aktivitas Domain Harian</div>' +
+                        domHtml +
+                        detailLink +
                     '</div>' +
-                    '<div class="text-right shrink-0">' +
-                        '<div class="font-mono-data font-semibold text-[#122026]">' + esc(a.duration) + '</div>' +
-                        '<span class="pill ' + pill + '">Fokus ' + esc(a.focus) + '%</span>' +
-                    '</div>' +
-                '</div>';
+                '</details>';
             }).join('');
         }
         modal.showModal();

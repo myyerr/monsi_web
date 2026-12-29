@@ -9,6 +9,7 @@ use App\Models\Student;
 use App\Models\Supervisor;
 use App\Models\User;
 use App\Services\AdGuardSyncService;
+use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
 use App\Services\RegistrationApprovalService;
 use Illuminate\Http\RedirectResponse;
@@ -21,8 +22,12 @@ use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function dashboard(Request $request, RadiusSyncService $radiusService): View
-    {
+    public function dashboard(
+        Request $request,
+        RadiusSyncService $radiusService,
+        MonitoringAutoSyncService $autoSync
+    ): View {
+        $autoSync->syncIfStale();
         $rule = LabRule::current();
         $liveSessions = $radiusService->getLiveSessions();
 

@@ -6,12 +6,15 @@ use App\Models\AppNotification;
 use App\Models\Badge;
 use App\Models\DailyAttendance;
 use App\Models\DnsActivityLog;
+use App\Models\DomainCategory;
 use App\Models\LabMilestone;
 use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Services\AchievementService;
+use App\Services\AdGuardSyncService;
 use App\Services\FcmPushService;
+use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,8 +25,10 @@ class MahasiswaController extends Controller
     public function dashboard(
         Request $request,
         RadiusSyncService $radiusService,
-        AchievementService $achievementService
+        AchievementService $achievementService,
+        MonitoringAutoSyncService $autoSync
     ): View {
+        $autoSync->syncIfStale();
         $student = $request->user()->student()->with(['supervisors.user', 'badges'])->firstOrFail();
         $rule = LabRule::current();
 
@@ -36,11 +41,15 @@ class MahasiswaController extends Controller
             ->limit(10)
             ->get();
 
+        $domainCategories = DomainCategory::all();
         $todayDns = DnsActivityLog::where('student_id', $student->id)
             ->whereDate('date', today())
             ->orderByDesc('hit_count')
-            ->limit(8)
-            ->get();
+            ->limit(25)
+            ->get()
+            ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
+            ->take(8)
+            ->values();
 
         $leaves = StudentLeave::where('student_id', $student->id)
             ->orderByDesc('date')

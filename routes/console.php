@@ -2,4 +2,4 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-Schedule::command('monitoring:sync')->everyFiveMinutes();
+Schedule::command('monitoring:sync')->everyMinute()->withoutOverlapping();

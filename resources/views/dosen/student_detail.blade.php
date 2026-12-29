@@ -38,19 +38,36 @@
 
     <div class="lg:col-span-5 space-y-5">
         <section class="sheet p-4">
-            <h2 class="text-sm font-semibold text-[#122026] mb-3">Ringkasan Domain DNS (7 Hari)</h2>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h2 class="text-sm font-semibold text-[#122026]">
+                    Aktivitas Domain ({{ $dnsDate->isToday() ? 'Hari Ini' : $dnsDate->translatedFormat('d M Y') }})
+                </h2>
+                <form method="GET" action="{{ route('dosen.students.show', $student) }}" class="flex items-center gap-1.5 no-print">
+                    <input type="hidden" name="range" value="{{ request('range', 'month') }}">
+                    <input type="date" name="dns_date" aria-label="Pilih tanggal aktivitas domain"
+                        value="{{ $dnsDate->toDateString() }}" max="{{ today()->toDateString() }}"
+                        onchange="this.form.submit()"
+                        class="px-2 py-1 rounded-lg border border-[#C9CFC6] text-[11px] font-mono-data bg-white text-[#122026]">
+                    @if(! $dnsDate->isToday())
+                        <a href="{{ route('dosen.students.show', [$student, 'range' => request('range', 'month')]) }}" class="btn-secondary text-[11px] py-1 px-2 min-h-[28px]">Hari ini</a>
+                    @endif
+                </form>
+            </div>
             @if($dnsLogs->isEmpty())
-                <p class="text-xs text-[#4B5E63]">Belum ada log DNS tercatat dari AdGuard Home.</p>
+                <p class="text-xs text-[#4B5E63]">Belum ada aktivitas domain tercatat pada tanggal ini.</p>
             @else
                 <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs">
                     @foreach($dnsLogs as $log)
+                        @php
+                            $catLabel = $log->category === 'productive' ? 'produktif' : ($log->category === 'distraction' ? 'distraksi' : 'netral');
+                        @endphp
                         <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#DCE1DC] last:border-0">
                             <div class="min-w-0">
                                 <div class="font-mono-data text-[#122026] truncate">{{ $log->domain }}</div>
                                 <div class="text-[11px] text-[#4B5E63]">{{ $log->hit_count }} permintaan</div>
                             </div>
                             <span class="pill shrink-0 {{ $log->category === 'productive' ? 'pill-teal' : ($log->category === 'distraction' ? 'pill-crimson' : 'pill-slate') }}">
-                                {{ $log->category }}
+                                {{ $catLabel }}
                             </span>
                         </div>
                     @endforeach

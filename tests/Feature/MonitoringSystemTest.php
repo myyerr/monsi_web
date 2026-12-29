@@ -56,7 +56,7 @@ class MonitoringSystemTest extends TestCase
         $this->post('/verify-email', [
             'nim' => $pending->nim,
             'code' => $sentCode,
-        ])->assertRedirect('/login');
+        ])->assertRedirect("/portal?nim={$pending->nim}");
 
         $pending->refresh();
         $this->assertEquals('approved', $pending->approval_status);
@@ -236,7 +236,7 @@ class MonitoringSystemTest extends TestCase
             return $m->hasTo('230411100088@student.trunojoyo.ac.id');
         });
         $this->post('/logout');
-        $this->post('/verify-email', ['nim' => '230411100088', 'code' => $otp])->assertRedirect('/login');
+        $this->post('/verify-email', ['nim' => '230411100088', 'code' => $otp])->assertRedirect('/portal?nim=230411100088');
 
         $student->refresh();
         $this->assertEquals('approved', $student->approval_status);
@@ -444,5 +444,117 @@ class MonitoringSystemTest extends TestCase
         $this->actingAs($admin)->delete("/admin/students/{$st1->id}")->assertRedirect();
         $this->assertNull(Student::where('nim', '20220001')->first());
         $this->assertFalse(DB::table('radcheck')->where('username', '20220001')->exists());
+    }
+
+    public function test_dns_noise_filter_daily_domain_scope_calendar_domains_and_report_parity(): void
+    {
+        $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
+        $student = Student::where('nim', '20220001')->firstOrFail();
+
+        // Noise detection filters Chrome DoH, Google beacons, AppsFlyer, WhatsApp/FB background SDKs
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('chrome.cloudflare-dns.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('beacons3.gvt2.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('2gbelh-launches.appsflyersdk.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('g.whatsapp.net'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('graph.facebook.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('github.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('scholar.google.com'));
+
+        // Seed today (< 60m session with 80% focus) + noise domain + yesterday domain
+        DB::table('radacct')->where('username', $student->nim)->delete();
+        \App\Models\DailyAttendance::where('student_id', $student->id)->delete();
+        \App\Models\DnsActivityLog::where('student_id', $student->id)->delete();
+
+        \App\Models\DailyAttendance::create([
+            'student_id' => $student->id,
+            'date' => today()->toDateString(),
+            'total_presence_minutes' => 18,
+            'active_minutes' => 14,
+            'productive_hits' => 8,
+            'neutral_hits' => 0,
+            'distraction_hits' => 2,
+            'focus_score' => 80,
+            'status' => 'kurang_jam',
+        ]);
+
+        \App\Models\DnsActivityLog::create([
+            'student_id' => $student->id,
+            'date' => today()->toDateString(),
+            'framed_ip' => '192.168.50.25',
+            'domain' => 'github.com',
+            'category' => 'productive',
+            'hit_count' => 12,
+        ]);
+        \App\Models\DnsActivityLog::create([
+            'student_id' => $student->id,
+            'date' => today()->toDateString(),
+            'framed_ip' => '192.168.50.25',
+            'domain' => 'youtube.com',
+            'category' => 'distraction',
+            'hit_count' => 2,
+        ]);
+        \App\Models\DnsActivityLog::create([
+            'student_id' => $student->id,
+            'date' => today()->toDateString(),
+            'framed_ip' => '192.168.50.25',
+            'domain' => 'beacons3.gvt2.com',
+            'category' => 'neutral',
+            'hit_count' => 40,
+        ]);
+        \App\Models\DnsActivityLog::create([
+            'student_id' => $student->id,
+            'date' => today()->subDay()->toDateString(),
+            'framed_ip' => '192.168.50.25',
+            'domain' => 'stackoverflow.com',
+            'category' => 'productive',
+            'hit_count' => 7,
+        ]);
+
+        // Cleanup removes noise row and recalculates focus score cleanly (12 / (12 + 3) = 80%)
+        $cleaned = app(\App\Services\AdGuardSyncService::class)->cleanupNoiseLogs();
+        $this->assertEquals(1, $cleaned);
+        $this->assertDatabaseMissing('dns_activity_logs', ['domain' => 'beacons3.gvt2.com']);
+
+        // Login API and verify:
+        // 1) studentHistory defaults to today only (shows today's github.com + youtube.com, NOT yesterday's stackoverflow.com)
+        $token = $this->postJson('/api/auth/login', [
+            'identifier' => 'dosen@lab.local',
+            'password' => 'dosen123',
+            'device_name' => 'android-test',
+        ])->assertOk()->json('token');
+
+        $history = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson("/api/dosen/students/{$student->id}/history")
+            ->assertOk()
+            ->assertJsonPath('dns_date_label', 'Hari Ini')
+            ->json('dns_summary');
+
+        $this->assertCount(2, $history);
+        $this->assertEquals('github.com', $history[0]['domain']);
+
+        // 2) Calendar includes per-day domains on today's attendee
+        $calendar = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/dashboard')
+            ->assertOk()
+            ->json('calendar.cells');
+
+        $todayCell = collect($calendar)->first(fn ($c) => is_array($c) && ($c['is_today'] ?? false) === true);
+        $this->assertNotNull($todayCell);
+        $this->assertGreaterThanOrEqual(1, $todayCell['count']);
+        $andiAtt = collect($todayCell['attendees'])->firstWhere('nim', '20220001');
+        $this->assertNotNull($andiAtt);
+        $this->assertEquals('github.com', $andiAtt['domains'][0]['domain']);
+
+        // 3) Reports show 1 present day, 18 minutes (0.3h), and real 80% focus (not empty/0)
+        $reportRows = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/reports?preset=month')
+            ->assertOk()
+            ->json('rows');
+
+        $andiRep = collect($reportRows)->firstWhere('nim', '20220001');
+        $this->assertEquals(1, $andiRep['present_days']);
+        $this->assertEquals(18, $andiRep['total_minutes']);
+        $this->assertEquals(0.3, $andiRep['total_hours']);
+        $this->assertEquals(80, $andiRep['avg_focus']);
     }
 }
