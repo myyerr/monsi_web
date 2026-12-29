@@ -146,11 +146,12 @@ class DosenController extends Controller
         $domainCategories = DomainCategory::all();
         $dnsLogs = DnsActivityLog::where('student_id', $student->id)
             ->whereDate('date', $dnsDate->toDateString())
-            ->orderByDesc('hit_count')
-            ->limit(40)
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('updated_at')
+            ->limit(150)
             ->get()
             ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
-            ->take(20)
+            ->take(100)
             ->values();
 
         $leaves = StudentLeave::where('student_id', $student->id)

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\DnsActivityLog;
 use App\Models\Student;
 use App\Services\AchievementService;
 use App\Services\AdGuardSyncService;
@@ -10,7 +11,7 @@ use Illuminate\Console\Command;
 
 class SyncMonitoringData extends Command
 {
-    protected $signature = 'monitoring:sync';
+    protected $signature = 'monitoring:sync {--reset-today : Reset log DNS hari ini sebelum sinkronisasi ulang dari AdGuard}';
 
     protected $description = 'Sinkronisasi sesi kehadiran FreeRADIUS, log DNS AdGuard Home, badge otomatis, dan notifikasi absen';
 
@@ -19,6 +20,11 @@ class SyncMonitoringData extends Command
         AdGuardSyncService $adGuardService,
         AchievementService $achievementService
     ): int {
+        if ($this->option('reset-today')) {
+            $deleted = DnsActivityLog::whereDate('date', today()->toDateString())->delete();
+            $this->info("Today DNS reset: {$deleted} rows cleared");
+        }
+
         $updated = $radiusService->syncDailyAttendance();
         $dnsResult = $adGuardService->syncQueryLog();
 

@@ -247,7 +247,8 @@ class DailyAttendance extends Model
 
         $dnsQuery = DnsActivityLog::whereDate('date', '>=', $start->toDateString())
             ->whereDate('date', '<=', $end->toDateString())
-            ->orderByDesc('hit_count');
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('updated_at');
         if ($studentIds !== null) {
             $dnsRows = empty($studentIds) ? collect() : $dnsQuery->whereIn('student_id', $studentIds)->get();
         } else {
@@ -279,12 +280,13 @@ class DailyAttendance extends Model
                 ->values()
                 ->map(function ($r) use ($dnsByStudentDate, $key) {
                     $domains = ($dnsByStudentDate->get($r->student_id.'|'.$key) ?? collect())
-                        ->take(8)
+                        ->take(25)
                         ->values()
                         ->map(fn ($d) => [
                             'domain' => $d->domain,
                             'category' => $d->category,
                             'hit_count' => (int) $d->hit_count,
+                            'last_seen_time' => $d->last_seen_at?->format('H:i'),
                         ])
                         ->all();
 

@@ -241,12 +241,21 @@ class DosenApiController extends Controller
         $domainCategories = DomainCategory::all();
         $dnsSummary = DnsActivityLog::where('student_id', $student->id)
             ->whereDate('date', $dnsDate->toDateString())
-            ->orderByDesc('hit_count')
-            ->limit(35)
-            ->get(['domain', 'category', 'hit_count', 'date'])
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('updated_at')
+            ->limit(150)
+            ->get(['domain', 'category', 'hit_count', 'date', 'first_seen_at', 'last_seen_at'])
             ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
-            ->take(15)
-            ->values();
+            ->take(100)
+            ->values()
+            ->map(fn ($d) => [
+                'domain' => $d->domain,
+                'category' => $d->category,
+                'hit_count' => (int) $d->hit_count,
+                'date' => $d->date?->toDateString(),
+                'first_seen_time' => $d->first_seen_at?->format('H:i'),
+                'last_seen_time' => $d->last_seen_at?->format('H:i'),
+            ]);
 
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
 

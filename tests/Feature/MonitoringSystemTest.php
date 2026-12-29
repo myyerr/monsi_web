@@ -451,14 +451,22 @@ class MonitoringSystemTest extends TestCase
         $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
         $student = Student::where('nim', '20220001')->firstOrFail();
 
-        // Noise detection filters Chrome DoH, Google beacons, AppsFlyer, WhatsApp/FB background SDKs
+        // Noise detection filters Chrome DoH, Google beacons, AppsFlyer, WhatsApp/FB/CDN/telemetry subdomains
         $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('chrome.cloudflare-dns.com'));
         $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('beacons3.gvt2.com'));
         $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('2gbelh-launches.appsflyersdk.com'));
         $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('g.whatsapp.net'));
         $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('graph.facebook.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('signaler-pa.clients6.google.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('ab.chatgpt.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('yt4.ggpht.com'));
+        $this->assertTrue(\App\Services\AdGuardSyncService::isNoiseDomain('accounts.google.com'));
         $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('github.com'));
         $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('scholar.google.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('chatgpt.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('colab.research.google.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('tiktok.com'));
+        $this->assertFalse(\App\Services\AdGuardSyncService::isNoiseDomain('youtube.com'));
 
         // Seed today (< 60m session with 80% focus) + noise domain + yesterday domain
         DB::table('radacct')->where('username', $student->nim)->delete();
@@ -484,6 +492,8 @@ class MonitoringSystemTest extends TestCase
             'domain' => 'github.com',
             'category' => 'productive',
             'hit_count' => 12,
+            'first_seen_at' => now()->subMinutes(10),
+            'last_seen_at' => now()->subMinutes(5),
         ]);
         \App\Models\DnsActivityLog::create([
             'student_id' => $student->id,
@@ -492,6 +502,8 @@ class MonitoringSystemTest extends TestCase
             'domain' => 'youtube.com',
             'category' => 'distraction',
             'hit_count' => 2,
+            'first_seen_at' => now()->subMinutes(2),
+            'last_seen_at' => now()->subMinute(),
         ]);
         \App\Models\DnsActivityLog::create([
             'student_id' => $student->id,
@@ -500,6 +512,7 @@ class MonitoringSystemTest extends TestCase
             'domain' => 'beacons3.gvt2.com',
             'category' => 'neutral',
             'hit_count' => 40,
+            'last_seen_at' => now(),
         ]);
         \App\Models\DnsActivityLog::create([
             'student_id' => $student->id,
@@ -508,6 +521,7 @@ class MonitoringSystemTest extends TestCase
             'domain' => 'stackoverflow.com',
             'category' => 'productive',
             'hit_count' => 7,
+            'last_seen_at' => now()->subDay(),
         ]);
 
         // Cleanup removes noise row and recalculates focus score cleanly (12 / (12 + 3) = 80%)
@@ -516,7 +530,7 @@ class MonitoringSystemTest extends TestCase
         $this->assertDatabaseMissing('dns_activity_logs', ['domain' => 'beacons3.gvt2.com']);
 
         // Login API and verify:
-        // 1) studentHistory defaults to today only (shows today's github.com + youtube.com, NOT yesterday's stackoverflow.com)
+        // 1) studentHistory defaults to today only, ordered newest-first (youtube.com before github.com), with last_seen_time
         $token = $this->postJson('/api/auth/login', [
             'identifier' => 'dosen@lab.local',
             'password' => 'dosen123',
@@ -530,9 +544,10 @@ class MonitoringSystemTest extends TestCase
             ->json('dns_summary');
 
         $this->assertCount(2, $history);
-        $this->assertEquals('github.com', $history[0]['domain']);
+        $this->assertEquals('youtube.com', $history[0]['domain']);
+        $this->assertNotEmpty($history[0]['last_seen_time']);
 
-        // 2) Calendar includes per-day domains on today's attendee
+        // 2) Calendar includes per-day domains on today's attendee (newest first)
         $calendar = $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/dosen/dashboard')
             ->assertOk()
@@ -543,7 +558,40 @@ class MonitoringSystemTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $todayCell['count']);
         $andiAtt = collect($todayCell['attendees'])->firstWhere('nim', '20220001');
         $this->assertNotNull($andiAtt);
-        $this->assertEquals('github.com', $andiAtt['domains'][0]['domain']);
+        $this->assertEquals('youtube.com', $andiAtt['domains'][0]['domain']);
+
+        // 3) Re-syncing identical AdGuard querylog must NEVER double-count hit_count (timezone bug regression)
+        config([
+            'monitoring.adguard.url' => 'http://adguard.test',
+            'monitoring.adguard.username' => 'admin',
+            'monitoring.adguard.password' => 'secret',
+        ]);
+        DB::table('radacct')->insert([
+            'username' => $student->nim,
+            'framedipaddress' => '192.168.50.99',
+            'acctstarttime' => now()->subMinutes(10)->toDateTimeString(),
+            'acctstoptime' => null,
+            'acctinputoctets' => 0,
+            'acctoutputoctets' => 0,
+        ]);
+        \Illuminate\Support\Facades\Http::fake([
+            'http://adguard.test/control/querylog*' => \Illuminate\Support\Facades\Http::response([
+                'data' => [
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'tiktok.com'], 'time' => now()->subSeconds(10)->utc()->toIso8601String()],
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'tiktok.com'], 'time' => now()->subSeconds(30)->utc()->toIso8601String()],
+                ],
+            ]),
+        ]);
+
+        $adguard = app(\App\Services\AdGuardSyncService::class);
+        $firstRun = $adguard->syncQueryLog();
+        $secondRun = $adguard->syncQueryLog();
+        $this->assertEquals(2, $firstRun['synced']);
+        $this->assertEquals(0, $secondRun['synced']);
+        $this->assertEquals(2, \App\Models\DnsActivityLog::where('student_id', $student->id)->where('domain', 'tiktok.com')->value('hit_count'));
+        DB::table('radacct')->where('username', $student->nim)->delete();
+        \App\Models\DnsActivityLog::where('student_id', $student->id)->where('domain', 'tiktok.com')->delete();
+        $adguard->recalculateFocusScore($student->id, today()->toDateString());
 
         // 3) Reports show 1 present day, 18 minutes (0.3h), and real 80% focus (not empty/0)
         $reportRows = $this->withHeader('Authorization', "Bearer {$token}")

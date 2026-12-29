@@ -44,11 +44,12 @@ class MahasiswaController extends Controller
         $domainCategories = DomainCategory::all();
         $todayDns = DnsActivityLog::where('student_id', $student->id)
             ->whereDate('date', today())
-            ->orderByDesc('hit_count')
-            ->limit(25)
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('updated_at')
+            ->limit(80)
             ->get()
             ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
-            ->take(8)
+            ->take(30)
             ->values();
 
         $leaves = StudentLeave::where('student_id', $student->id)

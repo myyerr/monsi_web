@@ -39,9 +39,14 @@
     <div class="lg:col-span-5 space-y-5">
         <section class="sheet p-4">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h2 class="text-sm font-semibold text-[#122026]">
-                    Aktivitas Domain ({{ $dnsDate->isToday() ? 'Hari Ini' : $dnsDate->translatedFormat('d M Y') }})
-                </h2>
+                <div class="flex items-center gap-2">
+                    <h2 class="text-sm font-semibold text-[#122026]">
+                        Aktivitas Domain ({{ $dnsDate->isToday() ? 'Hari Ini' : $dnsDate->translatedFormat('d M Y') }})
+                    </h2>
+                    @if($dnsLogs->isNotEmpty())
+                        <span class="pill pill-slate">{{ $dnsLogs->count() }}</span>
+                    @endif
+                </div>
                 <form method="GET" action="{{ route('dosen.students.show', $student) }}" class="flex items-center gap-1.5 no-print">
                     <input type="hidden" name="range" value="{{ request('range', 'month') }}">
                     <input type="date" name="dns_date" aria-label="Pilih tanggal aktivitas domain"
@@ -56,21 +61,34 @@
             @if($dnsLogs->isEmpty())
                 <p class="text-xs text-[#4B5E63]">Belum ada aktivitas domain tercatat pada tanggal ini.</p>
             @else
-                <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1 text-xs">
-                    @foreach($dnsLogs as $log)
-                        @php
-                            $catLabel = $log->category === 'productive' ? 'produktif' : ($log->category === 'distraction' ? 'distraksi' : 'netral');
-                        @endphp
-                        <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#DCE1DC] last:border-0">
-                            <div class="min-w-0">
-                                <div class="font-mono-data text-[#122026] truncate">{{ $log->domain }}</div>
-                                <div class="text-[11px] text-[#4B5E63]">{{ $log->hit_count }} permintaan</div>
-                            </div>
-                            <span class="pill shrink-0 {{ $log->category === 'productive' ? 'pill-teal' : ($log->category === 'distraction' ? 'pill-crimson' : 'pill-slate') }}">
-                                {{ $catLabel }}
-                            </span>
-                        </div>
-                    @endforeach
+                <div class="max-h-72 overflow-y-auto rounded-lg border border-[#DCE1DC]">
+                    <table class="w-full text-left text-xs">
+                        <thead class="sticky top-0 bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
+                            <tr>
+                                <th class="px-2.5 py-2 font-semibold w-14">Jam</th>
+                                <th class="px-2.5 py-2 font-semibold">Domain</th>
+                                <th class="px-2 py-2 font-semibold text-right w-12">Akses</th>
+                                <th class="px-2.5 py-2 font-semibold text-right w-20">Kategori</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#DCE1DC] bg-white">
+                            @foreach($dnsLogs as $log)
+                                @php
+                                    $catLabel = $log->category === 'productive' ? 'produktif' : ($log->category === 'distraction' ? 'distraksi' : 'netral');
+                                @endphp
+                                <tr class="hover:bg-[#F6F7F4]">
+                                    <td class="px-2.5 py-2 font-mono-data text-[11px] text-[#4B5E63] whitespace-nowrap">{{ $log->last_seen_at?->format('H:i') ?? '-' }}</td>
+                                    <td class="px-2.5 py-2 font-mono-data text-[#122026] break-all">{{ $log->domain }}</td>
+                                    <td class="px-2 py-2 font-mono-data text-[11px] text-right text-[#4B5E63] whitespace-nowrap">{{ $log->hit_count }}x</td>
+                                    <td class="px-2.5 py-2 text-right whitespace-nowrap">
+                                        <span class="pill {{ $log->category === 'productive' ? 'pill-teal' : ($log->category === 'distraction' ? 'pill-crimson' : 'pill-slate') }}">
+                                            {{ $catLabel }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
                 </div>
             @endif
         </section>

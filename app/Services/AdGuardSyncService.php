@@ -23,10 +23,16 @@ class AdGuardSyncService
         'b-graph.facebook.com',
         'edge-mqtt.facebook.com',
         'star.c10r.facebook.com',
+        'accounts.google.com',
+        'play.google.com',
+        'ogs.google.com',
+        'apis.google.com',
+        'signaler-pa.clients6.google.com',
         'connectivitycheck.gstatic.com',
         'connectivitycheck.android.com',
         'clients3.google.com',
         'clients4.google.com',
+        'clients6.google.com',
         'mtalk.google.com',
         'alt1-mtalk.google.com',
         'alt2-mtalk.google.com',
@@ -72,7 +78,24 @@ class AdGuardSyncService
         'gvt1.com',
         'gvt2.com',
         'gvt3.com',
+        'ggpht.com',
+        'ytimg.com',
+        'googlevideo.com',
         '1e100.net',
+        'oaistatic.com',
+        'oaiusercontent.com',
+        'githubassets.com',
+        'githubusercontent.com',
+        'tiktokcdn.com',
+        'tiktokcdn-us.com',
+        'tiktokcdn-eu.com',
+        'ttwstatic.com',
+        'bytefcdn.com',
+        'byteimg.com',
+        'tiktokv.com',
+        'tiktokv.us',
+        'twimg.com',
+        'cdninstagram.com',
         'appsflyersdk.com',
         'appsflyer.com',
         'app-measurement.com',
@@ -157,8 +180,13 @@ class AdGuardSyncService
             return true;
         }
 
-        // Common automated background host prefixes
-        if (preg_match('/^(ocsp|crl|telemetry|metrics|beacons?\d*|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk)\./', $domain)) {
+        // Google internal client/telemetry endpoints at any subdomain depth
+        if (preg_match('/(^|\.)clients\d*\.google\.com$/', $domain)) {
+            return true;
+        }
+
+        // Common automated background host prefixes (telemetry, A/B testing, CDN, sockets)
+        if (preg_match('/^(ab|ocsp\d*|crl|telemetry|metrics|analytics|stats|events|beacons?\d*|signaler-pa|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk|static\d*|cdn\d*|assets\d*|img\d*|images\d*|fonts\d*|media\d*|edge\d*|collector|alive|ws\d*|realtime|logging|logs|crash|diag|diagnostics|detectportal|pki|scontent[^.]*)\./', $domain)) {
             return true;
         }
 
@@ -191,7 +219,7 @@ class AdGuardSyncService
         try {
             $response = Http::timeout(8)
                 ->withBasicAuth($username, $password)
-                ->get("{$baseUrl}/control/querylog", ['limit' => 500]);
+                ->get("{$baseUrl}/control/querylog", ['limit' => 1000]);
 
             if (! $response->successful()) {
                 return ['status' => 'error', 'reason' => "HTTP {$response->status()}", 'synced' => 0, 'cleaned' => $cleaned];
@@ -202,11 +230,14 @@ class AdGuardSyncService
             return ['status' => 'error', 'reason' => $e->getMessage(), 'synced' => 0, 'cleaned' => $cleaned];
         }
 
+        $tz = config('app.timezone', 'Asia/Jakarta');
+        $isPgsql = DB::getDriverName() === 'pgsql';
         $studentsByNim = Student::all()->keyBy('nim');
         $affectedPairs = [];
         $synced = 0;
 
-        foreach ($entries as $entry) {
+        // AdGuard returns newest-first; iterate oldest-first so last_seen_at advances monotonically without double-counting.
+        foreach (array_reverse($entries) as $entry) {
             $clientIp = $entry['client'] ?? null;
             $domain = strtolower(trim((string) ($entry['question']['name'] ?? ''), '.'));
             $timeRaw = $entry['time'] ?? null;
@@ -219,15 +250,17 @@ class AdGuardSyncService
                 continue;
             }
 
-            $timestamp = Carbon::parse($timeRaw)->utc();
-            $tsStr = $timestamp->toDateTimeString();
+            $utcTs = Carbon::parse($timeRaw)->utc();
+            // Store and compare timestamps in app timezone (Asia/Jakarta) because dns_activity_logs uses timestamp without time zone.
+            $localTs = $utcTs->copy()->setTimezone($tz);
+            $radacctTsStr = $isPgsql ? $utcTs->toDateTimeString() : $localTs->toDateTimeString();
 
             $session = DB::table('radacct')
                 ->where('framedipaddress', $clientIp)
-                ->where('acctstarttime', '<=', $tsStr)
-                ->where(function ($q) use ($tsStr) {
+                ->where('acctstarttime', '<=', $radacctTsStr)
+                ->where(function ($q) use ($radacctTsStr) {
                     $q->whereNull('acctstoptime')
-                        ->orWhere('acctstoptime', '>=', $tsStr);
+                        ->orWhere('acctstoptime', '>=', $radacctTsStr);
                 })
                 ->orderByDesc('acctstarttime')
                 ->first();
@@ -238,7 +271,7 @@ class AdGuardSyncService
 
             $student = $studentsByNim->get($session->username);
             $category = $this->classifyDomain($domain, $categories);
-            $dateStr = $timestamp->copy()->setTimezone('Asia/Jakarta')->toDateString();
+            $dateStr = $localTs->toDateString();
 
             $existing = DnsActivityLog::where('student_id', $student->id)
                 ->whereDate('date', $dateStr)
@@ -246,14 +279,14 @@ class AdGuardSyncService
                 ->first();
 
             if ($existing) {
-                if ($existing->last_seen_at && $timestamp->lte($existing->last_seen_at)) {
+                if ($existing->last_seen_at && $localTs->lte($existing->last_seen_at)) {
                     continue;
                 }
                 $existing->increment('hit_count');
                 $existing->update([
                     'framed_ip' => $clientIp,
                     'category' => $category,
-                    'last_seen_at' => $timestamp,
+                    'last_seen_at' => $localTs,
                 ]);
             } else {
                 DnsActivityLog::create([
@@ -263,8 +296,8 @@ class AdGuardSyncService
                     'domain' => $domain,
                     'category' => $category,
                     'hit_count' => 1,
-                    'first_seen_at' => $timestamp,
-                    'last_seen_at' => $timestamp,
+                    'first_seen_at' => $localTs,
+                    'last_seen_at' => $localTs,
                 ]);
             }
 

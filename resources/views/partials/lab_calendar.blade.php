@@ -79,17 +79,24 @@
                 const domains = Array.isArray(a.domains) ? a.domains : [];
                 let domHtml = '';
                 if (domains.length > 0) {
-                    domHtml = '<div class="space-y-1">' + domains.map(function (d) {
-                        const dp = d.category === 'productive' ? 'pill-teal' : (d.category === 'distraction' ? 'pill-crimson' : 'pill-slate');
-                        const dl = d.category === 'productive' ? 'produktif' : (d.category === 'distraction' ? 'distraksi' : 'netral');
-                        return '<div class="flex items-center justify-between gap-2 py-1 border-b border-[#DCE1DC]/70 last:border-0">' +
-                            '<span class="font-mono-data text-[11px] text-[#122026] truncate">' + esc(d.domain) + '</span>' +
-                            '<div class="flex items-center gap-1.5 shrink-0">' +
-                                '<span class="font-mono-data text-[10px] text-[#4B5E63]">' + esc(d.hit_count) + 'x</span>' +
-                                '<span class="pill ' + dp + '">' + dl + '</span>' +
-                            '</div>' +
-                        '</div>';
-                    }).join('') + '</div>';
+                    domHtml = '<div class="max-h-48 overflow-y-auto rounded-md border border-[#DCE1DC]">' +
+                        '<table class="w-full text-left text-[11px]">' +
+                            '<thead class="sticky top-0 bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">' +
+                                '<tr><th class="px-2 py-1 font-semibold w-12">Jam</th><th class="px-2 py-1 font-semibold">Domain</th><th class="px-2 py-1 font-semibold text-right">Kategori</th></tr>' +
+                            '</thead>' +
+                            '<tbody class="divide-y divide-[#DCE1DC]/70 bg-white">' +
+                            domains.map(function (d) {
+                                const dp = d.category === 'productive' ? 'pill-teal' : (d.category === 'distraction' ? 'pill-crimson' : 'pill-slate');
+                                const dl = d.category === 'productive' ? 'produktif' : (d.category === 'distraction' ? 'distraksi' : 'netral');
+                                return '<tr>' +
+                                    '<td class="px-2 py-1 font-mono-data text-[10px] text-[#4B5E63] whitespace-nowrap">' + esc(d.last_seen_time || '-') + '</td>' +
+                                    '<td class="px-2 py-1 font-mono-data text-[#122026] break-all">' + esc(d.domain) + ' <span class="text-[10px] text-[#4B5E63]">(' + esc(d.hit_count) + 'x)</span></td>' +
+                                    '<td class="px-2 py-1 text-right whitespace-nowrap"><span class="pill ' + dp + '">' + dl + '</span></td>' +
+                                '</tr>';
+                            }).join('') +
+                            '</tbody>' +
+                        '</table>' +
+                    '</div>';
                 } else {
                     domHtml = '<p class="text-[11px] text-[#4B5E63]">Belum ada domain tercatat pada tanggal ini.</p>';
                 }
