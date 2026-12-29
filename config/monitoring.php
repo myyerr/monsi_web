@@ -8,6 +8,7 @@ return [
     ],
     'mikrotik' => [
         'hotspot_login_url' => env('MIKROTIK_HOTSPOT_URL', 'http://192.168.50.1/login'),
+        'wan_ip' => env('MIKROTIK_WAN_IP', '10.5.6.106'),
     ],
     'student_email_domain' => env('STUDENT_EMAIL_DOMAIN', 'student.trunojoyo.ac.id'),
     'fcm' => [

@@ -142,6 +142,25 @@ class AdGuardSyncService
         'tailscale.com',
         'brave.com',
         's3.amazonaws.com',
+        'on.aws',
+        'ts.net',
+        'nflximg.net',
+        'nflxso.net',
+        'nflxext.com',
+        'vimeocdn.com',
+        'onetrust.io',
+        'onetrust.com',
+        'adsrvr.org',
+        'sc-static.net',
+        'facebook.net',
+        'recaptcha.net',
+        'googlezip.net',
+        'leadforensics.com',
+        'featureassets.org',
+        'prodregistryv2.org',
+        'lenovo.com',
+        'wns.windows.com',
+        'mp.microsoft.com',
         'run.app',
         'stardesk.net',
         'weather.com',
@@ -226,7 +245,7 @@ class AdGuardSyncService
         }
 
         // Common automated background host prefixes (telemetry, A/B testing, API/auth/updater, CDN, sockets)
-        if (preg_match('/^(ab|api\d*|t|px|csp|wxdata|ocsp\d*|crl\d*|telemetry|metrics|analytics|stats|events|beacons?\d*|signaler-pa|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk|static\d*|cdn\d*|assets\d*|img\d*|images\d*|fonts\d*|media\d*|edge\d*|collector|alive|ws\d*|realtime|logging|logs?|crash|diag|diagnostics|detectportal|pki|scontent[^.]*|ohttp-[^.]*|go-updater|variations|pkgs|accounts|login|auth|sso|ads|ad|config|relay|ecs|substrate|browser\.events|fd\.api|prod\.rewardsplatform|dcg)\./', $domain)) {
+        if (preg_match('/^(ab|api\d*|t|px|csp|wxdata|ocsp\d*|crl\d*|telemetry|metrics|analytics|stats|events|beacons?\d*|signaler-pa|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk|static\d*|cdn\d*|assets\d*|img\d*|images\d*|fonts\d*|media\d*|edge\d*|collector|alive|ws\d*|realtime|logging|logs?|crash|diag|diagnostics|detectportal|pki|scontent[^.]*|ohttp-[^.]*|go-updater|variations|pkgs|accounts|login|auth|sso|ads|ad|config|relay|ecs|substrate|browser\.events|fd\.api|prod\.rewardsplatform|dcg|errors|ichnaea-web|cookies-data|geolocation|filedownload|player|lensflare|arclight|vod-adaptive[^.]*|secure)\./', $domain)) {
             return true;
         }
 
@@ -392,6 +411,45 @@ class AdGuardSyncService
         }
 
         return count($deleteIds);
+    }
+
+    private const PRIMARY_EXTRA_HOSTS = [
+        'whatsapp.com',
+        'web.whatsapp.com',
+        'google.com',
+        'google.co.id',
+        'drive.google.com',
+        'colab.research.google.com',
+        'gemini.google.com',
+        'facebook.com',
+        'canva.com',
+        'notion.so',
+        'kaggle.com',
+        'medium.com',
+        'wikipedia.org',
+        'linkedin.com',
+        'vimeo.com',
+        'bing.com',
+    ];
+
+    public static function isPrimaryDisplayDomain(string $domain, Collection $categories): bool
+    {
+        $domain = self::normalizeDomain($domain);
+
+        foreach ($categories as $cat) {
+            $pattern = strtolower(trim($cat->domain_pattern, '.'));
+            if ($domain === $pattern || str_ends_with($domain, ".{$pattern}")) {
+                return true;
+            }
+        }
+
+        foreach (self::PRIMARY_EXTRA_HOSTS as $host) {
+            if ($domain === $host || str_ends_with($domain, ".{$host}")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function classifyDomain(string $domain, Collection $categories): string

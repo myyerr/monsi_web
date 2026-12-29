@@ -61,6 +61,13 @@
             @if($dnsLogs->isEmpty())
                 <p class="text-xs text-[#4B5E63]">Belum ada aktivitas domain tercatat pada tanggal ini.</p>
             @else
+                <div class="flex items-center justify-between gap-2 mb-2.5 no-print">
+                    <div class="inline-flex rounded-lg border border-[#C9CFC6] bg-[#F3F4F0] p-0.5 text-[11px] font-semibold">
+                        <button type="button" id="dns-tab-primary" onclick="filterDnsScope('primary')" class="px-2.5 py-1 rounded-md bg-[#D4ED57] text-[#111827] border border-[#2A2B22]">Utama</button>
+                        <button type="button" id="dns-tab-all" onclick="filterDnsScope('all')" class="px-2.5 py-1 rounded-md text-[#4B5563]">Semua ({{ $dnsLogs->count() }})</button>
+                    </div>
+                    <span id="dns-visible-note" class="text-[11px] text-[#4B5E63]"></span>
+                </div>
                 <div class="max-h-72 overflow-y-auto rounded-lg border border-[#DCE1DC]">
                     <table class="w-full text-left text-xs">
                         <thead class="sticky top-0 bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
@@ -71,12 +78,12 @@
                                 <th class="px-2.5 py-2 font-semibold text-right w-20">Kategori</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-[#DCE1DC] bg-white">
+                        <tbody id="dns-table-body" class="divide-y divide-[#DCE1DC] bg-white">
                             @foreach($dnsLogs as $log)
                                 @php
                                     $catLabel = $log->category === 'productive' ? 'produktif' : ($log->category === 'distraction' ? 'distraksi' : 'netral');
                                 @endphp
-                                <tr class="hover:bg-[#F6F7F4]">
+                                <tr data-primary="{{ $log->is_primary ? '1' : '0' }}" class="hover:bg-[#F6F7F4]">
                                     <td class="px-2.5 py-2 font-mono-data text-[11px] text-[#4B5E63] whitespace-nowrap">{{ $log->last_seen_at?->format('H:i') ?? '-' }}</td>
                                     <td class="px-2.5 py-2 font-mono-data text-[#122026] break-all">{{ $log->domain }}</td>
                                     <td class="px-2 py-2 font-mono-data text-[11px] text-right text-[#4B5E63] whitespace-nowrap">{{ $log->hit_count }}x</td>
@@ -90,6 +97,26 @@
                         </tbody>
                     </table>
                 </div>
+                <script>
+                    window.filterDnsScope = function (scope) {
+                        const rows = document.querySelectorAll('#dns-table-body tr');
+                        let shown = 0;
+                        rows.forEach(function (tr) {
+                            const show = scope === 'all' || tr.dataset.primary === '1';
+                            tr.style.display = show ? '' : 'none';
+                            if (show) shown++;
+                        });
+                        const pBtn = document.getElementById('dns-tab-primary');
+                        const aBtn = document.getElementById('dns-tab-all');
+                        if (pBtn && aBtn) {
+                            pBtn.className = scope === 'primary' ? 'px-2.5 py-1 rounded-md bg-[#D4ED57] text-[#111827] border border-[#2A2B22]' : 'px-2.5 py-1 rounded-md text-[#4B5563]';
+                            aBtn.className = scope === 'all' ? 'px-2.5 py-1 rounded-md bg-[#D4ED57] text-[#111827] border border-[#2A2B22]' : 'px-2.5 py-1 rounded-md text-[#4B5563]';
+                        }
+                        const note = document.getElementById('dns-visible-note');
+                        if (note) note.textContent = shown + ' situs ditampilkan';
+                    };
+                    window.filterDnsScope('primary');
+                </script>
             @endif
         </section>
 

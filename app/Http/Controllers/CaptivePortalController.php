@@ -18,13 +18,41 @@ class CaptivePortalController extends Controller
     {
         $rawLoginOnly = (string) $request->query('link-login-only', '');
         $rawOrig = (string) $request->query('link-orig', '');
+        $rawMac = (string) $request->query('mac', '');
+        $rawIp = (string) $request->query('ip', '');
+
+        $validLoginOnly = $this->isAllowedMikrotikLoginUrl($rawLoginOnly) ? $rawLoginOnly : '';
+
+        if ($validLoginOnly !== '') {
+            // Preserve MikroTik Hotspot context across /register -> /verify-email -> /portal redirect
+            $request->session()->put('hotspot_ctx', [
+                'link_login_only' => $validLoginOnly,
+                'link_orig' => $this->sanitizeOrigUrl($rawOrig),
+                'mac' => $rawMac,
+                'ip' => $rawIp ?: $request->ip(),
+            ]);
+        }
+
+        $ctx = (array) $request->session()->get('hotspot_ctx', []);
+        $linkLoginOnly = $validLoginOnly ?: (string) ($ctx['link_login_only'] ?? '');
+        $linkOrig = $rawOrig !== '' ? $this->sanitizeOrigUrl($rawOrig) : (string) ($ctx['link_orig'] ?? route('mahasiswa.dashboard'));
+        $mac = $rawMac !== '' ? $rawMac : (string) ($ctx['mac'] ?? '');
+        $ip = $rawIp !== '' ? $rawIp : (string) ($ctx['ip'] ?? $request->ip());
+
+        // Even if student opened /portal directly in browser (without Wi-Fi popup), auto-target MikroTik when on lab Wi-Fi
+        if ($linkLoginOnly === '' && $this->isFromMikrotikWifi($request)) {
+            $defaultUrl = (string) config('monitoring.mikrotik.hotspot_login_url', 'http://192.168.50.1/login');
+            if ($this->isAllowedMikrotikLoginUrl($defaultUrl)) {
+                $linkLoginOnly = $defaultUrl;
+            }
+        }
 
         return view('portal.login', [
-            'mac' => (string) $request->query('mac', ''),
-            'ip' => (string) $request->query('ip', $request->ip()),
+            'mac' => $mac,
+            'ip' => $ip,
             'prefillNim' => trim((string) $request->query('nim', '')),
-            'linkLoginOnly' => $this->isAllowedMikrotikLoginUrl($rawLoginOnly) ? $rawLoginOnly : '',
-            'linkOrig' => $this->sanitizeOrigUrl($rawOrig),
+            'linkLoginOnly' => $linkLoginOnly,
+            'linkOrig' => $linkOrig,
             'mikrotikError' => (string) $request->query('error', ''),
         ]);
     }
@@ -99,15 +127,25 @@ class CaptivePortalController extends Controller
 
         // Strict allowlist check: only forward credentials to configured MikroTik Hotspot login URL
         $requestedLoginUrl = trim((string) ($data['link_login_only'] ?? ''));
+        if ($requestedLoginUrl === '') {
+            $requestedLoginUrl = trim((string) $request->session()->get('hotspot_ctx.link_login_only', ''));
+        }
+        if ($requestedLoginUrl === '' && $this->isFromMikrotikWifi($request)) {
+            $requestedLoginUrl = (string) config('monitoring.mikrotik.hotspot_login_url', 'http://192.168.50.1/login');
+        }
+
         if ($requestedLoginUrl !== '') {
             if (! $this->isAllowedMikrotikLoginUrl($requestedLoginUrl)) {
                 return back()->withInput($request->only('nim', 'daily_goal'))
                     ->withErrors(['nim' => 'Alamat tujuan Hotspot MikroTik tidak valid atau tidak diizinkan.']);
             }
 
+            $origUrl = (string) ($data['link_orig'] ?? $request->session()->get('hotspot_ctx.link_orig', ''));
+            $request->session()->forget('hotspot_ctx');
+
             return view('portal.mikrotik_handoff', [
                 'linkLoginOnly' => $requestedLoginUrl,
-                'linkOrig' => $this->sanitizeOrigUrl((string) ($data['link_orig'] ?? '')),
+                'linkOrig' => $this->sanitizeOrigUrl($origUrl),
                 'username' => $student->nim,
                 'password' => $data['password'],
             ]);
@@ -119,6 +157,15 @@ class CaptivePortalController extends Controller
 
         return redirect()->route('mahasiswa.dashboard')
             ->with('status', 'Login Captive Portal berhasil (mode simulasi lokal). Target harian tersimpan.');
+    }
+
+    private function isFromMikrotikWifi(Request $request): bool
+    {
+        $clientIp = (string) $request->ip();
+        $wanIp = (string) config('monitoring.mikrotik.wan_ip', '10.5.6.106');
+
+        return ($wanIp !== '' && $clientIp === $wanIp)
+            || str_starts_with($clientIp, '192.168.50.');
     }
 
     private function isAllowedMikrotikLoginUrl(string $url): bool

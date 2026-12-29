@@ -218,5 +218,33 @@
             @yield('content')
         </main>
     @endauth
+
+    <script>
+        (function () {
+            const eyeOpen = '<svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            const eyeOff = '<svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+            document.querySelectorAll('input[type="password"]:not([data-no-toggle])').forEach(function (input) {
+                if (input.dataset.pwEnhanced) return;
+                input.dataset.pwEnhanced = '1';
+                const wrap = document.createElement('div');
+                wrap.className = 'relative';
+                input.parentNode.insertBefore(wrap, input);
+                wrap.appendChild(input);
+                input.classList.add('pr-10');
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'absolute inset-y-0 right-0 px-2.5 flex items-center text-[#4B5563] hover:text-[#111827] focus:outline-none';
+                btn.setAttribute('aria-label', 'Tampilkan password');
+                btn.innerHTML = eyeOpen;
+                btn.addEventListener('click', function () {
+                    const show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    btn.innerHTML = show ? eyeOff : eyeOpen;
+                    btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+                });
+                wrap.appendChild(btn);
+            });
+        })();
+    </script>
 </body>
 </html>

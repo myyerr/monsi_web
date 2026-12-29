@@ -152,7 +152,12 @@ class DosenController extends Controller
             ->get()
             ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
             ->take(100)
-            ->values();
+            ->values()
+            ->map(function ($d) use ($domainCategories) {
+                $d->is_primary = AdGuardSyncService::isPrimaryDisplayDomain((string) $d->domain, $domainCategories);
+
+                return $d;
+            });
 
         $leaves = StudentLeave::where('student_id', $student->id)
             ->orderByDesc('date')

@@ -123,6 +123,7 @@
     (function () {
         const nimInput = document.getElementById('reg_nim');
         const emailInput = document.getElementById('reg_email');
+        const angkatanInput = document.getElementById('reg_angkatan');
         if (!nimInput || !emailInput) return;
         const domain = @json($emailDomain);
         nimInput.addEventListener('input', function () {
@@ -130,10 +131,26 @@
             if (digits.length >= 4 && (!emailInput.dataset.manual || emailInput.value === '')) {
                 emailInput.value = digits + '@' + domain;
             }
+            if (angkatanInput && !angkatanInput.dataset.manual && digits.length >= 2) {
+                let year = null;
+                if (digits.startsWith('20') && digits.length >= 4) {
+                    year = parseInt(digits.slice(0, 4), 10);
+                } else {
+                    year = 2000 + parseInt(digits.slice(0, 2), 10);
+                }
+                if (year >= 2018 && year <= 2030) {
+                    angkatanInput.value = String(year);
+                }
+            }
         });
         emailInput.addEventListener('input', function () {
             emailInput.dataset.manual = '1';
         });
+        if (angkatanInput) {
+            angkatanInput.addEventListener('input', function () {
+                angkatanInput.dataset.manual = '1';
+            });
+        }
     })();
 </script>
 @endsection

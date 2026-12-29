@@ -255,6 +255,7 @@ class DosenApiController extends Controller
                 'date' => $d->date?->toDateString(),
                 'first_seen_time' => $d->first_seen_at?->format('H:i'),
                 'last_seen_time' => $d->last_seen_at?->format('H:i'),
+                'is_primary' => AdGuardSyncService::isPrimaryDisplayDomain((string) $d->domain, $domainCategories),
             ]);
 
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));

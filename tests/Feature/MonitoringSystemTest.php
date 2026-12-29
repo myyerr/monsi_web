@@ -609,5 +609,25 @@ class MonitoringSystemTest extends TestCase
         $this->assertEquals(18, $andiRep['total_minutes']);
         $this->assertEquals(0.3, $andiRep['total_hours']);
         $this->assertEquals(80, $andiRep['avg_focus']);
+
+        // 4) Hotspot context persists in session across /portal -> /register -> /portal?nim=...
+        $this->get('/portal?mac=AA:BB:CC:DD:EE:FF&link-login-only=http://192.168.50.1/login&link-orig=http://10.5.6.104/mahasiswa')
+            ->assertOk()
+            ->assertSee('AA:BB:CC:DD:EE:FF');
+
+        $this->get('/portal?nim=20220001')
+            ->assertOk()
+            ->assertSee('AA:BB:CC:DD:EE:FF')
+            ->assertSee('http://192.168.50.1/login');
+
+        // 5) Direct /portal/login from MikroTik WAN IP (10.5.6.106) hands off to MikroTik automatically even without query params
+        $this->flushSession();
+        $this->withServerVariables(['REMOTE_ADDR' => '10.5.6.106'])
+            ->post('/portal/login', [
+                'nim' => '20220001',
+                'password' => 'mahasiswa123',
+            ])
+            ->assertOk()
+            ->assertSee('http://192.168.50.1/login');
     }
 }
