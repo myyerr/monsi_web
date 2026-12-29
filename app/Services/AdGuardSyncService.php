@@ -24,6 +24,8 @@ class AdGuardSyncService
         'edge-mqtt.facebook.com',
         'star.c10r.facebook.com',
         'accounts.google.com',
+        'accounts.youtube.com',
+        'history.google.com',
         'play.google.com',
         'ogs.google.com',
         'apis.google.com',
@@ -65,6 +67,14 @@ class AdGuardSyncService
         'www.msftconnecttest.com',
         'www.msftncsi.com',
         'dns.msftncsi.com',
+        'login.microsoftonline.com',
+        'ecs.office.com',
+        'substrate.office.com',
+        'config.teams.microsoft.com',
+        'relay.communication.microsoft.com',
+        'fd.api.iris.microsoft.com',
+        'prod.rewardsplatform.microsoft.com',
+        'dcg.microsoft.com',
         'time.windows.com',
         'time.google.com',
         'time.apple.com',
@@ -81,6 +91,8 @@ class AdGuardSyncService
         'ggpht.com',
         'ytimg.com',
         'googlevideo.com',
+        'withgoogle.com',
+        'fastly-edge.com',
         '1e100.net',
         'oaistatic.com',
         'oaiusercontent.com',
@@ -105,6 +117,8 @@ class AdGuardSyncService
         'googleadservices.com',
         'googletagmanager.com',
         'google-analytics.com',
+        'adnxs.com',
+        'ads.linkedin.com',
         'gstatic.com',
         'googleusercontent.com',
         'googleapis.com',
@@ -117,6 +131,20 @@ class AdGuardSyncService
         'update.microsoft.com',
         'telemetry.microsoft.com',
         'data.microsoft.com',
+        'microsoftpersonalcontent.com',
+        'msn.com',
+        'nelreports.net',
+        'office.net',
+        'azureedge.net',
+        'signalr.net',
+        'aa-rt.sharepoint.com',
+        'vscode-cdn.net',
+        'tailscale.com',
+        'brave.com',
+        's3.amazonaws.com',
+        'run.app',
+        'stardesk.net',
+        'weather.com',
         'apple-dns.net',
         'push.apple.com',
         'ls.apple.com',
@@ -156,6 +184,18 @@ class AdGuardSyncService
         'lan',
     ];
 
+    public static function normalizeDomain(string $domain): string
+    {
+        $domain = strtolower(trim($domain, '.'));
+        if (str_starts_with($domain, 'www.')) {
+            $domain = substr($domain, 4);
+        } elseif (str_starts_with($domain, 'm.') && substr_count($domain, '.') >= 2) {
+            $domain = substr($domain, 2);
+        }
+
+        return $domain;
+    }
+
     public static function isNoiseDomain(string $domain, ?Collection $categories = null): bool
     {
         $domain = strtolower(trim($domain, '.'));
@@ -185,8 +225,8 @@ class AdGuardSyncService
             return true;
         }
 
-        // Common automated background host prefixes (telemetry, A/B testing, CDN, sockets)
-        if (preg_match('/^(ab|ocsp\d*|crl|telemetry|metrics|analytics|stats|events|beacons?\d*|signaler-pa|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk|static\d*|cdn\d*|assets\d*|img\d*|images\d*|fonts\d*|media\d*|edge\d*|collector|alive|ws\d*|realtime|logging|logs|crash|diag|diagnostics|detectportal|pki|scontent[^.]*)\./', $domain)) {
+        // Common automated background host prefixes (telemetry, A/B testing, API/auth/updater, CDN, sockets)
+        if (preg_match('/^(ab|api\d*|t|px|csp|wxdata|ocsp\d*|crl\d*|telemetry|metrics|analytics|stats|events|beacons?\d*|signaler-pa|connectivitycheck|captive|push|mqtt|edge-mqtt|safebrowsing|clients\d*|mtalk|alt\d+-mtalk|static\d*|cdn\d*|assets\d*|img\d*|images\d*|fonts\d*|media\d*|edge\d*|collector|alive|ws\d*|realtime|logging|logs?|crash|diag|diagnostics|detectportal|pki|scontent[^.]*|ohttp-[^.]*|go-updater|variations|pkgs|accounts|login|auth|sso|ads|ad|config|relay|ecs|substrate|browser\.events|fd\.api|prod\.rewardsplatform|dcg)\./', $domain)) {
             return true;
         }
 
@@ -239,21 +279,26 @@ class AdGuardSyncService
         // AdGuard returns newest-first; iterate oldest-first so last_seen_at advances monotonically without double-counting.
         foreach (array_reverse($entries) as $entry) {
             $clientIp = $entry['client'] ?? null;
-            $domain = strtolower(trim((string) ($entry['question']['name'] ?? ''), '.'));
+            $rawDomain = strtolower(trim((string) ($entry['question']['name'] ?? ''), '.'));
             $timeRaw = $entry['time'] ?? null;
 
-            if (! $clientIp || $domain === '' || ! $timeRaw) {
+            if (! $clientIp || $rawDomain === '' || ! $timeRaw) {
                 continue;
             }
 
+            if (self::isNoiseDomain($rawDomain, $categories)) {
+                continue;
+            }
+
+            $domain = self::normalizeDomain($rawDomain);
             if (self::isNoiseDomain($domain, $categories)) {
                 continue;
             }
 
             $utcTs = Carbon::parse($timeRaw)->utc();
-            // Store and compare timestamps in app timezone (Asia/Jakarta) because dns_activity_logs uses timestamp without time zone.
-            $localTs = $utcTs->copy()->setTimezone($tz);
-            $radacctTsStr = $isPgsql ? $utcTs->toDateTimeString() : $localTs->toDateTimeString();
+            // Truncate sub-second microseconds to match PostgreSQL timestamp(0) so repeated syncs never double-count.
+            $localTs = $utcTs->copy()->setTimezone($tz)->startOfSecond();
+            $radacctTsStr = $isPgsql ? $utcTs->copy()->startOfSecond()->toDateTimeString() : $localTs->toDateTimeString();
 
             $session = DB::table('radacct')
                 ->where('framedipaddress', $clientIp)

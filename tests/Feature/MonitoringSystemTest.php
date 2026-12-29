@@ -560,7 +560,7 @@ class MonitoringSystemTest extends TestCase
         $this->assertNotNull($andiAtt);
         $this->assertEquals('youtube.com', $andiAtt['domains'][0]['domain']);
 
-        // 3) Re-syncing identical AdGuard querylog must NEVER double-count hit_count (timezone bug regression)
+        // 3) Re-syncing identical AdGuard querylog WITH sub-second microseconds must NEVER double-count hit_count
         config([
             'monitoring.adguard.url' => 'http://adguard.test',
             'monitoring.adguard.username' => 'admin',
@@ -574,11 +574,15 @@ class MonitoringSystemTest extends TestCase
             'acctinputoctets' => 0,
             'acctoutputoctets' => 0,
         ]);
+        $t1 = now()->subSeconds(30)->utc()->format('Y-m-d\TH:i:s').'.412891234Z';
+        $t2 = now()->subSeconds(10)->utc()->format('Y-m-d\TH:i:s').'.889123456Z';
         \Illuminate\Support\Facades\Http::fake([
             'http://adguard.test/control/querylog*' => \Illuminate\Support\Facades\Http::response([
                 'data' => [
-                    ['client' => '192.168.50.99', 'question' => ['name' => 'tiktok.com'], 'time' => now()->subSeconds(10)->utc()->toIso8601String()],
-                    ['client' => '192.168.50.99', 'question' => ['name' => 'tiktok.com'], 'time' => now()->subSeconds(30)->utc()->toIso8601String()],
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'www.tiktok.com'], 'time' => $t2],
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'tiktok.com'], 'time' => $t1],
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'wxdata.weather.com'], 'time' => $t2],
+                    ['client' => '192.168.50.99', 'question' => ['name' => 'ohttp-relay-safebrowsing-chrome.google.fastly-edge.com'], 'time' => $t2],
                 ],
             ]),
         ]);
@@ -589,6 +593,7 @@ class MonitoringSystemTest extends TestCase
         $this->assertEquals(2, $firstRun['synced']);
         $this->assertEquals(0, $secondRun['synced']);
         $this->assertEquals(2, \App\Models\DnsActivityLog::where('student_id', $student->id)->where('domain', 'tiktok.com')->value('hit_count'));
+        $this->assertDatabaseMissing('dns_activity_logs', ['domain' => 'wxdata.weather.com']);
         DB::table('radacct')->where('username', $student->nim)->delete();
         \App\Models\DnsActivityLog::where('student_id', $student->id)->where('domain', 'tiktok.com')->delete();
         $adguard->recalculateFocusScore($student->id, today()->toDateString());
