@@ -85,9 +85,17 @@ class ReportController extends Controller
     {
         $user = $request->user();
 
-        return $user->isAdmin()
-            ? Student::with(['user', 'supervisors.user'])->where('approval_status', 'approved')
-            : $user->supervisor->students()->with(['user', 'supervisors.user'])->where('approval_status', 'approved');
+        if ($user->isAdmin()) {
+            return Student::with(['user', 'supervisors.user'])->where('approval_status', 'approved');
+        }
+
+        return $user->supervisor->students()
+            ->with(['user', 'supervisors.user'])
+            ->where('approval_status', 'approved')
+            ->where(function ($q) {
+                $q->whereIn('academic_status', ['aktif', 'cuti'])
+                    ->orWhereNull('academic_status');
+            });
     }
 
     private function resolveRange(Request $request): array

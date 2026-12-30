@@ -52,7 +52,7 @@
                 <div class="p-5 sm:p-6 bg-white">
                     <h3 class="text-base font-bold text-[#111827]">Konfirmasi Status Lulus</h3>
                     <p class="text-xs text-[#4B5563] mt-2 leading-relaxed">
-                        Jika status <strong class="text-[#111827]">{{ $student->user->name }}</strong> diubah ke <strong>Lulus</strong>, mahasiswa ini akan otomatis dihapus dari daftar bimbingan aktif Anda dan akses Wi-Fi lab dinonaktifkan. Seluruh data dan riwayat tetap tersimpan dan masih dapat dilihat oleh Admin serta di halaman Laporan.
+                        Jika status <strong class="text-[#111827]">{{ $student->user->name }}</strong> diubah ke <strong>Lulus</strong>, mahasiswa ini akan otomatis dihapus dari daftar bimbingan dan laporan Anda serta akses Wi-Fi lab dinonaktifkan. Seluruh data dan riwayat tetap tersimpan dan masih dapat dilihat di web Admin.
                     </p>
                     <div class="mt-4 flex items-center justify-end gap-2">
                         <button type="button" onclick="cancelLulusStatus()" class="btn-secondary text-xs">Batal</button>

@@ -517,7 +517,14 @@ class DosenApiController extends Controller
         $studentId = $request->filled('student_id') ? (int) $request->query('student_id') : null;
 
         $studentsQuery = $supervisor
-            ? $supervisor->students()->with('user')->where('approval_status', 'approved')->orderBy('nim')
+            ? $supervisor->students()
+                ->with('user')
+                ->where('approval_status', 'approved')
+                ->where(function ($q) {
+                    $q->whereIn('academic_status', ['aktif', 'cuti'])
+                        ->orWhereNull('academic_status');
+                })
+                ->orderBy('nim')
             : null;
         if ($studentsQuery && $studentId !== null) {
             $studentsQuery->where('students.id', $studentId);

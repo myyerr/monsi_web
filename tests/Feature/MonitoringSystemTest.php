@@ -348,6 +348,15 @@ class MonitoringSystemTest extends TestCase
         $this->assertFalse($student->wifi_active);
         $this->assertFalse(DB::table('radcheck')->where('username', $student->nim)->exists());
 
+        // Lulus student remains visible in Admin reports, but removed from Dosen reports (Web & Android API)
+        $this->actingAs($admin)->get('/reports?preset=month')->assertOk()->assertSee('Andi Pratama');
+        $this->actingAs($dosen)->get('/reports?preset=month')->assertOk()->assertDontSee('Andi Pratama');
+        $dosenToken = $dosen->createToken('test-lulus-report')->plainTextToken;
+        $this->withHeader('Authorization', 'Bearer '.$dosenToken)
+            ->getJson('/api/dosen/reports?preset=month')
+            ->assertOk()
+            ->assertJsonMissing(['nim' => '20220001']);
+
         $this->post('/portal/login', [
             'nim' => '20220001',
             'password' => 'mahasiswa123',
