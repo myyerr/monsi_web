@@ -94,6 +94,7 @@ Route::middleware(['auth', 'role:dosen'])->prefix('dosen')->name('dosen.')->grou
     Route::get('/approvals', [DosenController::class, 'approvals'])->name('approvals');
     Route::get('/students/{student}', [DosenController::class, 'studentDetail'])->name('students.show');
     Route::post('/students/{student}/progress', [DosenController::class, 'updateProgress'])->name('students.progress');
+    Route::post('/students/{student}/academic-status', [DosenController::class, 'updateAcademicStatus'])->name('students.academic-status');
     Route::post('/attendances/{attendance}/note', [DosenController::class, 'storeNote'])->name('attendances.note');
     Route::post('/leaves/{leave}/decide', [DosenController::class, 'decideLeave'])->name('leaves.decide');
     Route::post('/students/{student}/approve', [DosenController::class, 'approveStudent'])->name('students.approve');

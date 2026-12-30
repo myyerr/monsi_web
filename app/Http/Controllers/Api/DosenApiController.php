@@ -33,7 +33,11 @@ class DosenApiController extends Controller
         $rule = LabRule::current();
 
         $students = $supervisor
-            ? $supervisor->students()->where('approval_status', 'approved')->with(['user', 'attendances' => fn ($q) => $q->whereDate('date', today())])->get()
+            ? $supervisor->students()
+                ->where('approval_status', 'approved')
+                ->whereIn('academic_status', ['aktif', 'cuti'])
+                ->with(['user', 'attendances' => fn ($q) => $q->whereDate('date', today())])
+                ->get()
             : collect();
 
         $liveSessions = $radiusService->getLiveSessions($students->pluck('nim'));
@@ -98,7 +102,13 @@ class DosenApiController extends Controller
         $rule = LabRule::current();
 
         $students = $supervisor
-            ? $supervisor->students()->where('approval_status', 'approved')->with(['user', 'badges', 'attendances' => fn ($q) => $q->whereDate('date', today())])->get()
+            ? $supervisor->students()
+                ->where('approval_status', 'approved')
+                ->whereIn('academic_status', ['aktif', 'cuti'])
+                ->with(['user', 'badges', 'attendances' => fn ($q) => $q->whereDate('date', today())])
+                ->get()
+                ->sortBy(fn (Student $s) => ($s->academic_status ?? 'aktif') === 'cuti' ? 1 : 0)
+                ->values()
             : collect();
 
         $liveByNim = $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim');
@@ -117,8 +127,10 @@ class DosenApiController extends Controller
                 'nim' => $st->nim,
                 'name' => $st->user->name,
                 'thesis_title' => $st->thesis_title,
-                'stage' => $st->current_stage,
+                'stage' => Student::normalizeStage($st->current_stage),
                 'stage_label' => $st->stageLabel(),
+                'academic_status' => $st->academic_status ?? 'aktif',
+                'academic_status_label' => $st->academicStatusLabel(),
                 'badges_count' => $st->badges->count(),
                 'badge_points' => (int) $st->badges->sum('points'),
                 'is_online' => $live !== null,
@@ -270,6 +282,8 @@ class DosenApiController extends Controller
                 'thesis_title' => $student->thesis_title,
                 'stage' => Student::normalizeStage($student->current_stage),
                 'stage_label' => $student->stageLabel(),
+                'academic_status' => $student->academic_status ?? 'aktif',
+                'academic_status_label' => $student->academicStatusLabel(),
                 'progress_actual' => $progress['actual'],
             ],
             'stages' => collect($progress['stages'])->map(fn ($s) => [
@@ -323,6 +337,43 @@ class DosenApiController extends Controller
                 'is_reached' => $s['is_reached'],
                 'is_current' => $s['is_current'],
             ])->values(),
+        ]);
+    }
+
+    public function updateAcademicStatus(
+        Request $request,
+        Student $student,
+        RadiusSyncService $radiusService
+    ): JsonResponse {
+        $supervisor = $request->user()->supervisor;
+        if (! $supervisor || ! $supervisor->students()->where('students.id', $student->id)->exists()) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $data = $request->validate([
+            'academic_status' => ['required', 'in:aktif,cuti,lulus'],
+        ]);
+
+        $newStatus = $data['academic_status'];
+        $updates = [
+            'academic_status' => $newStatus,
+            'wifi_active' => $newStatus === 'aktif',
+        ];
+        if ($newStatus === 'lulus') {
+            $updates['current_stage'] = 'lulus';
+        }
+
+        $student->update($updates);
+        $fresh = $student->fresh();
+        $radiusService->syncStudent($fresh);
+
+        return response()->json([
+            'message' => $newStatus === 'lulus'
+                ? "{$fresh->user->name} ditandai Lulus, Wi-Fi dinonaktifkan, dan dihapus dari daftar bimbingan aktif."
+                : "Status {$fresh->user->name} diubah ke {$fresh->academicStatusLabel()}.",
+            'academic_status' => $fresh->academic_status,
+            'academic_status_label' => $fresh->academicStatusLabel(),
+            'removed_from_active' => $newStatus === 'lulus',
         ]);
     }
 

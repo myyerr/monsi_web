@@ -29,7 +29,25 @@
             <p class="text-xs text-[#D1D5DB] mt-1 font-mono-data">{{ $student->nim }} &bull; {{ $student->prodi }} ({{ $student->angkatan }}) &bull; {{ $student->stageLabel() }}</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-mono-data font-semibold px-3 py-1 rounded-full bg-white/12 text-white">{{ $student->academicStatusLabel() }}</span>
+            @php
+                $statusActionUrl = auth()->user()?->isAdmin()
+                    ? route('admin.students.academic-status', $student)
+                    : route('dosen.students.academic-status', $student);
+                $allowedStatuses = auth()->user()?->isAdmin()
+                    ? \App\Models\Student::ACADEMIC_STATUSES
+                    : ['aktif' => 'Aktif', 'cuti' => 'Cuti', 'lulus' => 'Lulus'];
+            @endphp
+            <form method="POST" action="{{ $statusActionUrl }}" class="no-print"
+                onsubmit="if (this.academic_status.value === 'lulus') return confirm('Tandai {{ addslashes($student->user->name) }} sebagai Lulus? Akses Wi-Fi lab akan dimatikan dan mahasiswa otomatis keluar dari daftar bimbingan aktif.'); return true;">
+                @csrf
+                <select name="academic_status" aria-label="Status akademik mahasiswa"
+                    onchange="if (this.value === 'lulus' && !confirm('Tandai {{ addslashes($student->user->name) }} sebagai Lulus? Akses Wi-Fi lab akan dimatikan dan mahasiswa otomatis keluar dari daftar bimbingan aktif.')) { this.value = '{{ $student->academic_status ?? 'aktif' }}'; return; } this.form.submit();"
+                    class="text-xs font-mono-data font-semibold px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 cursor-pointer">
+                    @foreach($allowedStatuses as $k => $lbl)
+                        <option value="{{ $k }}" class="text-[#111827] bg-white" @selected(($student->academic_status ?? 'aktif') === $k)>Status: {{ $lbl }}</option>
+                    @endforeach
+                </select>
+            </form>
             <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full {{ $student->wifi_active ? 'bg-[#D4ED57] text-[#111827]' : 'bg-[#FDA4AF]/20 text-[#FDA4AF]' }}">
                 Wi-Fi {{ $student->wifi_active ? 'Aktif' : 'Nonaktif' }}
             </span>

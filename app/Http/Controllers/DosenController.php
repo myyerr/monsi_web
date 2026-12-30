@@ -32,7 +32,11 @@ class DosenController extends Controller
             ? $supervisor->students()->with(['user', 'attendances' => fn ($q) => $q->whereDate('date', '>=', today()->subDays(6))->orderByDesc('date')])->get()
             : collect();
 
-        $approvedStudents = $students->where('approval_status', 'approved')->values();
+        $approvedStudents = $students
+            ->where('approval_status', 'approved')
+            ->filter(fn (Student $s) => in_array($s->academic_status ?? 'aktif', ['aktif', 'cuti'], true))
+            ->sortBy(fn (Student $s) => ($s->academic_status ?? 'aktif') === 'cuti' ? 1 : 0)
+            ->values();
         $pendingStudents = $students->whereIn('approval_status', ['pending', 'awaiting_verification'])->values();
         $nims = $approvedStudents->pluck('nim');
 
@@ -197,6 +201,38 @@ class DosenController extends Controller
         }
 
         return back()->with('status', "Tahap skripsi {$student->user->name} diperbarui ke {$student->stageLabel()}.");
+    }
+
+    public function updateAcademicStatus(
+        Request $request,
+        Student $student,
+        RadiusSyncService $radiusService
+    ): RedirectResponse {
+        $supervisor = $request->user()->supervisor;
+        abort_unless($supervisor && $supervisor->students()->where('students.id', $student->id)->exists(), 403);
+
+        $data = $request->validate([
+            'academic_status' => ['required', 'in:aktif,cuti,lulus'],
+        ]);
+
+        $newStatus = $data['academic_status'];
+        $updates = [
+            'academic_status' => $newStatus,
+            'wifi_active' => $newStatus === 'aktif',
+        ];
+        if ($newStatus === 'lulus') {
+            $updates['current_stage'] = 'lulus';
+        }
+
+        $student->update($updates);
+        $radiusService->syncStudent($student->fresh());
+
+        if ($newStatus === 'lulus') {
+            return redirect()->route('dosen.dashboard')
+                ->with('status', "{$student->user->name} ditandai Lulus, Wi-Fi lab dinonaktifkan, dan dihapus dari daftar bimbingan aktif.");
+        }
+
+        return back()->with('status', "Status {$student->user->name} diubah ke {$student->fresh()->academicStatusLabel()}.");
     }
 
     public function storeNote(Request $request, DailyAttendance $attendance): RedirectResponse

@@ -624,13 +624,39 @@ class MonitoringSystemTest extends TestCase
         $this->assertCount(1, $filteredApiRows);
         $this->assertEquals('20220001', $filteredApiRows[0]['nim']);
 
-        // Dosen Android API can update student's 5-stage thesis progress
+        // Dosen Android API can update student's 5-stage thesis progress & academic status
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson("/api/dosen/students/{$student->id}/stage", ['current_stage' => 'revisi_proposal'])
             ->assertOk()
             ->assertJsonPath('stage', 'revisi_proposal')
             ->assertJsonPath('stage_label', 'Revisi Proposal')
             ->assertJsonPath('progress_actual', 40);
+
+        // Cuti stays visible in Dosen list with Cuti status; Lulus auto-removes from active Dosen list
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson("/api/dosen/students/{$student->id}/academic-status", ['academic_status' => 'cuti'])
+            ->assertOk()
+            ->assertJsonPath('removed_from_active', false);
+
+        $cutiList = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/students')
+            ->assertOk()
+            ->json('data');
+        $this->assertEquals('cuti', collect($cutiList)->firstWhere('nim', '20220001')['academic_status']);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson("/api/dosen/students/{$student->id}/academic-status", ['academic_status' => 'lulus'])
+            ->assertOk()
+            ->assertJsonPath('removed_from_active', true);
+
+        $afterLulus = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/students')
+            ->assertOk()
+            ->json('data');
+        $this->assertNull(collect($afterLulus)->firstWhere('nim', '20220001'));
+
+        // Restore student back to aktif for remaining assertions below
+        $student->refresh()->update(['academic_status' => 'aktif', 'wifi_active' => true]);
 
         // 4) Hotspot context persists in session across /portal -> /register -> /portal?nim=...
         $this->get('/portal?mac=AA:BB:CC:DD:EE:FF&link-login-only=http://192.168.50.1/login&link-orig=http://10.5.6.104/mahasiswa')

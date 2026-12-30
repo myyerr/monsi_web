@@ -94,24 +94,27 @@
                 @php
                     $todayAtt = $st->attendances->first(fn ($a) => $a->date->isToday());
                     $isOnline = in_array($st->nim, $liveNims, true);
+                    $isCuti = ($st->academic_status ?? 'aktif') === 'cuti';
                     $mins = $todayAtt?->total_presence_minutes ?? 0;
                     $pct = min(100, (int) round(($mins / max(1, $rule->min_presence_minutes)) * 100));
                 @endphp
-                <a href="{{ route('dosen.students.show', $st) }}" class="sheet p-4 hover:bg-[#DCE8AD]/35 transition-colors flex flex-col justify-between gap-3">
+                <a href="{{ route('dosen.students.show', $st) }}" class="sheet p-4 hover:bg-[#DCE8AD]/35 transition-colors flex flex-col justify-between gap-3 {{ $isCuti ? 'opacity-85' : '' }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="font-bold text-sm text-[#122026]">{{ $st->user->name }}</span>
                                 <span class="font-mono-data text-xs text-[#4B5E63]">{{ $st->nim }}</span>
-                                @if($isOnline)
+                                @if($isCuti)
+                                    <span class="pill pill-amber">Cuti</span>
+                                @elseif($isOnline)
                                     <span class="pill pill-teal">Online di lab</span>
                                 @endif
                             </div>
                             <p class="text-xs text-[#4B5E63] mt-1 line-clamp-1">{{ $st->thesis_title ?: 'Judul skripsi belum diisi' }}</p>
                         </div>
                         <div class="text-right shrink-0">
-                            <div class="font-mono-data text-sm font-bold text-[#122026]">{{ intdiv($mins, 60) }}j {{ $mins % 60 }}m</div>
-                            <div class="text-[11px] text-[#4B5E63]">{{ $mins > 0 ? 'Fokus '.($todayAtt?->focus_score ?? 0).'%' : 'Belum hadir' }}</div>
+                            <div class="font-mono-data text-sm font-bold text-[#122026]">{{ $isCuti ? 'Cuti' : intdiv($mins, 60).'j '.($mins % 60).'m' }}</div>
+                            <div class="text-[11px] text-[#4B5E63]">{{ $isCuti ? 'Wi-Fi nonaktif' : ($mins > 0 ? 'Fokus '.($todayAtt?->focus_score ?? 0).'%' : 'Belum hadir') }}</div>
                         </div>
                     </div>
 
