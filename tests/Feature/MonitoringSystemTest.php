@@ -270,27 +270,43 @@ class MonitoringSystemTest extends TestCase
 
     public function test_stage_advance_awards_badge_and_notifies_peer_students(): void
     {
+        $dosenUser = User::where('email', 'dosen@lab.local')->firstOrFail();
         $dewiUser = User::where('email', 'dewi@lab.local')->firstOrFail();
         $rakaUser = User::where('email', 'raka@lab.local')->firstOrFail();
+        $dewi = $dewiUser->student;
+
+        // Mahasiswa cannot change stage directly; can only update thesis title
+        $this->actingAs($dewiUser)
+            ->post('/mahasiswa/progress', ['current_stage' => 'lulus'])
+            ->assertForbidden();
 
         $this->actingAs($dewiUser)
             ->post('/mahasiswa/stage', [
-                'current_stage' => 'bab5',
+                'current_stage' => 'lulus',
                 'thesis_title' => 'Prediksi Risiko Keterlambatan Kelulusan Menggunakan Random Forest',
             ])
             ->assertRedirect();
+        $this->assertNotEquals('lulus', $dewi->fresh()->current_stage);
 
+        // Dosen advances Dewi to Revisi Skripsi -> creates milestone & notifies peer Raka
+        $this->actingAs($dosenUser)
+            ->post("/dosen/students/{$dewi->id}/progress", [
+                'current_stage' => 'revisi_skripsi',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals('revisi_skripsi', $dewi->fresh()->current_stage);
         $this->assertDatabaseHas('lab_milestones', [
-            'title' => 'Dewi Lestari mencapai tahap Selesai Bab 5',
+            'title' => 'Dewi Lestari mencapai tahap Revisi Skripsi',
         ]);
 
         $this->assertDatabaseHas('app_notifications', [
             'user_id' => $rakaUser->id,
             'type' => 'peer_milestone',
-            'title' => 'Pencapaian Lab: Dewi Lestari (Selesai Bab 5)',
+            'title' => 'Pencapaian Lab: Dewi Lestari (Revisi Skripsi)',
         ]);
 
-        $milestone = \App\Models\LabMilestone::where('title', 'Dewi Lestari mencapai tahap Selesai Bab 5')->firstOrFail();
+        $milestone = \App\Models\LabMilestone::where('title', 'Dewi Lestari mencapai tahap Revisi Skripsi')->firstOrFail();
 
         $this->actingAs($rakaUser)
             ->post("/mahasiswa/milestones/{$milestone->id}/cheer")
@@ -305,21 +321,12 @@ class MonitoringSystemTest extends TestCase
         $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
         $student = Student::where('nim', '20220001')->firstOrFail();
 
-        // Weighted progress update & behind-schedule detection
+        // 5-stage progress update & behind-schedule detection (proposal = 20% vs ~67% expected)
         $this->actingAs($dosen)
             ->post("/dosen/students/{$student->id}/progress", [
+                'current_stage' => 'proposal',
                 'lab_start_date' => today()->subMonths(4)->toDateString(),
                 'target_finish_date' => today()->addMonths(2)->toDateString(),
-                'stage_progress' => [
-                    'proposal' => 100,
-                    'sempro' => 100,
-                    'literatur' => 50,
-                    'perancangan' => 0,
-                    'implementasi' => 0,
-                    'pembahasan' => 0,
-                    'semhas' => 0,
-                    'sidang' => 0,
-                ],
             ])
             ->assertRedirect();
 
@@ -352,7 +359,7 @@ class MonitoringSystemTest extends TestCase
         $mhs = User::where('email', 'andi@lab.local')->firstOrFail();
         $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
 
-        $this->actingAs($mhs)->get('/mahasiswa/progres')->assertOk()->assertSee('Progres Skripsi Berbobot');
+        $this->actingAs($mhs)->get('/mahasiswa/progres')->assertOk()->assertSee('Tahap &amp; Progres Skripsi', false);
         $this->actingAs($mhs)->get('/mahasiswa/kehadiran')->assertOk()->assertSee('Kalender Kehadiran');
         $this->actingAs($mhs)->get('/profile')->assertOk()->assertSee('Pejuang Pagi')->assertSee('dari 24 level didapat');
         $this->actingAs($dosen)->get('/dosen/approvals')->assertOk()->assertSee('Persetujuan Bimbingan');
@@ -616,6 +623,14 @@ class MonitoringSystemTest extends TestCase
             ->json('rows');
         $this->assertCount(1, $filteredApiRows);
         $this->assertEquals('20220001', $filteredApiRows[0]['nim']);
+
+        // Dosen Android API can update student's 5-stage thesis progress
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson("/api/dosen/students/{$student->id}/stage", ['current_stage' => 'revisi_proposal'])
+            ->assertOk()
+            ->assertJsonPath('stage', 'revisi_proposal')
+            ->assertJsonPath('stage_label', 'Revisi Proposal')
+            ->assertJsonPath('progress_actual', 40);
 
         // 4) Hotspot context persists in session across /portal -> /register -> /portal?nim=...
         $this->get('/portal?mac=AA:BB:CC:DD:EE:FF&link-login-only=http://192.168.50.1/login&link-orig=http://10.5.6.104/mahasiswa')

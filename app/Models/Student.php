@@ -11,15 +11,10 @@ class Student extends Model
 {
     public const STAGES = [
         'proposal' => 'Pengajuan Proposal',
-        'sempro' => 'Lulus Sempro',
-        'bab1' => 'Selesai Bab 1',
-        'bab2' => 'Selesai Bab 2',
-        'bab3' => 'Selesai Bab 3',
-        'bab4' => 'Selesai Bab 4',
-        'bab5' => 'Selesai Bab 5',
-        'revisi' => 'Tahap Revisi',
-        'sidang' => 'Siap Sidang Akhir',
-        'lulus_sidang' => 'Lulus Sidang Skripsi',
+        'revisi_proposal' => 'Revisi Proposal',
+        'skripsi' => 'Pengerjaan Skripsi',
+        'revisi_skripsi' => 'Revisi Skripsi',
+        'lulus' => 'Lulus Skripsi',
     ];
 
     public const PRODI_LIST = [
@@ -39,14 +34,11 @@ class Student extends Model
     ];
 
     public const PROGRESS_STAGES = [
-        'proposal' => ['label' => 'Penyusunan Proposal', 'weight' => 10],
-        'sempro' => ['label' => 'Seminar Proposal', 'weight' => 5],
-        'literatur' => ['label' => 'Studi Literatur & Bab 1–2', 'weight' => 10],
-        'perancangan' => ['label' => 'Analisis & Perancangan (Bab 3)', 'weight' => 15],
-        'implementasi' => ['label' => 'Implementasi Sistem & Pengujian', 'weight' => 30],
-        'pembahasan' => ['label' => 'Pembahasan & Bab 4–5', 'weight' => 15],
-        'semhas' => ['label' => 'Seminar Hasil', 'weight' => 5],
-        'sidang' => ['label' => 'Revisi & Sidang Akhir', 'weight' => 10],
+        'proposal' => ['label' => 'Pengajuan Proposal', 'weight' => 20],
+        'revisi_proposal' => ['label' => 'Revisi Proposal', 'weight' => 20],
+        'skripsi' => ['label' => 'Pengerjaan Skripsi', 'weight' => 20],
+        'revisi_skripsi' => ['label' => 'Revisi Skripsi', 'weight' => 20],
+        'lulus' => ['label' => 'Lulus Skripsi', 'weight' => 20],
     ];
 
     protected $fillable = [
@@ -130,9 +122,23 @@ class Student extends Model
         return $this->hasMany(LabMilestone::class);
     }
 
+    public static function normalizeStage(?string $stage): string
+    {
+        return match ($stage) {
+            'proposal' => 'proposal',
+            'revisi_proposal', 'sempro' => 'revisi_proposal',
+            'skripsi', 'bab1', 'bab2', 'bab3', 'bab4', 'bab5' => 'skripsi',
+            'revisi_skripsi', 'revisi', 'sidang' => 'revisi_skripsi',
+            'lulus', 'lulus_sidang' => 'lulus',
+            default => 'proposal',
+        };
+    }
+
     public function stageLabel(): string
     {
-        return self::STAGES[$this->current_stage] ?? ucfirst($this->current_stage);
+        $key = self::normalizeStage($this->current_stage);
+
+        return self::STAGES[$key];
     }
 
     public function academicStatusLabel(): string
@@ -142,8 +148,9 @@ class Student extends Model
 
     public function progressSummary(): array
     {
-        $saved = is_array($this->stage_progress) ? $this->stage_progress : [];
-        $fallback = $this->defaultStageProgressFromCurrentStage();
+        $currentKey = self::normalizeStage($this->current_stage);
+        $stageKeys = array_keys(self::PROGRESS_STAGES);
+        $currentIdx = (int) array_search($currentKey, $stageKeys, true);
 
         $start = ($this->lab_start_date ?? $this->created_at ?? today())->copy()->startOfDay();
         $end = ($this->target_finish_date ?? $start->copy()->addMonths(6))->copy()->startOfDay();
@@ -161,9 +168,11 @@ class Student extends Model
         $completedCount = 0;
 
         foreach (self::PROGRESS_STAGES as $key => $meta) {
-            $pct = max(0, min(100, (int) ($saved[$key] ?? $fallback[$key] ?? 0)));
+            $idx = (int) array_search($key, $stageKeys, true);
+            $isReached = $idx <= $currentIdx;
+            $pct = $isReached ? 100 : 0;
             $actual += ($meta['weight'] * $pct) / 100;
-            if ($pct >= 100) {
+            if ($isReached) {
                 $completedCount++;
             }
 
@@ -173,6 +182,8 @@ class Student extends Model
                 'label' => $meta['label'],
                 'weight' => $meta['weight'],
                 'progress' => $pct,
+                'is_reached' => $isReached,
+                'is_current' => $idx === $currentIdx,
                 'bar_start_pct' => $cursorWeight,
                 'bar_width_pct' => $meta['weight'],
                 'target_date' => $start->copy()->addDays($stageEndDays),
@@ -184,6 +195,8 @@ class Student extends Model
         $delta = round($actual - $expected, 1);
 
         return [
+            'current_stage' => $currentKey,
+            'current_stage_label' => self::STAGES[$currentKey],
             'actual' => $actual,
             'expected' => $expected,
             'delta' => $delta,
@@ -195,26 +208,5 @@ class Student extends Model
             'total_stages' => count($stages),
             'stages' => $stages,
         ];
-    }
-
-    private function defaultStageProgressFromCurrentStage(): array
-    {
-        $completed = match ($this->current_stage) {
-            'lulus_sidang' => ['proposal', 'sempro', 'literatur', 'perancangan', 'implementasi', 'pembahasan', 'semhas', 'sidang'],
-            'sidang' => ['proposal', 'sempro', 'literatur', 'perancangan', 'implementasi', 'pembahasan', 'semhas'],
-            'revisi', 'bab5' => ['proposal', 'sempro', 'literatur', 'perancangan', 'implementasi', 'pembahasan'],
-            'bab4' => ['proposal', 'sempro', 'literatur', 'perancangan', 'implementasi'],
-            'bab3' => ['proposal', 'sempro', 'literatur', 'perancangan'],
-            'bab2', 'bab1' => ['proposal', 'sempro', 'literatur'],
-            'sempro' => ['proposal', 'sempro'],
-            default => [],
-        };
-
-        $map = [];
-        foreach (array_keys(self::PROGRESS_STAGES) as $k) {
-            $map[$k] = in_array($k, $completed, true) ? 100 : 0;
-        }
-
-        return $map;
     }
 }

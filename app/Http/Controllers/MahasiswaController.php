@@ -169,55 +169,24 @@ class MahasiswaController extends Controller
         return back()->with('status', 'Catatan progres harian tersimpan.'.$extra);
     }
 
-    public function updateStage(Request $request, AchievementService $achievementService): RedirectResponse
-    {
-        $student = $request->user()->student()->with(['user', 'supervisors'])->firstOrFail();
-
-        $data = $request->validate([
-            'current_stage' => ['required', 'in:'.implode(',', array_keys(Student::STAGES))],
-            'thesis_title' => ['nullable', 'string', 'max:255'],
-        ]);
-
-        $oldStage = $student->current_stage;
-        $newStage = $data['current_stage'];
-
-        $student->update([
-            'current_stage' => $newStage,
-            'thesis_title' => $data['thesis_title'] ?? $student->thesis_title,
-        ]);
-
-        $milestone = $achievementService->handleStageAdvance($student, $oldStage, $newStage);
-
-        $msg = $milestone
-            ? 'Tahapan skripsi naik! Pencapaian dan badge kamu dibagikan ke Feed Lab.'
-            : 'Tahapan skripsi diperbarui.';
-
-        return back()->with('status', $msg);
-    }
-
-    public function updateProgress(Request $request): RedirectResponse
+    public function updateStage(Request $request): RedirectResponse
     {
         $student = $request->user()->student()->firstOrFail();
 
         $data = $request->validate([
-            'lab_start_date' => ['nullable', 'date'],
-            'target_finish_date' => ['nullable', 'date', 'after_or_equal:lab_start_date'],
-            'stage_progress' => ['required', 'array'],
-            'stage_progress.*' => ['integer', 'between:0,100'],
+            'thesis_title' => ['nullable', 'string', 'max:255'],
         ]);
-
-        $clean = [];
-        foreach (array_keys(Student::PROGRESS_STAGES) as $key) {
-            $clean[$key] = (int) ($data['stage_progress'][$key] ?? 0);
-        }
 
         $student->update([
-            'lab_start_date' => $data['lab_start_date'] ?? $student->lab_start_date,
-            'target_finish_date' => $data['target_finish_date'] ?? $student->target_finish_date,
-            'stage_progress' => $clean,
+            'thesis_title' => ($data['thesis_title'] ?? null) ?: null,
         ]);
 
-        return back()->with('status', 'Progres tahapan & jadwal skripsi tersimpan.');
+        return back()->with('status', 'Judul skripsi berhasil diperbarui.');
+    }
+
+    public function updateProgress(Request $request): RedirectResponse
+    {
+        abort(403, 'Tahap skripsi hanya dapat diubah oleh Dosen Pembimbing atau Admin Lab.');
     }
 
     public function storeLeave(Request $request): RedirectResponse

@@ -535,27 +535,29 @@ class AdminController extends Controller
         ]);
     }
 
-    public function updateStudentProgress(Request $request, Student $student): RedirectResponse
+    public function updateStudentProgress(Request $request, Student $student, AchievementService $achievementService): RedirectResponse
     {
         $data = $request->validate([
+            'current_stage' => ['nullable', 'in:'.implode(',', array_keys(Student::STAGES))],
             'lab_start_date' => ['nullable', 'date'],
             'target_finish_date' => ['nullable', 'date', 'after_or_equal:lab_start_date'],
-            'stage_progress' => ['required', 'array'],
-            'stage_progress.*' => ['integer', 'between:0,100'],
         ]);
 
-        $clean = [];
-        foreach (array_keys(Student::PROGRESS_STAGES) as $key) {
-            $clean[$key] = (int) ($data['stage_progress'][$key] ?? 0);
-        }
+        $oldStage = Student::normalizeStage($student->current_stage);
+        $newStage = $data['current_stage'] ?? $oldStage;
 
         $student->update([
+            'current_stage' => $newStage,
             'lab_start_date' => $data['lab_start_date'] ?? $student->lab_start_date,
             'target_finish_date' => $data['target_finish_date'] ?? $student->target_finish_date,
-            'stage_progress' => $clean,
         ]);
 
-        return back()->with('status', "Progres dan jadwal skripsi {$student->user->name} diperbarui.");
+        if ($newStage !== $oldStage) {
+            $student->loadMissing(['user', 'supervisors']);
+            $achievementService->handleStageAdvance($student, $oldStage, $newStage);
+        }
+
+        return back()->with('status', "Tahap skripsi {$student->user->name} diperbarui ke {$student->stageLabel()}.");
     }
 
     public function triggerSync(RadiusSyncService $radiusService, AdGuardSyncService $adGuardService): RedirectResponse

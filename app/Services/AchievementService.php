@@ -13,6 +13,10 @@ use Illuminate\Support\Collection;
 class AchievementService
 {
     public const DEFAULT_BADGES = [
+        ['stage_revisi_proposal', 'Revisi Proposal', 'Berhasil memasuki tahap Revisi Proposal', 'milestone', 'teal', 30],
+        ['stage_skripsi', 'Pengerjaan Skripsi', 'Masuk tahap Pengerjaan Skripsi utama', 'milestone', 'amber', 50],
+        ['stage_revisi_skripsi', 'Revisi Skripsi', 'Menyelesaikan sidang dan masuk Revisi Skripsi', 'milestone', 'teal', 75],
+        ['stage_lulus', 'Lulus Skripsi', 'Resmi menuntaskan skripsi dan dinyatakan lulus', 'milestone', 'teal', 100],
         ['stage_sempro', 'Lolos Sempro', 'Berhasil menyelesaikan tahap Seminar Proposal', 'milestone', 'teal', 30],
         ['stage_bab1', 'Fondasi Bab 1', 'Menyelesaikan Bab 1 Pendahuluan', 'milestone', 'teal', 20],
         ['stage_bab2', 'Pustakawan Bab 2', 'Menyelesaikan Bab 2 Tinjauan Pustaka', 'milestone', 'teal', 25],
@@ -192,20 +196,22 @@ class AchievementService
     public function handleStageAdvance(Student $student, string $oldStage, string $newStage): ?LabMilestone
     {
         $stages = array_keys(Student::STAGES);
-        $oldIdx = array_search($oldStage, $stages, true);
-        $newIdx = array_search($newStage, $stages, true);
+        $oldNorm = Student::normalizeStage($oldStage);
+        $newNorm = Student::normalizeStage($newStage);
+        $oldIdx = array_search($oldNorm, $stages, true);
+        $newIdx = array_search($newNorm, $stages, true);
 
         if ($newIdx === false || ($oldIdx !== false && $newIdx <= $oldIdx)) {
             return null;
         }
 
-        $badgeCode = "stage_{$newStage}";
+        $badgeCode = "stage_{$newNorm}";
         $badge = Badge::where('code', $badgeCode)->first();
         if ($badge && ! $student->badges()->where('badges.id', $badge->id)->exists()) {
             $student->badges()->attach($badge->id, ['awarded_at' => now()]);
         }
 
-        $stageLabel = Student::STAGES[$newStage] ?? $newStage;
+        $stageLabel = Student::STAGES[$newNorm] ?? $newNorm;
         $studentName = $student->user->name;
 
         $milestone = LabMilestone::create([
@@ -213,7 +219,7 @@ class AchievementService
             'badge_id' => $badge?->id,
             'type' => 'stage',
             'title' => "{$studentName} mencapai tahap {$stageLabel}",
-            'message' => "{$studentName} ({$student->nim}) baru saja menuntaskan {$stageLabel}. Yuk kejar progres skripsimu hari ini!",
+            'message' => "{$studentName} ({$student->nim}) baru saja mencapai tahap {$stageLabel}. Yuk kejar progres skripsimu hari ini!",
         ]);
 
         $this->broadcastToPeersAndSupervisors(
@@ -221,7 +227,7 @@ class AchievementService
             'peer_milestone',
             "Pencapaian Lab: {$studentName} ({$stageLabel})",
             "{$studentName} baru saja mencapai tahap {$stageLabel}" . ($badge ? " dan meraih badge {$badge->name}." : '.') . ' Jangan mau ketinggalan, lanjutkan progresmu!',
-            ['student_id' => $student->id, 'milestone_id' => $milestone->id, 'stage' => $newStage]
+            ['student_id' => $student->id, 'milestone_id' => $milestone->id, 'stage' => $newNorm]
         );
 
         return $milestone;

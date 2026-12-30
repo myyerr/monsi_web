@@ -12,6 +12,7 @@ use App\Models\LabRule;
 use App\Models\Student;
 use App\Models\StudentLeave;
 use App\Models\SupervisorNote;
+use App\Services\AchievementService;
 use App\Services\AdGuardSyncService;
 use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
@@ -259,6 +260,7 @@ class DosenApiController extends Controller
             ]);
 
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
+        $progress = $student->progressSummary();
 
         return response()->json([
             'student' => [
@@ -266,13 +268,61 @@ class DosenApiController extends Controller
                 'nim' => $student->nim,
                 'name' => $student->user->name,
                 'thesis_title' => $student->thesis_title,
+                'stage' => Student::normalizeStage($student->current_stage),
                 'stage_label' => $student->stageLabel(),
+                'progress_actual' => $progress['actual'],
             ],
+            'stages' => collect($progress['stages'])->map(fn ($s) => [
+                'key' => $s['key'],
+                'label' => $s['label'],
+                'is_reached' => $s['is_reached'],
+                'is_current' => $s['is_current'],
+            ])->values(),
             'line_chart' => $lineChart,
             'attendances' => $attendances,
             'dns_date' => $dnsDate->toDateString(),
             'dns_date_label' => $dnsDate->isToday() ? 'Hari Ini' : $dnsDate->translatedFormat('d M Y'),
             'dns_summary' => $dnsSummary,
+        ]);
+    }
+
+    public function updateStage(
+        Request $request,
+        Student $student,
+        AchievementService $achievementService
+    ): JsonResponse {
+        $supervisor = $request->user()->supervisor;
+        if (! $supervisor || ! $supervisor->students()->where('students.id', $student->id)->exists()) {
+            return response()->json(['message' => 'Akses ditolak.'], 403);
+        }
+
+        $data = $request->validate([
+            'current_stage' => ['required', 'in:'.implode(',', array_keys(Student::STAGES))],
+        ]);
+
+        $oldStage = Student::normalizeStage($student->current_stage);
+        $newStage = $data['current_stage'];
+
+        $student->update(['current_stage' => $newStage]);
+
+        if ($newStage !== $oldStage) {
+            $student->loadMissing(['user', 'supervisors']);
+            $achievementService->handleStageAdvance($student, $oldStage, $newStage);
+        }
+
+        $progress = $student->fresh()->progressSummary();
+
+        return response()->json([
+            'message' => "Tahap skripsi diperbarui ke {$student->fresh()->stageLabel()}.",
+            'stage' => $newStage,
+            'stage_label' => $student->fresh()->stageLabel(),
+            'progress_actual' => $progress['actual'],
+            'stages' => collect($progress['stages'])->map(fn ($s) => [
+                'key' => $s['key'],
+                'label' => $s['label'],
+                'is_reached' => $s['is_reached'],
+                'is_current' => $s['is_current'],
+            ])->values(),
         ]);
     }
 
