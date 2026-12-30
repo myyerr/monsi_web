@@ -59,7 +59,7 @@
 
 <script>
     window.__labCalCells = @json($labCalendar['cells']);
-    window.__labCalIsDosen = @json(auth()->user()?->isDosen() ?? false);
+    window.__labCalDetailPrefix = @json(auth()->user()?->isAdmin() ? '/admin/students/' : (auth()->user()?->isDosen() ? '/dosen/students/' : ''));
     window.openLabDayModal = function (idx) {
         const cell = window.__labCalCells[idx];
         if (!cell) return;
@@ -100,8 +100,8 @@
                 } else {
                     domHtml = '<p class="text-[11px] text-[#4B5E63]">Belum ada domain tercatat pada tanggal ini.</p>';
                 }
-                const detailLink = (window.__labCalIsDosen && a.student_id)
-                    ? '<div class="mt-2 pt-2 border-t border-[#DCE1DC] text-right"><a href="/dosen/students/' + encodeURIComponent(a.student_id) + '?dns_date=' + encodeURIComponent(cell.date) + '" class="text-[11px] font-semibold text-[#5A6A18] hover:underline">Buka detail mahasiswa</a></div>'
+                const detailLink = (window.__labCalDetailPrefix && a.student_id)
+                    ? '<div class="mt-2 pt-2 border-t border-[#DCE1DC] text-right"><a href="' + window.__labCalDetailPrefix + encodeURIComponent(a.student_id) + '?dns_date=' + encodeURIComponent(cell.date) + '" class="text-[11px] font-semibold text-[#5A6A18] hover:underline">Buka detail mahasiswa</a></div>'
                     : '';
                 return '<details class="rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] overflow-hidden">' +
                     '<summary class="p-2.5 flex items-center justify-between gap-2 cursor-pointer list-none hover:bg-[#ECEFE6]">' +

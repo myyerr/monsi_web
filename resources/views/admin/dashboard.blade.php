@@ -55,16 +55,16 @@
             @else
                 <div class="divide-y divide-[#DCE1DC]">
                     @foreach($liveSessions as $sess)
-                        <div class="px-4 py-3 flex items-center justify-between gap-3 text-xs">
+                        <a href="{{ route('admin.students.show', $sess->student) }}" class="px-4 py-3 flex items-center justify-between gap-3 text-xs hover:bg-[#F3F4F0]/70 transition-colors">
                             <div class="min-w-0">
-                                <div class="font-semibold text-[#122026] truncate">{{ $sess->student->user->name }}</div>
+                                <div class="font-semibold text-[#122026] truncate hover:text-[#5A6A18]">{{ $sess->student->user->name }}</div>
                                 <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $sess->nim }} &bull; {{ $sess->framed_ip ?? '-' }}</div>
                             </div>
                             <div class="text-right shrink-0">
                                 <div class="font-mono-data font-semibold text-[#122026]">{{ intdiv($sess->today_total_minutes, 60) }}j {{ $sess->today_total_minutes % 60 }}m</div>
                                 <span class="pill {{ $sess->focus_score >= 80 ? 'pill-teal' : ($sess->focus_score >= 60 ? 'pill-amber' : 'pill-crimson') }}">Fokus {{ $sess->focus_score }}%</span>
                             </div>
-                        </div>
+                        </a>
                     @endforeach
                 </div>
             @endif
@@ -172,7 +172,7 @@
                 @forelse($todayAttendances as $att)
                     <tr class="hover:bg-[#F3F4F0]/60">
                         <td class="px-5 py-3">
-                            <div class="font-semibold text-[#122026]">{{ $att->student->user->name }}</div>
+                            <a href="{{ route('admin.students.show', $att->student) }}" class="font-semibold text-[#122026] hover:text-[#5A6A18] hover:underline">{{ $att->student->user->name }}</a>
                             <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $att->student->nim }}</div>
                         </td>
                         <td class="px-5 py-3 text-[#4B5E63]">{{ $att->student->supervisors->pluck('user.name')->join(', ') ?: '-' }}</td>

@@ -67,7 +67,7 @@
                             <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
                             <span class="nav-label truncate">Ringkasan Lab</span>
                         </a>
-                        <a href="{{ route('admin.students') }}" title="Mahasiswa & Wi-Fi" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-all {{ request()->routeIs('admin.students') ? $navActive : $navIdle }}">
+                        <a href="{{ route('admin.students') }}" title="Mahasiswa & Wi-Fi" class="nav-item flex items-center gap-2.5 px-3 py-2.5 rounded-lg font-medium transition-all {{ request()->routeIs('admin.students*') ? $navActive : $navIdle }}">
                             <svg class="w-4 h-4 shrink-0" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                             <span class="nav-label flex-1 truncate">Mahasiswa &amp; Wi-Fi</span>
                             @if($adminPendingCount > 0)
@@ -174,7 +174,7 @@
             <nav aria-label="Menu bawah" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-[1.5px] border-[#2A2B22] flex justify-around py-2 text-xs z-20">
                 @if($user->isAdmin())
                     <a href="{{ route('admin.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Lab</a>
-                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold inline-flex items-center gap-1 {{ request()->routeIs('admin.students') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
+                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold inline-flex items-center gap-1 {{ request()->routeIs('admin.students*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
                         <span>Mhs</span>
                         @if($adminPendingCount > 0)
                             <span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-mono-data leading-none">{{ $adminPendingCount }}</span>

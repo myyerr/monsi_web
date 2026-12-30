@@ -67,6 +67,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/sync', [AdminController::class, 'triggerSync'])->name('sync');
     Route::get('/students', [AdminController::class, 'students'])->name('students');
     Route::post('/students', [AdminController::class, 'storeStudent'])->name('students.store');
+    Route::get('/students/{student}', [AdminController::class, 'studentDetail'])->name('students.show');
+    Route::post('/students/{student}/progress', [AdminController::class, 'updateStudentProgress'])->name('students.progress');
     Route::put('/students/{student}', [AdminController::class, 'updateStudent'])->name('students.update');
     Route::delete('/students/{student}', [AdminController::class, 'destroyStudent'])->name('students.destroy');
     Route::post('/students/{student}/approve', [AdminController::class, 'approveStudent'])->name('students.approve');

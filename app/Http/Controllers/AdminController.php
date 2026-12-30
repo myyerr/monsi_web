@@ -3,15 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Models\DailyAttendance;
+use App\Models\DnsActivityLog;
 use App\Models\DomainCategory;
 use App\Models\LabRule;
 use App\Models\Student;
+use App\Models\StudentLeave;
 use App\Models\Supervisor;
 use App\Models\User;
+use App\Services\AchievementService;
 use App\Services\AdGuardSyncService;
 use App\Services\MonitoringAutoSyncService;
 use App\Services\RadiusSyncService;
 use App\Services\RegistrationApprovalService;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -461,6 +465,97 @@ class AdminController extends Controller
         $domain->delete();
 
         return back()->with('status', 'Domain dihapus.');
+    }
+
+    public function studentDetail(
+        Request $request,
+        Student $student,
+        AchievementService $achievementService,
+        MonitoringAutoSyncService $autoSync
+    ): View {
+        $autoSync->syncIfStale();
+        $rule = LabRule::current();
+        $student->load(['user', 'supervisors.user', 'badges']);
+
+        $attendances = DailyAttendance::with(['notes.supervisor.user'])
+            ->where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(14)
+            ->get();
+
+        $rawDnsDate = (string) $request->query('dns_date', '');
+        try {
+            $dnsDate = preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawDnsDate)
+                ? Carbon::createFromFormat('Y-m-d', $rawDnsDate)->startOfDay()
+                : today();
+        } catch (\Throwable) {
+            $dnsDate = today();
+        }
+
+        $domainCategories = DomainCategory::all();
+        $dnsLogs = DnsActivityLog::where('student_id', $student->id)
+            ->whereDate('date', $dnsDate->toDateString())
+            ->orderByDesc('last_seen_at')
+            ->orderByDesc('updated_at')
+            ->limit(150)
+            ->get()
+            ->filter(fn ($d) => ! AdGuardSyncService::isNoiseDomain((string) $d->domain, $domainCategories))
+            ->take(100)
+            ->values()
+            ->map(function ($d) use ($domainCategories) {
+                $d->is_primary = AdGuardSyncService::isPrimaryDisplayDomain((string) $d->domain, $domainCategories);
+
+                return $d;
+            });
+
+        $leaves = StudentLeave::where('student_id', $student->id)
+            ->orderByDesc('date')
+            ->limit(10)
+            ->get();
+
+        $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
+        $progress = $student->progressSummary();
+        $tieredBadges = $achievementService->tieredProgress($student);
+
+        return view('dosen.student_detail', [
+            'student' => $student,
+            'rule' => $rule,
+            'attendances' => $attendances,
+            'dnsLogs' => $dnsLogs,
+            'dnsDate' => $dnsDate,
+            'leaves' => $leaves,
+            'lineChart' => $lineChart,
+            'progress' => $progress,
+            'tieredBadges' => $tieredBadges,
+            'backUrl' => route('admin.students'),
+            'backLabel' => 'Kembali ke daftar mahasiswa',
+            'studentShowUrl' => route('admin.students.show', $student),
+            'progressActionUrl' => route('admin.students.progress', $student),
+            'canAddNote' => false,
+        ]);
+    }
+
+    public function updateStudentProgress(Request $request, Student $student): RedirectResponse
+    {
+        $data = $request->validate([
+            'lab_start_date' => ['nullable', 'date'],
+            'target_finish_date' => ['nullable', 'date', 'after_or_equal:lab_start_date'],
+            'stage_progress' => ['required', 'array'],
+            'stage_progress.*' => ['integer', 'between:0,100'],
+        ]);
+
+        $clean = [];
+        foreach (array_keys(Student::PROGRESS_STAGES) as $key) {
+            $clean[$key] = (int) ($data['stage_progress'][$key] ?? 0);
+        }
+
+        $student->update([
+            'lab_start_date' => $data['lab_start_date'] ?? $student->lab_start_date,
+            'target_finish_date' => $data['target_finish_date'] ?? $student->target_finish_date,
+            'stage_progress' => $clean,
+        ]);
+
+        return back()->with('status', "Progres dan jadwal skripsi {$student->user->name} diperbarui.");
     }
 
     public function triggerSync(RadiusSyncService $radiusService, AdGuardSyncService $adGuardService): RedirectResponse

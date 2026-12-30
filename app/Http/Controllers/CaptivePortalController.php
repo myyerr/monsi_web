@@ -143,6 +143,10 @@ class CaptivePortalController extends Controller
             $origUrl = (string) ($data['link_orig'] ?? $request->session()->get('hotspot_ctx.link_orig', ''));
             $request->session()->forget('hotspot_ctx');
 
+            // Also sign the student into the Laravel web session so MikroTik redirect opens /mahasiswa directly (single login)
+            Auth::guard('web')->login($student->user, true);
+            $request->session()->regenerate();
+
             return view('portal.mikrotik_handoff', [
                 'linkLoginOnly' => $requestedLoginUrl,
                 'linkOrig' => $this->sanitizeOrigUrl($origUrl),
@@ -152,7 +156,7 @@ class CaptivePortalController extends Controller
         }
 
         // Local preview mode (before physical MikroTik redirects here)
-        Auth::login($student->user);
+        Auth::guard('web')->login($student->user);
         $request->session()->regenerate();
 
         return redirect()->route('mahasiswa.dashboard')
@@ -211,7 +215,25 @@ class CaptivePortalController extends Controller
         }
 
         $scheme = strtolower((string) ($parsed['scheme'] ?? ''));
-        if (! in_array($scheme, ['http', 'https'], true) || empty($parsed['host'])) {
+        $host = strtolower((string) ($parsed['host'] ?? ''));
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return $fallback;
+        }
+
+        // Redirect OS captive portal probe URLs directly to the student web dashboard
+        $probeHosts = [
+            'www.msftconnecttest.com',
+            'msftconnecttest.com',
+            'www.msftncsi.com',
+            'connectivitycheck.gstatic.com',
+            'connectivitycheck.android.com',
+            'clients3.google.com',
+            'captive.apple.com',
+            'detectportal.firefox.com',
+            'neverssl.com',
+            '192.168.50.1',
+        ];
+        if (in_array($host, $probeHosts, true)) {
             return $fallback;
         }
 

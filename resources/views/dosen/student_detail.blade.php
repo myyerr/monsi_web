@@ -2,9 +2,16 @@
 @section('title', $student->user->name . ' | Detail Bimbingan')
 
 @section('content')
+@php
+    $backUrl = $backUrl ?? route('dosen.dashboard');
+    $backLabel = $backLabel ?? 'Kembali ke daftar bimbingan';
+    $studentShowUrl = $studentShowUrl ?? route('dosen.students.show', $student);
+    $progressActionUrl = $progressActionUrl ?? route('dosen.students.progress', $student);
+    $canAddNote = $canAddNote ?? true;
+@endphp
 <section class="sheet-focal p-5 sm:p-6 mb-5">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
-        <a href="{{ route('dosen.dashboard') }}" class="text-xs font-semibold text-[#D4ED57] hover:underline">Kembali ke daftar bimbingan</a>
+        <a href="{{ $backUrl }}" class="text-xs font-semibold text-[#D4ED57] hover:underline">{{ $backLabel }}</a>
         <div class="flex items-center gap-2">
             <button type="button" onclick="window.print()" class="btn-light text-xs py-1.5 px-3 min-h-[34px]">Cetak / PDF</button>
         </div>
@@ -47,14 +54,14 @@
                         <span class="pill pill-slate">{{ $dnsLogs->count() }}</span>
                     @endif
                 </div>
-                <form method="GET" action="{{ route('dosen.students.show', $student) }}" class="flex items-center gap-1.5 no-print">
+                <form method="GET" action="{{ $studentShowUrl }}" class="flex items-center gap-1.5 no-print">
                     <input type="hidden" name="range" value="{{ request('range', 'month') }}">
                     <input type="date" name="dns_date" aria-label="Pilih tanggal aktivitas domain"
                         value="{{ $dnsDate->toDateString() }}" max="{{ today()->toDateString() }}"
                         onchange="this.form.submit()"
                         class="px-2 py-1 rounded-lg border border-[#C9CFC6] text-[11px] font-mono-data bg-white text-[#122026]">
                     @if(! $dnsDate->isToday())
-                        <a href="{{ route('dosen.students.show', [$student, 'range' => request('range', 'month')]) }}" class="btn-secondary text-[11px] py-1 px-2 min-h-[28px]">Hari ini</a>
+                        <a href="{{ $studentShowUrl }}?range={{ urlencode(request('range', 'month')) }}" class="btn-secondary text-[11px] py-1 px-2 min-h-[28px]">Hari ini</a>
                     @endif
                 </form>
             </div>
@@ -143,7 +150,7 @@
 </div>
 
 <div class="mb-6">
-    @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => route('dosen.students.progress', $student)])
+    @include('partials.thesis_progress', ['progress' => $progress, 'actionUrl' => $progressActionUrl])
 </div>
 
 <section>
@@ -200,11 +207,13 @@
                         @endif
                     </div>
 
-                    <form method="POST" action="{{ route('dosen.attendances.note', $att) }}" class="pt-3 border-t border-[#DCE1DC] flex gap-2 no-print">
-                        @csrf
-                        <input name="note" type="text" required aria-label="Masukan bimbingan" class="field text-xs py-1.5" placeholder="Tulis arahan bimbingan...">
-                        <button type="submit" class="btn-secondary text-xs shrink-0">Kirim</button>
-                    </form>
+                    @if($canAddNote)
+                        <form method="POST" action="{{ route('dosen.attendances.note', $att) }}" class="pt-3 border-t border-[#DCE1DC] flex gap-2 no-print">
+                            @csrf
+                            <input name="note" type="text" required aria-label="Masukan bimbingan" class="field text-xs py-1.5" placeholder="Tulis arahan bimbingan...">
+                            <button type="submit" class="btn-secondary text-xs shrink-0">Kirim</button>
+                        </form>
+                    @endif
                 </div>
             @endforeach
         </div>

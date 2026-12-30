@@ -64,7 +64,7 @@
                 @forelse($students as $st)
                     <tr class="hover:bg-[#F3F4F0]/60">
                         <td class="px-5 py-3.5">
-                            <div class="font-semibold text-[#122026]">{{ $st->user->name }}</div>
+                            <a href="{{ route('admin.students.show', $st) }}" class="font-semibold text-[#122026] hover:text-[#5A6A18] hover:underline">{{ $st->user->name }}</a>
                             <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $st->nim }} &bull; {{ $st->user->email }}</div>
                         </td>
                         <td class="px-5 py-3.5">
@@ -118,6 +118,10 @@
                                         </button>
                                     </form>
                                 @endif
+
+                                <a href="{{ route('admin.students.show', $st) }}" aria-label="Lihat detail {{ $st->user->name }}" title="Lihat detail mahasiswa" class="icon-btn bg-[#2A2B22]">
+                                    <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                </a>
 
                                 <button type="button" aria-label="Edit mahasiswa {{ $st->user->name }}" title="Edit mahasiswa" onclick="document.getElementById('edit-st-{{ $st->id }}').showModal()" class="icon-btn bg-[#0284C7]">
                                     <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>

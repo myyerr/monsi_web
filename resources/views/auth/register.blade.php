@@ -53,12 +53,12 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_name" class="block text-xs font-semibold text-[#122026] mb-1">Nama lengkap</label>
-                        <input id="reg_name" name="name" type="text" value="{{ old('name') }}" required class="field">
+                        <label for="reg_nim" class="block text-xs font-semibold text-[#122026] mb-1">NIM</label>
+                        <input id="reg_nim" name="nim" type="text" value="{{ old('nim') }}" required autofocus class="field font-mono-data" placeholder="230411100001">
                     </div>
                     <div>
-                        <label for="reg_nim" class="block text-xs font-semibold text-[#122026] mb-1">NIM</label>
-                        <input id="reg_nim" name="nim" type="text" value="{{ old('nim') }}" required class="field font-mono-data" placeholder="20220010">
+                        <label for="reg_name" class="block text-xs font-semibold text-[#122026] mb-1">Nama lengkap</label>
+                        <input id="reg_name" name="name" type="text" value="{{ old('name') }}" required class="field">
                     </div>
                 </div>
 

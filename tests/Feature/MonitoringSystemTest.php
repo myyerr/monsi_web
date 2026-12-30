@@ -620,7 +620,7 @@ class MonitoringSystemTest extends TestCase
             ->assertSee('AA:BB:CC:DD:EE:FF')
             ->assertSee('http://192.168.50.1/login');
 
-        // 5) Direct /portal/login from MikroTik WAN IP (10.5.6.106) hands off to MikroTik automatically even without query params
+        // 5) Direct /portal/login from MikroTik WAN IP (10.5.6.106) hands off to MikroTik AND signs into web session (single login)
         $this->flushSession();
         $this->withServerVariables(['REMOTE_ADDR' => '10.5.6.106'])
             ->post('/portal/login', [
@@ -629,5 +629,14 @@ class MonitoringSystemTest extends TestCase
             ])
             ->assertOk()
             ->assertSee('http://192.168.50.1/login');
+        $this->assertAuthenticatedAs($student->user, 'web');
+
+        // 6) Admin can view student detail page directly
+        $admin = User::where('email', 'admin@lab.local')->firstOrFail();
+        $this->actingAs($admin)
+            ->get("/admin/students/{$student->id}")
+            ->assertOk()
+            ->assertSee('Andi Pratama')
+            ->assertSee('Aktivitas Domain');
     }
 }
