@@ -221,7 +221,7 @@ class DosenController extends Controller
             'wifi_active' => $newStatus === 'aktif',
         ];
         if ($newStatus === 'lulus') {
-            $updates['current_stage'] = 'lulus';
+            $updates['current_stage'] = 'revisi_skripsi';
         }
 
         $student->update($updates);

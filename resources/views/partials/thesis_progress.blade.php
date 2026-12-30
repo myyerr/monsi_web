@@ -26,7 +26,7 @@
 
     @if($canEdit)
         <p class="text-[11px] text-[#5A6A18] font-semibold mb-2.5 no-print">Klik salah satu tahap di bawah untuk langsung memperbarui status skripsi mahasiswa:</p>
-        <form method="POST" action="{{ $actionUrl }}" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <form method="POST" action="{{ $actionUrl }}" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             @csrf
             @foreach($progress['stages'] as $idx => $st)
                 <button type="submit" name="current_stage" value="{{ $st['key'] }}"
@@ -38,7 +38,7 @@
                         @endif
                     </div>
                     <div class="text-xs font-bold leading-snug">{{ $st['label'] }}</div>
-                    <div class="font-mono-data text-[10px] opacity-75">{{ ($idx + 1) * 20 }}%</div>
+                    <div class="font-mono-data text-[10px] opacity-75">{{ ($idx + 1) * 25 }}%</div>
                 </button>
             @endforeach
         </form>
@@ -59,7 +59,7 @@
             </form>
         </details>
     @else
-        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
             @foreach($progress['stages'] as $idx => $st)
                 <div class="p-3 rounded-xl border-[1.5px] flex flex-col justify-between gap-2 {{ $st['is_current'] ? 'bg-[#D4ED57] border-[#2A2B22] text-[#111827]' : ($st['is_reached'] ? 'bg-[#DCE8AD]/60 border-[#5A6A18]/50 text-[#111827]' : 'bg-[#F6F7F4] border-[#DCE1DC] text-[#6B7280]') }}">
                     <div class="flex items-center justify-between gap-1">
@@ -69,7 +69,7 @@
                         @endif
                     </div>
                     <div class="text-xs font-bold leading-snug">{{ $st['label'] }}</div>
-                    <div class="font-mono-data text-[10px] opacity-75">{{ ($idx + 1) * 20 }}%</div>
+                    <div class="font-mono-data text-[10px] opacity-75">{{ ($idx + 1) * 25 }}%</div>
                 </div>
             @endforeach
         </div>

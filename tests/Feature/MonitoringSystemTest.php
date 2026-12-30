@@ -321,7 +321,7 @@ class MonitoringSystemTest extends TestCase
         $dosen = User::where('email', 'dosen@lab.local')->firstOrFail();
         $student = Student::where('nim', '20220001')->firstOrFail();
 
-        // 5-stage progress update & behind-schedule detection (proposal = 20% vs ~67% expected)
+        // 4-stage progress update & behind-schedule detection (proposal = 25% vs ~67% expected)
         $this->actingAs($dosen)
             ->post("/dosen/students/{$student->id}/progress", [
                 'current_stage' => 'proposal',
@@ -331,7 +331,7 @@ class MonitoringSystemTest extends TestCase
             ->assertRedirect();
 
         $summary = $student->fresh()->progressSummary();
-        $this->assertEquals(20.0, $summary['actual']);
+        $this->assertEquals(25.0, $summary['actual']);
         $this->assertTrue($summary['is_behind']);
 
         // Reports page & CSV export
@@ -624,13 +624,13 @@ class MonitoringSystemTest extends TestCase
         $this->assertCount(1, $filteredApiRows);
         $this->assertEquals('20220001', $filteredApiRows[0]['nim']);
 
-        // Dosen Android API can update student's 5-stage thesis progress & academic status
+        // Dosen Android API can update student's 4-stage thesis progress & academic status
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson("/api/dosen/students/{$student->id}/stage", ['current_stage' => 'revisi_proposal'])
             ->assertOk()
             ->assertJsonPath('stage', 'revisi_proposal')
             ->assertJsonPath('stage_label', 'Revisi Proposal')
-            ->assertJsonPath('progress_actual', 40);
+            ->assertJsonPath('progress_actual', 50);
 
         // Cuti stays visible in Dosen list with Cuti status; Lulus auto-removes from active Dosen list
         $this->withHeader('Authorization', "Bearer {$token}")

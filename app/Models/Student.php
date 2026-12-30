@@ -14,7 +14,6 @@ class Student extends Model
         'revisi_proposal' => 'Revisi Proposal',
         'skripsi' => 'Pengerjaan Skripsi',
         'revisi_skripsi' => 'Revisi Skripsi',
-        'lulus' => 'Lulus Skripsi',
     ];
 
     public const PRODI_LIST = [
@@ -34,11 +33,10 @@ class Student extends Model
     ];
 
     public const PROGRESS_STAGES = [
-        'proposal' => ['label' => 'Pengajuan Proposal', 'weight' => 20],
-        'revisi_proposal' => ['label' => 'Revisi Proposal', 'weight' => 20],
-        'skripsi' => ['label' => 'Pengerjaan Skripsi', 'weight' => 20],
-        'revisi_skripsi' => ['label' => 'Revisi Skripsi', 'weight' => 20],
-        'lulus' => ['label' => 'Lulus Skripsi', 'weight' => 20],
+        'proposal' => ['label' => 'Pengajuan Proposal', 'weight' => 25],
+        'revisi_proposal' => ['label' => 'Revisi Proposal', 'weight' => 25],
+        'skripsi' => ['label' => 'Pengerjaan Skripsi', 'weight' => 25],
+        'revisi_skripsi' => ['label' => 'Revisi Skripsi', 'weight' => 25],
     ];
 
     protected $fillable = [
@@ -128,8 +126,7 @@ class Student extends Model
             'proposal' => 'proposal',
             'revisi_proposal', 'sempro' => 'revisi_proposal',
             'skripsi', 'bab1', 'bab2', 'bab3', 'bab4', 'bab5' => 'skripsi',
-            'revisi_skripsi', 'revisi', 'sidang' => 'revisi_skripsi',
-            'lulus', 'lulus_sidang' => 'lulus',
+            'revisi_skripsi', 'revisi', 'sidang', 'lulus', 'lulus_sidang' => 'revisi_skripsi',
             default => 'proposal',
         };
     }

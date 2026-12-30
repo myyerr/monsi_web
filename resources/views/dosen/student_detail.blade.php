@@ -37,17 +37,47 @@
                     ? \App\Models\Student::ACADEMIC_STATUSES
                     : ['aktif' => 'Aktif', 'cuti' => 'Cuti', 'lulus' => 'Lulus'];
             @endphp
-            <form method="POST" action="{{ $statusActionUrl }}" class="no-print"
-                onsubmit="if (this.academic_status.value === 'lulus') return confirm('Tandai {{ addslashes($student->user->name) }} sebagai Lulus? Akses Wi-Fi lab akan dimatikan dan mahasiswa otomatis keluar dari daftar bimbingan aktif.'); return true;">
+            <form id="student-status-form" method="POST" action="{{ $statusActionUrl }}" class="no-print">
                 @csrf
-                <select name="academic_status" aria-label="Status akademik mahasiswa"
-                    onchange="if (this.value === 'lulus' && !confirm('Tandai {{ addslashes($student->user->name) }} sebagai Lulus? Akses Wi-Fi lab akan dimatikan dan mahasiswa otomatis keluar dari daftar bimbingan aktif.')) { this.value = '{{ $student->academic_status ?? 'aktif' }}'; return; } this.form.submit();"
+                <select id="student-status-select" name="academic_status" aria-label="Status akademik mahasiswa"
+                    data-current="{{ $student->academic_status ?? 'aktif' }}"
+                    onchange="handleStudentStatusChange(this)"
                     class="text-xs font-mono-data font-semibold px-3 py-1 rounded-full bg-white/15 text-white border border-white/25 cursor-pointer">
                     @foreach($allowedStatuses as $k => $lbl)
                         <option value="{{ $k }}" class="text-[#111827] bg-white" @selected(($student->academic_status ?? 'aktif') === $k)>Status: {{ $lbl }}</option>
                     @endforeach
                 </select>
             </form>
+            <dialog id="lulus-confirm-modal" oncancel="cancelLulusStatus()" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto text-left">
+                <div class="p-5 sm:p-6 bg-white">
+                    <h3 class="text-base font-bold text-[#111827]">Konfirmasi Status Lulus</h3>
+                    <p class="text-xs text-[#4B5563] mt-2 leading-relaxed">
+                        Jika status <strong class="text-[#111827]">{{ $student->user->name }}</strong> diubah ke <strong>Lulus</strong>, mahasiswa ini akan otomatis dihapus dari daftar bimbingan aktif Anda dan akses Wi-Fi lab dinonaktifkan. Seluruh data dan riwayat tetap tersimpan dan masih dapat dilihat oleh Admin serta di halaman Laporan.
+                    </p>
+                    <div class="mt-4 flex items-center justify-end gap-2">
+                        <button type="button" onclick="cancelLulusStatus()" class="btn-secondary text-xs">Batal</button>
+                        <button type="button" onclick="confirmLulusStatus()" class="btn-primary text-xs">Ya, Tandai Lulus</button>
+                    </div>
+                </div>
+            </dialog>
+            <script>
+                window.handleStudentStatusChange = function (sel) {
+                    if (sel.value === 'lulus') {
+                        document.getElementById('lulus-confirm-modal').showModal();
+                        return;
+                    }
+                    sel.form.submit();
+                };
+                window.cancelLulusStatus = function () {
+                    const sel = document.getElementById('student-status-select');
+                    if (sel) sel.value = sel.dataset.current || 'aktif';
+                    document.getElementById('lulus-confirm-modal').close();
+                };
+                window.confirmLulusStatus = function () {
+                    document.getElementById('lulus-confirm-modal').close();
+                    document.getElementById('student-status-form').submit();
+                };
+            </script>
             <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full {{ $student->wifi_active ? 'bg-[#D4ED57] text-[#111827]' : 'bg-[#FDA4AF]/20 text-[#FDA4AF]' }}">
                 Wi-Fi {{ $student->wifi_active ? 'Aktif' : 'Nonaktif' }}
             </span>
