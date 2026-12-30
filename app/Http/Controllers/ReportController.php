@@ -21,10 +21,13 @@ class ReportController extends Controller
     ): View {
         $autoSync->syncIfStale();
         [$preset, $from, $to] = $this->resolveRange($request);
-        $rows = $this->buildRows($request, $from, $to, $radiusService);
+        $studentId = $request->filled('student_id') ? (int) $request->query('student_id') : null;
+        $studentOptions = $this->accessibleStudentsQuery($request)->orderBy('nim')->get();
+        $selectedStudent = $studentId ? $studentOptions->firstWhere('id', $studentId) : null;
+        $rows = $this->buildRows($request, $from, $to, $radiusService, $studentId);
         $rule = LabRule::current();
 
-        return view('reports.index', compact('preset', 'from', 'to', 'rows', 'rule'));
+        return view('reports.index', compact('preset', 'from', 'to', 'rows', 'rule', 'studentOptions', 'studentId', 'selectedStudent'));
     }
 
     public function csv(
@@ -34,8 +37,10 @@ class ReportController extends Controller
     ): StreamedResponse {
         $autoSync->syncIfStale();
         [$preset, $from, $to] = $this->resolveRange($request);
-        $rows = $this->buildRows($request, $from, $to, $radiusService);
-        $filename = "laporan-monsi-{$from->format('Ymd')}-{$to->format('Ymd')}.csv";
+        $studentId = $request->filled('student_id') ? (int) $request->query('student_id') : null;
+        $rows = $this->buildRows($request, $from, $to, $radiusService, $studentId);
+        $suffix = ($studentId && count($rows) === 1) ? '-'.$rows[0]['student']->nim : '';
+        $filename = "laporan-monsi{$suffix}-{$from->format('Ymd')}-{$to->format('Ymd')}.csv";
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
@@ -76,11 +81,23 @@ class ReportController extends Controller
         return $str;
     }
 
+    private function accessibleStudentsQuery(Request $request)
+    {
+        $user = $request->user();
+
+        return $user->isAdmin()
+            ? Student::with(['user', 'supervisors.user'])->where('approval_status', 'approved')
+            : $user->supervisor->students()->with(['user', 'supervisors.user'])->where('approval_status', 'approved');
+    }
+
     private function resolveRange(Request $request): array
     {
-        $preset = $request->query('preset', 'month');
+        $preset = (string) $request->query('preset', 'month');
         $today = today();
 
+        if ($preset === 'today') {
+            return ['today', $today->copy(), $today->copy()];
+        }
         if ($preset === 'week') {
             return ['week', $today->copy()->startOfWeek(), $today->copy()];
         }
@@ -88,24 +105,33 @@ class ReportController extends Controller
             return ['6months', $today->copy()->subMonths(6)->startOfDay(), $today->copy()];
         }
         if ($preset === 'custom' && $request->filled('from') && $request->filled('to')) {
-            $from = Carbon::parse($request->query('from'))->startOfDay();
-            $to = Carbon::parse($request->query('to'))->startOfDay();
-            if ($to->lt($from)) {
-                [$from, $to] = [$to, $from];
-            }
+            try {
+                $from = Carbon::parse($request->query('from'))->startOfDay();
+                $to = Carbon::parse($request->query('to'))->startOfDay();
+                if ($to->lt($from)) {
+                    [$from, $to] = [$to, $from];
+                }
 
-            return ['custom', $from, $to];
+                return ['custom', $from, $to];
+            } catch (\Throwable) {
+                // Fallback to current month
+            }
         }
 
         return ['month', $today->copy()->startOfMonth(), $today->copy()];
     }
 
-    private function buildRows(Request $request, Carbon $from, Carbon $to, RadiusSyncService $radiusService): array
-    {
-        $user = $request->user();
-        $query = $user->isAdmin()
-            ? Student::with(['user', 'supervisors.user'])->where('approval_status', 'approved')
-            : $user->supervisor->students()->with(['user', 'supervisors.user'])->where('approval_status', 'approved');
+    private function buildRows(
+        Request $request,
+        Carbon $from,
+        Carbon $to,
+        RadiusSyncService $radiusService,
+        ?int $studentId = null
+    ): array {
+        $query = $this->accessibleStudentsQuery($request);
+        if ($studentId !== null) {
+            $query->where('students.id', $studentId);
+        }
 
         $students = $query->orderBy('nim')->get();
         $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))

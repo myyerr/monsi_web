@@ -7,6 +7,9 @@
         <h1 class="text-xl font-bold text-[#122026]">Laporan Kehadiran &amp; Progres Skripsi</h1>
         <p class="text-xs text-[#4B5E63] mt-0.5">
             Periode {{ $from->format('d M Y') }} s.d. {{ $to->format('d M Y') }}
+            @if($selectedStudent)
+                &bull; Mahasiswa: <strong class="text-[#122026]">{{ $selectedStudent->user->name }} ({{ $selectedStudent->nim }})</strong>
+            @endif
             &bull; Target harian {{ intdiv($rule->min_presence_minutes, 60) }} jam &bull; Dicetak {{ now()->format('d M Y H:i') }} WIB
         </p>
     </div>
@@ -16,25 +19,41 @@
     </div>
 </div>
 
+@php
+    $presetQuery = fn (string $p) => array_filter(['preset' => $p, 'student_id' => $studentId]);
+@endphp
 <form method="GET" action="{{ route('reports.index') }}" class="sheet p-4 mb-5 flex flex-wrap items-end gap-3 text-xs no-print">
     <div>
         <div class="text-[11px] font-semibold text-[#4B5E63] mb-1">Periode cepat</div>
-        <div class="flex gap-1.5">
-            <a href="{{ route('reports.index', ['preset' => 'week']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'week' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Minggu ini</a>
-            <a href="{{ route('reports.index', ['preset' => 'month']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'month' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Bulan ini</a>
-            <a href="{{ route('reports.index', ['preset' => '6months']) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === '6months' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">6 Bulan</a>
+        <div class="flex flex-wrap gap-1.5">
+            <a href="{{ route('reports.index', $presetQuery('today')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'today' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Hari ini</a>
+            <a href="{{ route('reports.index', $presetQuery('week')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'week' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Minggu ini</a>
+            <a href="{{ route('reports.index', $presetQuery('month')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'month' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Bulan ini</a>
+            <a href="{{ route('reports.index', $presetQuery('6months')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === '6months' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">6 Bulan</a>
         </div>
     </div>
     <input type="hidden" name="preset" value="custom">
+    <div class="min-w-[200px] flex-1 sm:flex-none">
+        <label for="rep-student" class="block text-[11px] font-semibold text-[#4B5E63] mb-1">Mahasiswa</label>
+        <select id="rep-student" name="student_id" class="field text-xs py-1.5">
+            <option value="">Semua mahasiswa ({{ $studentOptions->count() }})</option>
+            @foreach($studentOptions as $stOpt)
+                <option value="{{ $stOpt->id }}" @selected($studentId === $stOpt->id)>{{ $stOpt->nim }} - {{ $stOpt->user->name }}</option>
+            @endforeach
+        </select>
+    </div>
     <div>
         <label for="rep-from" class="block text-[11px] font-semibold text-[#4B5E63] mb-1">Dari tanggal</label>
-        <input id="rep-from" type="date" name="from" value="{{ $from->toDateString() }}" class="field text-xs py-1.5">
+        <input id="rep-from" type="date" name="from" value="{{ $from->toDateString() }}" max="{{ today()->toDateString() }}" class="field text-xs py-1.5">
     </div>
     <div>
         <label for="rep-to" class="block text-[11px] font-semibold text-[#4B5E63] mb-1">Sampai tanggal</label>
-        <input id="rep-to" type="date" name="to" value="{{ $to->toDateString() }}" class="field text-xs py-1.5">
+        <input id="rep-to" type="date" name="to" value="{{ $to->toDateString() }}" max="{{ today()->toDateString() }}" class="field text-xs py-1.5">
     </div>
-    <button type="submit" class="btn-secondary text-xs">Terapkan</button>
+    <button type="submit" class="btn-primary text-xs">Terapkan</button>
+    @if($studentId || $preset === 'custom')
+        <a href="{{ route('reports.index') }}" class="btn-secondary text-xs">Reset</a>
+    @endif
 </form>
 
 <section class="sheet overflow-hidden">

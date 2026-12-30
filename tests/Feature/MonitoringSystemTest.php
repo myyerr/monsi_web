@@ -610,6 +610,13 @@ class MonitoringSystemTest extends TestCase
         $this->assertEquals(0.3, $andiRep['total_hours']);
         $this->assertEquals(80, $andiRep['avg_focus']);
 
+        $filteredApiRows = $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/dosen/reports?preset=custom&from='.today()->toDateString().'&to='.today()->toDateString()."&student_id={$student->id}")
+            ->assertOk()
+            ->json('rows');
+        $this->assertCount(1, $filteredApiRows);
+        $this->assertEquals('20220001', $filteredApiRows[0]['nim']);
+
         // 4) Hotspot context persists in session across /portal -> /register -> /portal?nim=...
         $this->get('/portal?mac=AA:BB:CC:DD:EE:FF&link-login-only=http://192.168.50.1/login&link-orig=http://10.5.6.104/mahasiswa')
             ->assertOk()
@@ -631,12 +638,24 @@ class MonitoringSystemTest extends TestCase
             ->assertSee('http://192.168.50.1/login');
         $this->assertAuthenticatedAs($student->user, 'web');
 
-        // 6) Admin can view student detail page directly
+        // 6) Admin can view student detail page directly & filter reports by student/date
         $admin = User::where('email', 'admin@lab.local')->firstOrFail();
         $this->actingAs($admin)
             ->get("/admin/students/{$student->id}")
             ->assertOk()
             ->assertSee('Andi Pratama')
             ->assertSee('Aktivitas Domain');
+
+        $this->actingAs($admin)
+            ->get("/reports?preset=today&student_id={$student->id}")
+            ->assertOk()
+            ->assertSee('Andi Pratama');
+
+        $csvContent = $this->actingAs($admin)
+            ->get("/reports/csv?preset=today&student_id={$student->id}")
+            ->assertOk()
+            ->streamedContent();
+        $this->assertStringContainsString('Andi Pratama', $csvContent);
+        $this->assertStringNotContainsString('Dewi Lestari', $csvContent);
     }
 }

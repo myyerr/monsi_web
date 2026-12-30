@@ -383,30 +383,56 @@ class DosenApiController extends Controller
         $supervisor = $request->user()->supervisor;
         $preset = (string) $request->query('preset', 'month');
         $today = today();
+        $to = $today->copy();
 
-        if ($preset === 'week') {
+        if ($preset === 'today') {
+            $from = $today->copy();
+            $label = 'Hari ini';
+        } elseif ($preset === 'week') {
             $from = $today->copy()->startOfWeek();
             $label = 'Minggu ini';
         } elseif ($preset === '6months') {
             $from = $today->copy()->subMonths(6)->startOfDay();
             $label = '6 Bulan Terakhir';
+        } elseif ($preset === 'custom' && $request->filled('from') && $request->filled('to')) {
+            try {
+                $from = Carbon::parse($request->query('from'))->startOfDay();
+                $to = Carbon::parse($request->query('to'))->startOfDay();
+                if ($to->lt($from)) {
+                    [$from, $to] = [$to, $from];
+                }
+                $label = 'Rentang Khusus';
+            } catch (\Throwable) {
+                $preset = 'month';
+                $from = $today->copy()->startOfMonth();
+                $label = 'Bulan ini';
+            }
         } else {
             $preset = 'month';
             $from = $today->copy()->startOfMonth();
             $label = 'Bulan ini';
         }
 
-        $students = $supervisor
-            ? $supervisor->students()->with('user')->where('approval_status', 'approved')->orderBy('nim')->get()
-            : collect();
+        $studentId = $request->filled('student_id') ? (int) $request->query('student_id') : null;
+
+        $studentsQuery = $supervisor
+            ? $supervisor->students()->with('user')->where('approval_status', 'approved')->orderBy('nim')
+            : null;
+        if ($studentsQuery && $studentId !== null) {
+            $studentsQuery->where('students.id', $studentId);
+        }
+        $students = $studentsQuery ? $studentsQuery->get() : collect();
 
         $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
             ->whereDate('date', '>=', $from->toDateString())
-            ->whereDate('date', '<=', $today->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
             ->get()
             ->groupBy('student_id');
 
-        $liveByNim = $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim');
+        $includesToday = $today->between($from, $to);
+        $liveByNim = $includesToday
+            ? $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim')
+            : collect();
         $todayStr = $today->toDateString();
 
         $rows = [];
@@ -472,7 +498,7 @@ class DosenApiController extends Controller
         return response()->json([
             'preset' => $preset,
             'range_label' => $label,
-            'period_text' => $from->format('d M Y').' s.d. '.$today->format('d M Y'),
+            'period_text' => $from->format('d M Y').' s.d. '.$to->format('d M Y'),
             'summary' => [
                 'total_students' => count($rows),
                 'behind_count' => $behindCount,
