@@ -14,17 +14,13 @@
 </head>
 <body class="min-h-screen flex flex-col">
     <header class="bg-white/95 border-b-[1.5px] border-[#171F4D] sticky top-0 z-20">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="40" height="40" class="w-10 h-10 object-contain shrink-0">
-                <div class="leading-tight">
-                    <span class="block text-sm font-extrabold tracking-tight text-[#171F4D]">Teknik Informatika</span>
-                    <span class="block text-[10px] font-mono-data font-semibold text-[#156CB0] uppercase tracking-wider">MonSI &bull; Universitas Trunojoyo Madura</span>
-                </div>
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="{{ route('landing') }}" class="flex items-center shrink-0" aria-label="Beranda MonSI Teknik Informatika UTM">
+                <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="42" height="42" style="width:42px;height:42px;" class="block object-contain">
             </a>
-            <div class="flex items-center gap-2.5">
-                <a href="{{ route('landing') }}" class="btn-secondary text-xs sm:text-sm">Beranda</a>
-                <a href="{{ route('login') }}" class="btn-primary text-xs sm:text-sm">Masuk Web</a>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('landing') }}" class="btn-secondary text-xs sm:text-sm whitespace-nowrap">Beranda</a>
+                <a href="{{ route('login') }}" class="btn-primary text-xs sm:text-sm whitespace-nowrap">Masuk Web</a>
             </div>
         </div>
     </header>

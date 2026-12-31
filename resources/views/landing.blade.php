@@ -14,24 +14,20 @@
 </head>
 <body class="min-h-screen flex flex-col">
     <header class="bg-white/95 border-b-[1.5px] border-[#171F4D] sticky top-0 z-20">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
-                <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="40" height="40" class="w-10 h-10 object-contain shrink-0">
-                <div class="leading-tight">
-                    <span class="block text-sm font-extrabold tracking-tight text-[#171F4D]">Teknik Informatika</span>
-                    <span class="block text-[10px] font-mono-data font-semibold text-[#156CB0] uppercase tracking-wider">MonSI &bull; Universitas Trunojoyo Madura</span>
-                </div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <a href="{{ route('landing') }}" class="flex items-center shrink-0" aria-label="Beranda MonSI Teknik Informatika UTM">
+                <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="42" height="42" style="width:42px;height:42px;" class="block object-contain">
             </a>
-            <nav aria-label="Navigasi utama" class="flex items-center gap-2.5">
+            <nav aria-label="Navigasi utama" class="flex items-center gap-2 shrink-0">
                 @auth
                     @php
                         $dash = auth()->user()->isAdmin() ? route('admin.dashboard') : (auth()->user()->isDosen() ? route('dosen.dashboard') : route('mahasiswa.dashboard'));
                     @endphp
-                    <a href="{{ $dash }}" class="btn-primary text-xs sm:text-sm">Buka Dashboard</a>
+                    <a href="{{ $dash }}" class="btn-primary text-xs sm:text-sm whitespace-nowrap">Buka Dashboard</a>
                 @else
-                    <a href="{{ route('portal.show') }}" class="hidden sm:inline-flex text-xs font-semibold text-[#4B5563] hover:text-[#111827] px-2.5 py-2">Login Wi-Fi Lab</a>
-                    <a href="{{ route('register') }}" class="btn-secondary text-xs sm:text-sm">Daftar</a>
-                    <a href="{{ route('login') }}" class="btn-primary text-xs sm:text-sm">Masuk</a>
+                    <a href="{{ route('portal.show') }}" class="hidden sm:inline-flex text-xs font-semibold text-[#4B5563] hover:text-[#111827] px-2.5 py-2 whitespace-nowrap">Login Wi-Fi Lab</a>
+                    <a href="{{ route('register') }}" class="btn-secondary text-xs sm:text-sm whitespace-nowrap">Daftar</a>
+                    <a href="{{ route('login') }}" class="btn-primary text-xs sm:text-sm whitespace-nowrap">Masuk</a>
                 @endauth
             </nav>
         </div>
