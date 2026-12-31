@@ -17,11 +17,11 @@
 
     <div class="relative h-2.5 bg-[#EDF2F7] border border-[#171F4D]/25 rounded-full overflow-visible mb-1.5">
         <div data-motion="bar" class="h-full rounded-full {{ $progress['is_behind'] ? 'bg-[#BE123C]' : 'bg-[#156CB0]' }}" style="width: {{ min(100, $progress['actual']) }}%"></div>
-        <div class="absolute -top-1 bottom-[-4px] w-0.5 bg-[#B45309]" style="left: {{ min(100, $progress['today_pct']) }}%" title="Target jadwal hari ini ({{ $progress['expected'] }}%)"></div>
+        <div class="absolute -top-1 bottom-[-4px] w-0.5 bg-[#171F4D]" style="left: {{ min(100, $progress['today_pct']) }}%" title="Target jadwal hari ini ({{ $progress['expected'] }}%)"></div>
     </div>
     <p class="text-[11px] text-[#4B5563] mb-4">
         Target jadwal {{ $progress['start_date']->format('d M Y') }} s.d. {{ $progress['end_date']->format('d M Y') }}
-        &bull; Garis oranye = target hari ini ({{ $progress['expected'] }}%).
+        &bull; Garis gelap = target hari ini ({{ $progress['expected'] }}%).
     </p>
 
     @if($canEdit)

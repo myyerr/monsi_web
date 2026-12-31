@@ -57,13 +57,7 @@
         <div class="min-h-screen flex flex-col lg:flex-row">
             <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r-[1.5px] border-[#171F4D] shrink-0">
                 <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-3.5 py-2 flex items-center justify-center h-[61px] w-full border-b-[1.5px] border-[#171F4D] hover:bg-[#DCEBFA]/50 transition-colors">
-                    <div class="logo-lockup flex items-center gap-2.5 min-w-0">
-                        <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="38" height="38" class="w-9 h-9 object-contain shrink-0">
-                        <div class="text-left leading-tight min-w-0">
-                            <span class="block text-[12px] font-extrabold tracking-tight text-[#171F4D] truncate">Teknik Informatika</span>
-                            <span class="block text-[9.5px] font-mono-data font-semibold text-[#156CB0] uppercase tracking-wider truncate">MonSI &bull; UTM</span>
-                        </div>
-                    </div>
+                    <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="44" height="44" style="width:44px;height:44px;" class="logo-lockup object-contain">
                     <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="36" height="36" style="width:36px;height:36px;" class="logo-mark object-contain">
                 </button>
 
@@ -136,13 +130,7 @@
             <div class="flex-1 min-w-0 flex flex-col">
                 <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#171F4D] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
-                        <div class="flex lg:hidden items-center gap-2">
-                            <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-8 h-8 object-contain shrink-0">
-                            <div class="leading-tight">
-                                <span class="block text-xs font-extrabold text-[#171F4D]">Teknik Informatika</span>
-                                <span class="block text-[9px] font-mono-data font-semibold text-[#156CB0] uppercase">MonSI &bull; UTM</span>
-                            </div>
-                        </div>
+                        <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="36" height="36" style="width:36px;height:36px;" class="block lg:hidden object-contain">
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
                     <div class="flex items-center gap-2">

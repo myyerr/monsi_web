@@ -42,7 +42,7 @@
         <section class="sheet p-5 mb-6">
             <div class="flex items-center justify-between gap-2 mb-3">
                 <h2 class="text-sm font-bold text-[#122026]">Badge Milestone Skripsi</h2>
-                <span class="pill pill-amber font-mono-data">{{ $totalPoints }} poin</span>
+                <span class="pill pill-teal font-mono-data">{{ $totalPoints }} poin</span>
             </div>
             <div class="flex flex-wrap gap-2">
                 @foreach($student->badges as $b)

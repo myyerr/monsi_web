@@ -27,13 +27,13 @@
                                 'mid' => 'bg-[#2B8CD6] text-white border-[#171F4D]',
                                 'low' => 'bg-[#38BDF8] text-[#111827] border-[#171F4D]',
                                 'tiny' => 'bg-[#DCEBFA] text-[#111827] border-[#156CB0]',
-                                'izin' => 'bg-[#FEF3C7] text-[#B45309] border-[#D97706]',
+                                'izin' => 'bg-[#E0E7FF] text-[#3730A3] border-[#818CF8]',
                                 'absent' => 'bg-white text-[#BE123C] border-dashed border-[#FB7185]',
                                 'off' => 'bg-[#EDF2F7] text-[#9CA3AF] border-[#D1D5DB]',
                                 default => 'bg-white text-[#9CA3AF] border-[#D1D5DB]',
                             };
                         @endphp
-                        <div class="h-14 p-1.5 rounded-lg border flex flex-col justify-between text-left {{ $style }} {{ $cell['is_today'] ? 'ring-2 ring-[#B45309]' : '' }}" title="{{ $cell['holiday'] ?? ($cell['minutes'] > 0 ? intdiv($cell['minutes'],60).'j '.($cell['minutes']%60).'m' : '') }}">
+                        <div class="h-14 p-1.5 rounded-lg border flex flex-col justify-between text-left {{ $style }} {{ $cell['is_today'] ? 'ring-2 ring-[#171F4D]' : '' }}" title="{{ $cell['holiday'] ?? ($cell['minutes'] > 0 ? intdiv($cell['minutes'],60).'j '.($cell['minutes']%60).'m' : '') }}">
                             <div class="text-xs font-bold leading-none">{{ $cell['day'] }}</div>
                             <div class="text-[9px] font-mono-data leading-tight truncate">
                                 @if($cell['in'] && $cell['out'])

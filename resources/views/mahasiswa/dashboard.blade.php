@@ -3,15 +3,15 @@
 
 @section('content')
 @if($student->approval_status === 'pending')
-    <div class="mb-5 p-4 rounded-xl bg-[#FEF3C7] border border-[#FCD34D] text-sm text-[#92400E]">
+    <div class="mb-5 p-4 rounded-xl bg-[#DCEBFA] border border-[#156CB0] text-sm text-[#171F4D]">
         Akun pendaftaran Anda masih menunggu persetujuan Admin Lab atau Dosen Pembimbing. Setelah disetujui, akses Wi-Fi lab akan aktif otomatis.
     </div>
 @endif
 
 @if($unreadCount > 0)
-    <div class="mb-5 sheet p-4 border-l-4 border-l-[#B45309]">
+    <div class="mb-5 sheet p-4 border-l-4 border-l-[#156CB0]">
         <div class="flex items-center justify-between gap-2 mb-2">
-            <div class="text-xs font-semibold text-[#92400E]">Kabar Progres Teman Lab ({{ $unreadCount }} baru)</div>
+            <div class="text-xs font-semibold text-[#156CB0]">Kabar Progres Teman Lab ({{ $unreadCount }} baru)</div>
             <form method="POST" action="{{ route('mahasiswa.notifications.read') }}">
                 @csrf
                 <button type="submit" class="text-xs font-semibold text-[#156CB0] hover:underline">Tandai semua dibaca</button>
@@ -19,7 +19,7 @@
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
             @foreach($notifications->whereNull('read_at')->take(3) as $notif)
-                <div class="text-xs bg-[#FEF3C7]/45 rounded-lg px-3 py-2 border border-[#FDE68A]">
+                <div class="text-xs bg-[#F3F7FC] rounded-lg px-3 py-2 border border-[#C7D3E3]">
                     <div class="font-semibold text-[#122026]">{{ $notif->title }}</div>
                     <p class="text-[#4B5E63] mt-0.5">{{ $notif->body }}</p>
                 </div>
@@ -115,7 +115,7 @@
             @forelse($leaderboard as $idx => $entry)
                 <div class="flex items-center justify-between gap-2 py-2.5 {{ $entry->student->id === $student->id ? 'font-bold text-[#156CB0]' : '' }}">
                     <div class="min-w-0 flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-lg font-mono-data text-[11px] font-bold flex items-center justify-center {{ $idx === 0 ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#E6EFF8] text-[#4B5E63]' }}">#{{ $idx + 1 }}</span>
+                        <span class="w-6 h-6 rounded-lg font-mono-data text-[11px] font-bold flex items-center justify-center {{ $idx === 0 ? 'bg-[#38BDF8] text-[#171F4D] border border-[#171F4D]' : 'bg-[#E6EFF8] text-[#4B5E63]' }}">#{{ $idx + 1 }}</span>
                         <div class="truncate">
                             <div class="truncate text-[#122026]">{{ $entry->student->user->name }}</div>
                             <div class="text-[11px] text-[#4B5E63]">{{ $entry->student->stageLabel() }}</div>
@@ -123,7 +123,7 @@
                     </div>
                     <div class="text-right font-mono-data shrink-0">
                         <div class="text-[#122026] font-semibold">{{ intdiv($entry->weekly_minutes, 60) }}j {{ $entry->weekly_minutes % 60 }}m</div>
-                        <div class="text-[11px] text-[#B45309]">{{ $entry->badge_count }} badge</div>
+                        <div class="text-[11px] text-[#156CB0]">{{ $entry->badge_count }} badge</div>
                     </div>
                 </div>
             @empty

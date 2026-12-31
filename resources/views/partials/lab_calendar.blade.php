@@ -29,7 +29,7 @@
                 @endphp
                 <button type="button"
                     onclick="openLabDayModal({{ $idx }})"
-                    class="cal-day-btn h-12 p-1.5 rounded-lg border flex flex-col justify-between text-left cursor-pointer {{ $cls }} {{ $cell['is_today'] ? 'ring-2 ring-[#B45309]' : '' }}"
+                    class="cal-day-btn h-12 p-1.5 rounded-lg border flex flex-col justify-between text-left cursor-pointer {{ $cls }} {{ $cell['is_today'] ? 'ring-2 ring-[#171F4D]' : '' }}"
                     title="Klik untuk ringkasan {{ $cell['date_label'] }}">
                     <div class="text-[11px] font-bold leading-none">{{ $cell['day'] }}</div>
                     <div class="text-[10px] font-mono-data leading-none">
