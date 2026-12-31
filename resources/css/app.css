@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 :root {
-    --canvas: #ECEEF0;
+    --canvas: #EDF2F7;
     --surface: #FFFFFF;
-    --surface-recessed: #DCE8AD;
-    --primary: #D4ED57;
-    --primary-hover: #C5E23B;
-    --accent: #5A6A18;
-    --accent-hover: #465312;
-    --accent-soft: #DCE8AD;
-    --focal: #2A2B22;
-    --focal-border: rgba(212, 237, 87, 0.25);
+    --surface-recessed: #DCEBFA;
+    --primary: #38BDF8;
+    --primary-hover: #1DAEF0;
+    --accent: #156CB0;
+    --accent-hover: #0F548C;
+    --accent-soft: #DCEBFA;
+    --focal: #171F4D;
+    --focal-border: rgba(56, 189, 248, 0.25);
     --ink: #111827;
     --muted: #4B5563;
     --amber: #B45309;
     --amber-soft: #FEF3C7;
     --crimson: #BE123C;
     --crimson-soft: #FFE4E6;
-    --border: #2A2B22;
-    --border-soft: #C9CFC6;
+    --border: #171F4D;
+    --border-soft: #C7D3E3;
 }
 
 body {
@@ -75,7 +75,7 @@ textarea:focus-visible {
     background: var(--surface);
     border: 1.5px solid var(--border);
     border-radius: 16px;
-    box-shadow: 0 4px 0 rgba(42, 43, 34, 0.14);
+    box-shadow: 0 4px 0 rgba(23, 31, 77, 0.14);
 }
 
 .sheet-inset {
@@ -89,7 +89,7 @@ textarea:focus-visible {
     color: #FFFFFF;
     border: 1.5px solid var(--border);
     border-radius: 16px;
-    box-shadow: 0 6px 0 rgba(42, 43, 34, 0.24);
+    box-shadow: 0 6px 0 rgba(23, 31, 77, 0.24);
 }
 
 .btn-primary {
@@ -164,9 +164,9 @@ textarea:focus-visible {
 }
 
 .btn-light:hover {
-    background: #E2F47A;
+    background: #7DD3FC;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(212, 237, 87, 0.25);
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
 }
 
 .btn-light:active {
@@ -188,7 +188,7 @@ textarea:focus-visible {
 .field:focus {
     outline: none;
     border-color: var(--border);
-    box-shadow: 0 0 0 3px rgba(212, 237, 87, 0.72);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.72);
 }
 
 .pill {
@@ -292,12 +292,12 @@ a.sheet {
 
 a.sheet:hover {
     transform: translateY(-2px);
-    box-shadow: 0 7px 0 rgba(42, 43, 34, 0.18);
+    box-shadow: 0 7px 0 rgba(23, 31, 77, 0.18);
 }
 
 a.sheet:active {
     transform: translateY(1px) scale(0.99);
-    box-shadow: 0 2px 0 rgba(42, 43, 34, 0.16);
+    box-shadow: 0 2px 0 rgba(23, 31, 77, 0.16);
 }
 
 .nav-item {
@@ -318,7 +318,7 @@ a.sheet:active {
 
 .cal-day-btn:hover {
     transform: translateY(-2px) scale(1.03);
-    box-shadow: 0 3px 0 rgba(42, 43, 34, 0.25);
+    box-shadow: 0 3px 0 rgba(23, 31, 77, 0.25);
     z-index: 2;
 }
 
@@ -351,7 +351,7 @@ dialog[open] {
 }
 
 dialog::backdrop {
-    background: rgba(42, 43, 34, 0);
+    background: rgba(23, 31, 77, 0);
     backdrop-filter: blur(0px);
     transition:
         background-color 0.22s ease,
@@ -361,13 +361,13 @@ dialog::backdrop {
 }
 
 dialog[open]::backdrop {
-    background: rgba(42, 43, 34, 0.52);
+    background: rgba(23, 31, 77, 0.52);
     backdrop-filter: blur(2px);
 }
 
 @starting-style {
     dialog[open]::backdrop {
-        background: rgba(42, 43, 34, 0);
+        background: rgba(23, 31, 77, 0);
         backdrop-filter: blur(0px);
     }
 }

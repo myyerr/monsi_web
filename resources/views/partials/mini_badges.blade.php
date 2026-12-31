@@ -9,7 +9,7 @@
         1 => ['stroke' => '#C27A38', 'fill' => '#3D2B1B', 'icon' => '#F3C79B'],
         2 => ['stroke' => '#94A3B8', 'fill' => '#26303D', 'icon' => '#E2E8F0'],
         3 => ['stroke' => '#EAB308', 'fill' => '#3B3012', 'icon' => '#FDE047'],
-        4 => ['stroke' => '#D4ED57', 'fill' => '#2F3A14', 'icon' => '#D4ED57'],
+        4 => ['stroke' => '#38BDF8', 'fill' => '#1E3A5F', 'icon' => '#38BDF8'],
     ];
 @endphp
 

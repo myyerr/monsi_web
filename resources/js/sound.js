@@ -238,8 +238,8 @@ function updateToggleUI(enabled) {
     const offIcon = btn.querySelector('[data-sound-off]');
     if (onIcon) onIcon.classList.toggle('hidden', !enabled);
     if (offIcon) offIcon.classList.toggle('hidden', enabled);
-    btn.classList.toggle('bg-[#DCE8AD]', enabled);
-    btn.classList.toggle('bg-[#ECEEF0]', !enabled);
+    btn.classList.toggle('bg-[#DCEBFA]', enabled);
+    btn.classList.toggle('bg-[#EDF2F7]', !enabled);
 }
 
 function showLiveNoticeBanner(title, body, href) {
@@ -249,16 +249,16 @@ function showLiveNoticeBanner(title, body, href) {
     const wrap = document.createElement('div');
     wrap.id = 'monsi-live-toast';
     wrap.setAttribute('role', 'status');
-    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#2A2B22] text-white border-[1.5px] border-[#D4ED57] rounded-2xl p-4 shadow-xl text-xs';
+    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#171F4D] text-white border-[1.5px] border-[#38BDF8] rounded-2xl p-4 shadow-xl text-xs';
     wrap.innerHTML =
         '<div class="flex items-start justify-between gap-3">' +
             '<div>' +
-                '<div class="font-bold text-[#D4ED57]"></div>' +
+                '<div class="font-bold text-[#38BDF8]"></div>' +
                 '<p class="text-[#E5E7EB] mt-1 leading-relaxed"></p>' +
             '</div>' +
             '<button type="button" aria-label="Tutup notifikasi" class="text-[#D1D5DB] hover:text-white text-base leading-none">&times;</button>' +
         '</div>' +
-        (href ? '<a class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-[#D4ED57] text-[#111827] font-bold">Buka Antrean</a>' : '');
+        (href ? '<a class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-[#38BDF8] text-[#111827] font-bold">Buka Antrean</a>' : '');
 
     wrap.querySelector('.font-bold').textContent = title;
     wrap.querySelector('p').textContent = body;

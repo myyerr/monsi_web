@@ -4,13 +4,18 @@
 @section('content')
 <div class="w-full max-w-3xl">
     <div class="sheet overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-5 bg-[#2A2B22] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="md:col-span-5 bg-[#171F4D] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-                <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
-                    <img src="/images/monsi-logo-light.png?v=4" alt="MonSI" width="42" height="42" class="shrink-0">
-                    <span class="font-bold text-lg tracking-tight text-white">MonSI</span>
+                <a href="{{ route('landing') }}" class="inline-flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                        <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-full h-full object-contain">
+                    </span>
+                    <span class="leading-tight">
+                        <span class="block font-extrabold text-sm tracking-tight text-white">Teknik Informatika</span>
+                        <span class="block text-[10px] font-mono-data text-[#38BDF8] uppercase tracking-wider">MonSI &bull; UTM</span>
+                    </span>
                 </a>
-                <div class="font-tech text-[10px] uppercase text-[#D4ED57] mt-6">PORTAL LAB SKRIPSI</div>
+                <div class="font-tech text-[10px] uppercase text-[#38BDF8] mt-6">PORTAL LAB SKRIPSI</div>
                 <h1 class="text-xl font-bold text-white mt-2 leading-snug">
                     Masuk ke Portal Lab Skripsi
                 </h1>
@@ -19,7 +24,7 @@
                 </p>
             </div>
 
-            <div class="pt-4 border-t border-white/15 text-[11px] font-mono-data text-[#DCE8AD] space-y-1">
+            <div class="pt-4 border-t border-white/15 text-[11px] font-mono-data text-[#DCEBFA] space-y-1">
                 <div>Mahasiswa: masuk dengan NIM atau email.</div>
                 <div>Dosen &amp; Admin: masuk dengan email akun.</div>
             </div>
@@ -55,9 +60,9 @@
                 <button type="submit" class="btn-primary w-full">Masuk ke Dashboard</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <a href="{{ route('register') }}" class="font-semibold text-[#5A6A18] hover:underline">Daftar mahasiswa baru</a>
-                <a href="{{ route('verify.show') }}" class="font-semibold text-[#5A6A18] hover:underline">Aktivasi kode email</a>
+            <div class="mt-5 pt-4 border-t border-[#C7D3E3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <a href="{{ route('register') }}" class="font-semibold text-[#156CB0] hover:underline">Daftar mahasiswa baru</a>
+                <a href="{{ route('verify.show') }}" class="font-semibold text-[#156CB0] hover:underline">Aktivasi kode email</a>
             </div>
         </div>
     </div>

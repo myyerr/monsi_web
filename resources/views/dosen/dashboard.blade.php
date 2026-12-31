@@ -7,7 +7,7 @@
 <section class="sheet-focal p-5 sm:p-6 mb-5">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <div class="font-tech text-[10px] uppercase text-[#D4ED57]">DOSEN PEMBIMBING</div>
+            <div class="font-tech text-[10px] uppercase text-[#38BDF8]">DOSEN PEMBIMBING</div>
             <h1 class="text-xl sm:text-2xl font-bold text-white mt-1">Pantauan Mahasiswa Bimbingan</h1>
             <p class="text-xs text-[#D1D5DB] mt-1">{{ $supervisor?->user?->name ?? auth()->user()->name }} &bull; Target kehadiran harian: {{ intdiv($rule->min_presence_minutes, 60) }} jam.</p>
         </div>
@@ -21,7 +21,7 @@
     <div class="mt-5 pt-4 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
             <div class="text-[11px] text-[#D1D5DB] flex items-center gap-2"><span class="live-dot"></span>Sedang di lab</div>
-            <div class="text-2xl font-bold font-mono-data text-[#D4ED57] mt-1">{{ $summary['online'] }}</div>
+            <div class="text-2xl font-bold font-mono-data text-[#38BDF8] mt-1">{{ $summary['online'] }}</div>
             <div class="text-[11px] text-[#9CA3AF] mt-0.5">Terhubung Wi-Fi sekarang</div>
         </div>
         <div class="rounded-xl bg-white/8 border border-white/15 p-3.5">
@@ -36,7 +36,7 @@
         </div>
         <a href="{{ route('dosen.approvals') }}" class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/15 p-3.5 transition-colors">
             <div class="text-[11px] text-[#D1D5DB]">Menunggu setuju</div>
-            <div class="text-2xl font-bold font-mono-data {{ $totalPending > 0 ? 'text-[#D4ED57]' : 'text-white' }} mt-1">{{ $totalPending }}</div>
+            <div class="text-2xl font-bold font-mono-data {{ $totalPending > 0 ? 'text-[#38BDF8]' : 'text-white' }} mt-1">{{ $totalPending }}</div>
             <div class="text-[11px] text-[#9CA3AF] mt-0.5">{{ $pendingStudents->count() }} akun, {{ $pendingLeaves->count() }} izin</div>
         </a>
     </div>
@@ -69,7 +69,7 @@
             @else
                 <div class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                     @foreach($notifications as $notif)
-                        <div class="p-3 rounded-xl bg-[#F3F4F0] border border-[#DCE1DC] text-xs">
+                        <div class="p-3 rounded-xl bg-[#EEF4FA] border border-[#D7E2EE] text-xs">
                             <div class="font-semibold text-[#122026]">{{ $notif->title }}</div>
                             <p class="text-[#4B5E63] mt-0.5 leading-relaxed">{{ $notif->body }}</p>
                         </div>
@@ -98,7 +98,7 @@
                     $mins = $todayAtt?->total_presence_minutes ?? 0;
                     $pct = min(100, (int) round(($mins / max(1, $rule->min_presence_minutes)) * 100));
                 @endphp
-                <a href="{{ route('dosen.students.show', $st) }}" class="sheet p-4 hover:bg-[#DCE8AD]/35 transition-colors flex flex-col justify-between gap-3 {{ $isCuti ? 'opacity-85' : '' }}">
+                <a href="{{ route('dosen.students.show', $st) }}" class="sheet p-4 hover:bg-[#DCEBFA]/35 transition-colors flex flex-col justify-between gap-3 {{ $isCuti ? 'opacity-85' : '' }}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
@@ -120,14 +120,14 @@
 
                     <div>
                         <div class="flex items-center gap-3">
-                            <div class="flex-1 h-1.5 bg-[#ECEEF0] rounded-full overflow-hidden">
-                                <div data-motion="bar" class="h-full {{ $pct >= 100 ? 'bg-[#5A6A18]' : ($pct > 0 ? 'bg-[#B45309]' : 'bg-[#BE123C]') }}" style="width: {{ $pct }}%"></div>
+                            <div class="flex-1 h-1.5 bg-[#EDF2F7] rounded-full overflow-hidden">
+                                <div data-motion="bar" class="h-full {{ $pct >= 100 ? 'bg-[#156CB0]' : ($pct > 0 ? 'bg-[#B45309]' : 'bg-[#BE123C]') }}" style="width: {{ $pct }}%"></div>
                             </div>
                             <span class="text-[11px] font-semibold text-[#4B5563] shrink-0">{{ $st->stageLabel() }}</span>
                         </div>
                         <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-[#4B5563]">
                             <span class="truncate">Target: {{ $todayAtt?->daily_goal ?: 'Belum diisi' }}</span>
-                            <span class="shrink-0 font-semibold {{ $todayAtt?->logbook_summary ? 'text-[#5A6A18]' : '' }}">{{ $todayAtt?->logbook_summary ? 'Logbook terisi' : 'Belum isi log' }}</span>
+                            <span class="shrink-0 font-semibold {{ $todayAtt?->logbook_summary ? 'text-[#156CB0]' : '' }}">{{ $todayAtt?->logbook_summary ? 'Logbook terisi' : 'Belum isi log' }}</span>
                         </div>
                     </div>
                 </a>

@@ -45,13 +45,13 @@
 </form>
 
 <section class="sheet overflow-hidden">
-    <div class="px-5 py-3.5 border-b border-[#DCE1DC] flex items-center justify-between gap-2">
+    <div class="px-5 py-3.5 border-b border-[#D7E2EE] flex items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-[#122026]">Daftar Mahasiswa</h2>
         <span class="pill pill-slate font-mono-data">{{ $students->count() }} akun</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
+            <thead class="bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">
                 <tr>
                     <th class="px-5 py-3 font-semibold">Mahasiswa</th>
                     <th class="px-5 py-3 font-semibold">Program Studi &amp; Pembimbing</th>
@@ -60,11 +60,11 @@
                     <th class="px-5 py-3 font-semibold text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#DCE1DC]">
+            <tbody class="divide-y divide-[#D7E2EE]">
                 @forelse($students as $st)
-                    <tr class="hover:bg-[#F3F4F0]/60">
+                    <tr class="hover:bg-[#EEF4FA]/60">
                         <td class="px-5 py-3.5">
-                            <a href="{{ route('admin.students.show', $st) }}" class="font-semibold text-[#122026] hover:text-[#5A6A18] hover:underline">{{ $st->user->name }}</a>
+                            <a href="{{ route('admin.students.show', $st) }}" class="font-semibold text-[#122026] hover:text-[#156CB0] hover:underline">{{ $st->user->name }}</a>
                             <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $st->nim }} &bull; {{ $st->user->email }}</div>
                         </td>
                         <td class="px-5 py-3.5">
@@ -76,7 +76,7 @@
                                 <span class="pill pill-slate">{{ $st->stageLabel() }}</span>
                                 <form method="POST" action="{{ route('admin.students.academic-status', $st) }}">
                                     @csrf
-                                    <select aria-label="Status akademik {{ $st->user->name }}" name="academic_status" onchange="this.form.submit()" class="text-[11px] rounded-lg border border-[#DCE1DC] bg-white px-2 py-1 text-[#122026]">
+                                    <select aria-label="Status akademik {{ $st->user->name }}" name="academic_status" onchange="this.form.submit()" class="text-[11px] rounded-lg border border-[#D7E2EE] bg-white px-2 py-1 text-[#122026]">
                                         @foreach(\App\Models\Student::ACADEMIC_STATUSES as $k => $lbl)
                                             <option value="{{ $k }}" @selected(($st->academic_status ?? 'aktif') === $k)>{{ $lbl }}</option>
                                         @endforeach
@@ -103,7 +103,7 @@
                                     <form method="POST" action="{{ route('admin.students.approve', $st) }}">
                                         @csrf
                                         <input type="hidden" name="action" value="{{ $st->approval_status === 'awaiting_verification' ? 'resend' : 'approve' }}">
-                                        <button type="submit" aria-label="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang OTP' : 'Setujui dan kirim OTP' }} {{ $st->user->name }}" title="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang kode OTP' : 'Setujui & Kirim Kode OTP' }}" class="icon-btn bg-[#5A6A18]">
+                                        <button type="submit" aria-label="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang OTP' : 'Setujui dan kirim OTP' }} {{ $st->user->name }}" title="{{ $st->approval_status === 'awaiting_verification' ? 'Kirim ulang kode OTP' : 'Setujui & Kirim Kode OTP' }}" class="icon-btn bg-[#156CB0]">
                                             <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
                                         </button>
                                     </form>
@@ -113,13 +113,13 @@
                                 @else
                                     <form method="POST" action="{{ route('admin.students.toggle-wifi', $st) }}">
                                         @csrf
-                                        <button type="submit" aria-label="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }} {{ $st->user->name }}" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="icon-btn {{ $st->wifi_active ? 'bg-[#D97706]' : 'bg-[#5A6A18]' }}">
+                                        <button type="submit" aria-label="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }} {{ $st->user->name }}" title="{{ $st->wifi_active ? 'Matikan Wi-Fi' : 'Aktifkan Wi-Fi' }}" class="icon-btn {{ $st->wifi_active ? 'bg-[#D97706]' : 'bg-[#156CB0]' }}">
                                             <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
                                         </button>
                                     </form>
                                 @endif
 
-                                <a href="{{ route('admin.students.show', $st) }}" aria-label="Lihat detail {{ $st->user->name }}" title="Lihat detail mahasiswa" class="icon-btn bg-[#2A2B22]">
+                                <a href="{{ route('admin.students.show', $st) }}" aria-label="Lihat detail {{ $st->user->name }}" title="Lihat detail mahasiswa" class="icon-btn bg-[#171F4D]">
                                     <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                                 </a>
 
@@ -136,7 +136,7 @@
                                 </form>
                             </div>
 
-                            <dialog id="edit-st-{{ $st->id }}" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+                            <dialog id="edit-st-{{ $st->id }}" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
                                 <div class="p-5">
                                     <div class="flex items-center justify-between mb-4">
                                         <h3 class="text-sm font-bold text-[#122026]">Edit Mahasiswa: {{ $st->nim }}</h3>
@@ -195,7 +195,7 @@
                                         </div>
                                     </form>
                                     @if(!empty($st->registered_macs))
-                                        <div class="mt-4 pt-3 border-t border-[#DCE1DC] flex items-center justify-between text-[11px] text-[#4B5E63]">
+                                        <div class="mt-4 pt-3 border-t border-[#D7E2EE] flex items-center justify-between text-[11px] text-[#4B5E63]">
                                             <span>{{ count($st->registered_macs) }} MAC perangkat tercatat</span>
                                             <form method="POST" action="{{ route('admin.students.reset-macs', $st) }}">
                                                 @csrf
@@ -215,7 +215,7 @@
     </div>
 </section>
 
-<dialog id="add-student-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+<dialog id="add-student-modal" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-[#122026]">Tambah Mahasiswa &amp; Akun Wi-Fi</h2>
@@ -279,7 +279,7 @@
     </div>
 </dialog>
 
-<dialog id="student-reject-modal" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto">
+<dialog id="student-reject-modal" class="rounded-2xl p-0 border-[1.5px] border-[#171F4D] shadow-2xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6 bg-white">
         <div class="flex items-center justify-between mb-3">
             <h2 class="text-base font-bold text-[#111827]">Tolak Pendaftaran Mahasiswa</h2>
@@ -295,7 +295,7 @@
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="document.getElementById('student-reject-modal').close()" class="btn-secondary text-xs">Batal</button>
-                <button type="submit" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs border-[1.5px] border-[#2A2B22] min-h-[40px]">Tolak &amp; Kirim Email</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white font-bold text-xs border-[1.5px] border-[#171F4D] min-h-[40px]">Tolak &amp; Kirim Email</button>
             </div>
         </form>
     </div>

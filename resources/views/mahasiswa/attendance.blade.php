@@ -20,10 +20,10 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
     <section class="lg:col-span-8 sheet overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-[#DCE1DC]">
+        <div class="px-5 py-3.5 border-b border-[#D7E2EE]">
             <h2 class="text-sm font-semibold text-[#122026]">Riwayat Kehadiran &amp; Catatan Dosen (14 Hari Terakhir)</h2>
         </div>
-        <div class="divide-y divide-[#DCE1DC]">
+        <div class="divide-y divide-[#D7E2EE]">
             @forelse($history as $row)
                 <div class="p-4 text-xs">
                     <div class="flex items-center justify-between gap-2">
@@ -44,7 +44,7 @@
                         <p class="text-[#4B5E63] mt-1.5 leading-relaxed">{{ $row->logbook_summary }}</p>
                     @endif
                     @foreach($row->notes as $n)
-                        <div class="mt-2 p-2.5 rounded-lg bg-[#DCE8AD] border border-[#2A2B22]/30 text-[#111827]">
+                        <div class="mt-2 p-2.5 rounded-lg bg-[#DCEBFA] border border-[#171F4D]/30 text-[#111827]">
                             <span class="font-bold text-[#111827]">{{ $n->supervisor->user->name }}:</span> {{ $n->note }}
                         </div>
                     @endforeach
@@ -58,14 +58,14 @@
     <section class="lg:col-span-4 sheet p-5">
         <h2 class="text-sm font-semibold text-[#122026] mb-3">Riwayat Pengajuan Izin</h2>
         @forelse($leaves as $lv)
-            <div class="py-2.5 border-b border-[#DCE1DC] last:border-0 text-xs">
+            <div class="py-2.5 border-b border-[#D7E2EE] last:border-0 text-xs">
                 <div class="flex justify-between gap-2">
                     <span class="font-semibold text-[#122026]">{{ $lv->date->format('d M Y') }} ({{ str_replace('_', ' ', $lv->type) }})</span>
                     <span class="pill {{ $lv->status === 'approved' ? 'pill-teal' : ($lv->status === 'pending' ? 'pill-amber' : 'pill-crimson') }}">{{ $lv->status }}</span>
                 </div>
                 <p class="text-[#4B5E63] mt-1">{{ $lv->reason }}</p>
                 @if($lv->attachment_path)
-                    <a href="{{ route('leaves.attachment', $lv) }}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-[11px] font-semibold text-[#5A6A18] hover:underline">Lihat foto / surat bukti</a>
+                    <a href="{{ route('leaves.attachment', $lv) }}" target="_blank" rel="noopener" class="inline-block mt-1.5 text-[11px] font-semibold text-[#156CB0] hover:underline">Lihat foto / surat bukti</a>
                 @endif
             </div>
         @empty
@@ -74,7 +74,7 @@
     </section>
 </div>
 
-<dialog id="add-leave-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+<dialog id="add-leave-modal" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-[#122026]">Ajukan Izin / Sakit</h2>

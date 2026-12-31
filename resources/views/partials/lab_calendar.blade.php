@@ -21,10 +21,10 @@
             @else
                 @php
                     $cls = match($cell['level']) {
-                        3 => 'bg-[#5A6A18] text-white border-[#2A2B22] hover:opacity-90',
-                        2 => 'bg-[#8AA323] text-white border-[#2A2B22] hover:opacity-90',
-                        1 => 'bg-[#D4ED57] text-[#111827] border-[#2A2B22] hover:opacity-90',
-                        default => $cell['is_weekend'] ? 'bg-[#ECEEF0] text-[#9CA3AF] border-[#D1D5DB] hover:border-[#2A2B22]' : 'bg-white text-[#4B5563] border-[#C9CFC6] hover:border-[#2A2B22]',
+                        3 => 'bg-[#156CB0] text-white border-[#171F4D] hover:opacity-90',
+                        2 => 'bg-[#2B8CD6] text-white border-[#171F4D] hover:opacity-90',
+                        1 => 'bg-[#38BDF8] text-[#111827] border-[#171F4D] hover:opacity-90',
+                        default => $cell['is_weekend'] ? 'bg-[#EDF2F7] text-[#9CA3AF] border-[#D1D5DB] hover:border-[#171F4D]' : 'bg-white text-[#4B5563] border-[#C7D3E3] hover:border-[#171F4D]',
                     };
                 @endphp
                 <button type="button"
@@ -41,7 +41,7 @@
     </div>
 </section>
 
-<dialog id="lab-day-modal" class="rounded-2xl p-0 border-[1.5px] border-[#2A2B22] shadow-2xl w-full max-w-md m-auto">
+<dialog id="lab-day-modal" class="rounded-2xl p-0 border-[1.5px] border-[#171F4D] shadow-2xl w-full max-w-md m-auto">
     <div class="p-5 bg-white">
         <div class="flex items-start justify-between gap-2 mb-3">
             <div>
@@ -71,7 +71,7 @@
             : 'Belum ada mahasiswa hadir tercatat pada tanggal ini.';
         const list = document.getElementById('lab-day-list');
         if (!cell.attendees.length) {
-            list.innerHTML = '<div class="p-3 rounded-lg bg-[#F6F7F4] text-[#4B5E63]">Tidak ada catatan kehadiran.</div>';
+            list.innerHTML = '<div class="p-3 rounded-lg bg-[#F3F7FC] text-[#4B5E63]">Tidak ada catatan kehadiran.</div>';
         } else {
             list.innerHTML = cell.attendees.map(function (a) {
                 const clock = (a.in && a.out) ? (a.in + ' - ' + a.out) : (a.in ? ('Masuk ' + a.in) : '');
@@ -79,12 +79,12 @@
                 const domains = Array.isArray(a.domains) ? a.domains : [];
                 let domHtml = '';
                 if (domains.length > 0) {
-                    domHtml = '<div class="max-h-48 overflow-y-auto rounded-md border border-[#DCE1DC]">' +
+                    domHtml = '<div class="max-h-48 overflow-y-auto rounded-md border border-[#D7E2EE]">' +
                         '<table class="w-full text-left text-[11px]">' +
-                            '<thead class="sticky top-0 bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">' +
+                            '<thead class="sticky top-0 bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">' +
                                 '<tr><th class="px-2 py-1 font-semibold w-12">Jam</th><th class="px-2 py-1 font-semibold">Domain</th><th class="px-2 py-1 font-semibold text-right">Kategori</th></tr>' +
                             '</thead>' +
-                            '<tbody class="divide-y divide-[#DCE1DC]/70 bg-white">' +
+                            '<tbody class="divide-y divide-[#D7E2EE]/70 bg-white">' +
                             domains.map(function (d) {
                                 const dp = d.category === 'productive' ? 'pill-teal' : (d.category === 'distraction' ? 'pill-crimson' : 'pill-slate');
                                 const dl = d.category === 'productive' ? 'produktif' : (d.category === 'distraction' ? 'distraksi' : 'netral');
@@ -101,10 +101,10 @@
                     domHtml = '<p class="text-[11px] text-[#4B5E63]">Belum ada domain tercatat pada tanggal ini.</p>';
                 }
                 const detailLink = (window.__labCalDetailPrefix && a.student_id)
-                    ? '<div class="mt-2 pt-2 border-t border-[#DCE1DC] text-right"><a href="' + window.__labCalDetailPrefix + encodeURIComponent(a.student_id) + '?dns_date=' + encodeURIComponent(cell.date) + '" class="text-[11px] font-semibold text-[#5A6A18] hover:underline">Buka detail mahasiswa</a></div>'
+                    ? '<div class="mt-2 pt-2 border-t border-[#D7E2EE] text-right"><a href="' + window.__labCalDetailPrefix + encodeURIComponent(a.student_id) + '?dns_date=' + encodeURIComponent(cell.date) + '" class="text-[11px] font-semibold text-[#156CB0] hover:underline">Buka detail mahasiswa</a></div>'
                     : '';
-                return '<details class="rounded-lg bg-[#F6F7F4] border border-[#DCE1DC] overflow-hidden">' +
-                    '<summary class="p-2.5 flex items-center justify-between gap-2 cursor-pointer list-none hover:bg-[#ECEFE6]">' +
+                return '<details class="rounded-lg bg-[#F3F7FC] border border-[#D7E2EE] overflow-hidden">' +
+                    '<summary class="p-2.5 flex items-center justify-between gap-2 cursor-pointer list-none hover:bg-[#E6EFF8]">' +
                         '<div class="min-w-0">' +
                             '<div class="font-semibold text-[#122026] truncate">' + esc(a.name) + '</div>' +
                             '<div class="font-mono-data text-[11px] text-[#4B5E63]">' + esc(a.nim) + (clock ? ' &bull; ' + esc(clock) : '') + ' &bull; ' + domains.length + ' domain</div>' +
@@ -114,7 +114,7 @@
                             '<span class="pill ' + pill + '">' + (a.minutes > 0 ? 'Fokus ' + esc(a.focus) + '%' : esc(a.status)) + '</span>' +
                         '</div>' +
                     '</summary>' +
-                    '<div class="px-3 py-2.5 bg-white border-t border-[#DCE1DC]">' +
+                    '<div class="px-3 py-2.5 bg-white border-t border-[#D7E2EE]">' +
                         '<div class="text-[10px] font-semibold uppercase tracking-wide text-[#4B5E63] mb-1.5">Aktivitas Domain Harian</div>' +
                         domHtml +
                         detailLink +

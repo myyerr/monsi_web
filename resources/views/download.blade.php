@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#2A2B22">
-    <link rel="icon" type="image/png" href="/favicon.png?v=3">
-    <link rel="apple-touch-icon" href="/images/monsi-logo.png">
+    <meta name="theme-color" content="#171F4D">
+    <link rel="icon" type="image/png" href="/favicon.png?v=5">
+    <link rel="apple-touch-icon" href="/images/prodi-if-mark.png?v=5">
     <title>Unduh Aplikasi Android Dosen | MonSI</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen flex flex-col">
-    <header class="bg-white/95 border-b-[1.5px] border-[#2A2B22] sticky top-0 z-20">
+    <header class="bg-white/95 border-b-[1.5px] border-[#171F4D] sticky top-0 z-20">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('landing') }}" class="flex items-center">
-                <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="135" height="44" style="height:44px;width:auto;" class="block">
+            <a href="{{ route('landing') }}" class="flex items-center gap-2.5">
+                <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="40" height="40" class="w-10 h-10 object-contain shrink-0">
+                <div class="leading-tight">
+                    <span class="block text-sm font-extrabold tracking-tight text-[#171F4D]">Teknik Informatika</span>
+                    <span class="block text-[10px] font-mono-data font-semibold text-[#156CB0] uppercase tracking-wider">MonSI &bull; Universitas Trunojoyo Madura</span>
+                </div>
             </a>
             <div class="flex items-center gap-2.5">
                 <a href="{{ route('landing') }}" class="btn-secondary text-xs sm:text-sm">Beranda</a>
@@ -28,7 +32,7 @@
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
         <section data-motion="hero" class="sheet-focal p-7 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7">
-                <div data-motion="hero-item" class="font-tech text-[10px] uppercase text-[#D4ED57]">KHUSUS DOSEN PEMBIMBING</div>
+                <div data-motion="hero-item" class="font-tech text-[10px] uppercase text-[#38BDF8]">KHUSUS DOSEN PEMBIMBING</div>
                 <h1 data-motion="hero-item" class="text-2xl sm:text-4xl font-bold text-white mt-2 leading-tight">
                     Aplikasi Android MonSI Dosen
                 </h1>
@@ -47,10 +51,10 @@
 
             <div data-motion="hero-focal" class="lg:col-span-5 rounded-xl bg-white/8 border border-white/20 p-5 space-y-3 text-xs">
                 <div class="flex items-center gap-3 pb-3 border-b border-white/15">
-                    <img src="/images/monsi-logo-light.png?v=4" alt="Logo MonSI" width="46" height="46" class="shrink-0">
+                    <img src="/images/monsi-logo-light.png?v=5" alt="Ikon Aplikasi MonSI Dosen" width="46" height="46" class="shrink-0">
                     <div>
                         <div class="font-bold text-white text-sm">MonSI Dosen</div>
-                        <div class="font-mono-data text-[11px] text-[#D4ED57]">Rilis terbaru (GitHub Releases)</div>
+                        <div class="font-mono-data text-[11px] text-[#38BDF8]">Rilis terbaru (GitHub Releases)</div>
                     </div>
                 </div>
                 <div class="space-y-1.5 text-[#E5E7EB]">
@@ -60,7 +64,7 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <span class="text-[#D1D5DB]">Konfigurasi Server</span>
-                        <span class="font-mono-data font-semibold text-[#D4ED57]">Otomatis</span>
+                        <span class="font-mono-data font-semibold text-[#38BDF8]">Otomatis</span>
                     </div>
                 </div>
                 <p class="text-[11px] text-[#D1D5DB] pt-2 border-t border-white/15 leading-relaxed">
@@ -71,34 +75,34 @@
 
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-7 sheet p-6 sm:p-7">
-                <div class="font-tech text-[10px] uppercase text-[#5A6A18] mb-1">PANDUAN INSTALASI</div>
+                <div class="font-tech text-[10px] uppercase text-[#156CB0] mb-1">PANDUAN INSTALASI</div>
                 <h2 class="text-lg font-bold text-[#111827]">Langkah Instalasi di Android</h2>
                 <p class="text-xs text-[#4B5563] mt-1">Karena aplikasi didistribusikan langsung untuk internal lab (tidak lewat Play Store), ikuti 4 langkah singkat ini:</p>
 
                 <ol class="mt-5 space-y-4 text-sm">
                     <li class="flex gap-3.5">
-                        <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                        <span class="w-7 h-7 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
                         <div>
                             <div class="font-bold text-[#111827]">Unduh berkas APK</div>
                             <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Tekan tombol <strong>Unduh APK MonSI Dosen</strong> di atas menggunakan browser ponsel Android.</p>
                         </div>
                     </li>
                     <li class="flex gap-3.5">
-                        <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                        <span class="w-7 h-7 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
                         <div>
                             <div class="font-bold text-[#111827]">Izinkan pemasangan dari browser</div>
                             <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Buka berkas <code>monsi-dosen.apk</code>. Jika muncul peringatan keamanan, pilih <strong>Setelan</strong> lalu aktifkan <strong>Izinkan dari sumber ini</strong>, kemudian tekan <strong>Instal</strong>.</p>
                         </div>
                     </li>
                     <li class="flex gap-3.5">
-                        <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                        <span class="w-7 h-7 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
                         <div>
                             <div class="font-bold text-[#111827]">Masuk dengan akun dosen</div>
                             <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Buka aplikasi lalu login menggunakan email dosen dan password yang diberikan Admin Lab. Koneksi ke server lab sudah diatur otomatis di dalam aplikasi.</p>
                         </div>
                     </li>
                     <li class="flex gap-3.5">
-                        <span class="w-7 h-7 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+                        <span class="w-7 h-7 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-[#111827] font-mono-data font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
                         <div>
                             <div class="font-bold text-[#111827]">Pastikan terhubung ke jaringan lab</div>
                             <p class="text-xs text-[#4B5563] mt-0.5 leading-relaxed">Gunakan Wi-Fi kampus saat di laboratorium. Jika ingin mengakses dari luar kampus, aktifkan koneksi VPN/Tailscale lab terlebih dahulu.</p>
@@ -111,15 +115,15 @@
                 <section class="sheet p-6">
                     <h2 class="text-base font-bold text-[#111827] mb-3">Yang Bisa Dilakukan di Aplikasi</h2>
                     <ul class="space-y-2.5 text-xs text-[#4B5563]">
-                        <li class="pb-2.5 border-b border-[#C9CFC6]">
+                        <li class="pb-2.5 border-b border-[#C7D3E3]">
                             <span class="font-bold text-[#111827] block">Pantauan Live Wi-Fi &amp; Kalender Lab</span>
                             Melihat siapa mahasiswa bimbingan yang sedang hadir sekarang dan ringkasan harian pada kalender bulanan.
                         </li>
-                        <li class="pb-2.5 border-b border-[#C9CFC6]">
+                        <li class="pb-2.5 border-b border-[#C7D3E3]">
                             <span class="font-bold text-[#111827] block">Grafik Jam Kerja &amp; Logbook</span>
                             Membaca grafik garis durasi lab per mahasiswa (minggu ini, bulan ini, 30 hari, atau 3 bulan), ringkasan domain DNS, dan mengirim catatan bimbingan.
                         </li>
-                        <li class="pb-2.5 border-b border-[#C9CFC6]">
+                        <li class="pb-2.5 border-b border-[#C7D3E3]">
                             <span class="font-bold text-[#111827] block">Persetujuan Pendaftaran &amp; Izin</span>
                             Menyetujui atau menolak akun Wi-Fi mahasiswa baru dan pengajuan izin tidak hadir tanpa harus membuka laptop.
                         </li>
@@ -130,7 +134,7 @@
                     </ul>
                 </section>
 
-                <section class="sheet-inset p-5 text-xs text-[#2A2B22] space-y-1.5">
+                <section class="sheet-inset p-5 text-xs text-[#171F4D] space-y-1.5">
                     <div class="font-bold text-[#111827]">Cara update versi terbaru</div>
                     <p class="leading-relaxed">Saat ada pembaruan aplikasi, cukup buka kembali halaman <code class="font-mono-data font-semibold text-[#111827]">{{ url('/download') }}</code>, unduh APK terbaru, dan instal menimpa aplikasi lama tanpa perlu mencopot pemasangan.</p>
                 </section>
@@ -138,10 +142,10 @@
         </section>
     </main>
 
-    <footer class="border-t-[1.5px] border-[#2A2B22] bg-white">
+    <footer class="border-t-[1.5px] border-[#171F4D] bg-white">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
             <span class="font-mono-data">&copy; {{ date('Y') }} MonSI | Sistem Monitoring Skripsi Laboratorium</span>
-            <a href="{{ route('login') }}" class="font-semibold text-[#5A6A18] hover:underline">Kembali ke halaman masuk</a>
+            <a href="{{ route('login') }}" class="font-semibold text-[#156CB0] hover:underline">Kembali ke halaman masuk</a>
         </div>
     </footer>
 

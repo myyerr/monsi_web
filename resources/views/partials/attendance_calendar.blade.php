@@ -23,13 +23,13 @@
                     @else
                         @php
                             $style = match($cell['bucket']) {
-                                'high' => 'bg-[#5A6A18] text-white border-[#2A2B22]',
-                                'mid' => 'bg-[#8AA323] text-white border-[#2A2B22]',
-                                'low' => 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]',
-                                'tiny' => 'bg-[#DCE8AD] text-[#111827] border-[#5A6A18]',
+                                'high' => 'bg-[#156CB0] text-white border-[#171F4D]',
+                                'mid' => 'bg-[#2B8CD6] text-white border-[#171F4D]',
+                                'low' => 'bg-[#38BDF8] text-[#111827] border-[#171F4D]',
+                                'tiny' => 'bg-[#DCEBFA] text-[#111827] border-[#156CB0]',
                                 'izin' => 'bg-[#FEF3C7] text-[#B45309] border-[#D97706]',
                                 'absent' => 'bg-white text-[#BE123C] border-dashed border-[#FB7185]',
-                                'off' => 'bg-[#ECEEF0] text-[#9CA3AF] border-[#D1D5DB]',
+                                'off' => 'bg-[#EDF2F7] text-[#9CA3AF] border-[#D1D5DB]',
                                 default => 'bg-white text-[#9CA3AF] border-[#D1D5DB]',
                             };
                         @endphp
@@ -52,22 +52,22 @@
             </div>
             <div class="mt-3 flex flex-wrap gap-3 text-[11px] text-[#4B5563]">
                 <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded border border-dashed border-[#FB7185] bg-white inline-block"></span> Tidak hadir</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#DCE8AD] border border-[#5A6A18] inline-block"></span> &lt; 60m</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#D4ED57] border border-[#2A2B22] inline-block"></span> 1–3j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#8AA323] inline-block"></span> 3–6j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#5A6A18] inline-block"></span> &ge; 6j</span>
-                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#ECEEF0] border border-[#D1D5DB] inline-block"></span> Libur/akhir pekan</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#DCEBFA] border border-[#156CB0] inline-block"></span> &lt; 60m</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#38BDF8] border border-[#171F4D] inline-block"></span> 1–3j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#2B8CD6] inline-block"></span> 3–6j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#156CB0] inline-block"></span> &ge; 6j</span>
+                <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded bg-[#EDF2F7] border border-[#D1D5DB] inline-block"></span> Libur/akhir pekan</span>
             </div>
         </div>
 
-        <div class="p-3.5 rounded-xl bg-[#DCE8AD] border-[1.5px] border-[#2A2B22] text-xs space-y-2 h-fit">
-            <div class="font-bold text-[#111827] pb-1.5 border-b border-[#2A2B22]/25">Ringkasan {{ $calendar['month_label'] }}</div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Hari hadir</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['present_days'] }}/{{ $calendar['work_days'] }} hari</span></div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Kehadiran</span><span class="font-mono-data font-bold text-[#5A6A18]">{{ $calendar['attendance_pct'] }}%</span></div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Total di lab</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['total_hours'] }} jam</span></div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Rata-rata datang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_in'] }}</span></div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Rata-rata pulang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_out'] }}</span></div>
-            <div class="flex justify-between"><span class="text-[#2A2B22]">Jam / minggu</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['hours_per_week'] }}</span></div>
+        <div class="p-3.5 rounded-xl bg-[#DCEBFA] border-[1.5px] border-[#171F4D] text-xs space-y-2 h-fit">
+            <div class="font-bold text-[#111827] pb-1.5 border-b border-[#171F4D]/25">Ringkasan {{ $calendar['month_label'] }}</div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Hari hadir</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['present_days'] }}/{{ $calendar['work_days'] }} hari</span></div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Kehadiran</span><span class="font-mono-data font-bold text-[#156CB0]">{{ $calendar['attendance_pct'] }}%</span></div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Total di lab</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['total_hours'] }} jam</span></div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Rata-rata datang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_in'] }}</span></div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Rata-rata pulang</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['avg_out'] }}</span></div>
+            <div class="flex justify-between"><span class="text-[#171F4D]">Jam / minggu</span><span class="font-mono-data font-bold text-[#111827]">{{ $calendar['hours_per_week'] }}</span></div>
         </div>
     </div>
 </section>

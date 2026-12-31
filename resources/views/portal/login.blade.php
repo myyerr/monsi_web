@@ -4,20 +4,22 @@
 @section('content')
 <div class="w-full max-w-md">
     <div class="sheet overflow-hidden">
-        <div class="bg-[#2A2B22] px-6 py-5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <img src="/images/monsi-logo-light.png?v=4" alt="MonSI" width="42" height="42" class="shrink-0">
+        <div class="bg-[#171F4D] px-6 py-5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                    <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="30" height="30" class="w-full h-full object-contain">
+                </span>
                 <div>
                     <h1 class="text-sm font-bold text-white leading-tight">Login Wi-Fi Lab Skripsi</h1>
-                    <p class="text-[11px] text-[#D1D5DB]">Presensi otomatis berbasis FreeRADIUS</p>
+                    <p class="text-[11px] text-[#D1D5DB]">Teknik Informatika UTM &bull; FreeRADIUS</p>
                 </div>
             </div>
-            <span class="text-[11px] font-mono-data font-semibold px-2.5 py-1 rounded-full bg-[#D4ED57] text-[#111827]">Aktif</span>
+            <span class="text-[11px] font-mono-data font-semibold px-2.5 py-1 rounded-full bg-[#38BDF8] text-[#111827]">Aktif</span>
         </div>
 
         <div class="p-6">
             @if(session('status'))
-                <div role="status" class="mb-4 px-3 py-2.5 rounded-lg bg-[#DCE8AD] border border-[#2A2B22] text-xs font-medium text-[#111827]">
+                <div role="status" class="mb-4 px-3 py-2.5 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-xs font-medium text-[#111827]">
                     {{ session('status') }}
                 </div>
             @endif
@@ -58,7 +60,7 @@
                 <button type="submit" class="btn-primary w-full">Sambungkan ke Wi-Fi Lab</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#DCE1DC] text-xs text-[#4B5E63] space-y-1.5">
+            <div class="mt-5 pt-4 border-t border-[#D7E2EE] text-xs text-[#4B5E63] space-y-1.5">
                 <div class="flex justify-between">
                     <span>IP Perangkat</span>
                     <span class="font-mono-data text-[#122026]">{{ $ip ?: '-' }}</span>
@@ -75,7 +77,7 @@
             </div>
 
             <div class="mt-4 flex items-center justify-between text-xs">
-                <a href="{{ route('register') }}" class="font-semibold text-[#5A6A18] hover:underline">Belum terdaftar? Daftar</a>
+                <a href="{{ route('register') }}" class="font-semibold text-[#156CB0] hover:underline">Belum terdaftar? Daftar</a>
                 <a href="{{ route('login') }}" class="text-[#4B5563] hover:text-[#111827]">Masuk Staf / Dosen</a>
             </div>
         </div>

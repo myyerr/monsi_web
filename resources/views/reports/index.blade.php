@@ -26,10 +26,10 @@
     <div>
         <div class="text-[11px] font-semibold text-[#4B5E63] mb-1">Periode cepat</div>
         <div class="flex flex-wrap gap-1.5">
-            <a href="{{ route('reports.index', $presetQuery('today')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'today' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Hari ini</a>
-            <a href="{{ route('reports.index', $presetQuery('week')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'week' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Minggu ini</a>
-            <a href="{{ route('reports.index', $presetQuery('month')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'month' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">Bulan ini</a>
-            <a href="{{ route('reports.index', $presetQuery('6months')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === '6months' ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#111827] border-[#2A2B22] hover:bg-[#DCE8AD]' }}">6 Bulan</a>
+            <a href="{{ route('reports.index', $presetQuery('today')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'today' ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#111827] border-[#171F4D] hover:bg-[#DCEBFA]' }}">Hari ini</a>
+            <a href="{{ route('reports.index', $presetQuery('week')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'week' ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#111827] border-[#171F4D] hover:bg-[#DCEBFA]' }}">Minggu ini</a>
+            <a href="{{ route('reports.index', $presetQuery('month')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === 'month' ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#111827] border-[#171F4D] hover:bg-[#DCEBFA]' }}">Bulan ini</a>
+            <a href="{{ route('reports.index', $presetQuery('6months')) }}" class="px-3 py-2 rounded-lg border-[1.5px] font-bold {{ $preset === '6months' ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#111827] border-[#171F4D] hover:bg-[#DCEBFA]' }}">6 Bulan</a>
         </div>
     </div>
     <input type="hidden" name="preset" value="custom">
@@ -59,7 +59,7 @@
 <section class="sheet overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
+            <thead class="bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">
                 <tr>
                     <th class="px-5 py-3 font-semibold">NIM</th>
                     <th class="px-5 py-3 font-semibold">Mahasiswa</th>
@@ -71,9 +71,9 @@
                     <th class="px-5 py-3 font-semibold">Jadwal</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#DCE1DC]">
+            <tbody class="divide-y divide-[#D7E2EE]">
                 @forelse($rows as $r)
-                    <tr class="hover:bg-[#F3F4F0]/60">
+                    <tr class="hover:bg-[#EEF4FA]/60">
                         <td class="px-5 py-3 font-mono-data">{{ $r['student']->nim }}</td>
                         <td class="px-5 py-3">
                             <div class="font-semibold text-[#122026]">{{ $r['student']->user->name }}</div>

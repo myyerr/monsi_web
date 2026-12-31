@@ -14,13 +14,13 @@
 </div>
 
 <section class="sheet overflow-hidden">
-    <div class="px-5 py-3.5 border-b border-[#DCE1DC] flex items-center justify-between gap-2">
+    <div class="px-5 py-3.5 border-b border-[#D7E2EE] flex items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-[#122026]">Daftar Dosen</h2>
         <span class="pill pill-slate font-mono-data">{{ $supervisors->count() }} dosen</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
+            <thead class="bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">
                 <tr>
                     <th class="px-5 py-3 font-semibold">Dosen</th>
                     <th class="px-5 py-3 font-semibold">NIDN &amp; Prodi</th>
@@ -29,9 +29,9 @@
                     <th class="px-5 py-3 font-semibold text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#DCE1DC]">
+            <tbody class="divide-y divide-[#D7E2EE]">
                 @forelse($supervisors as $sup)
-                    <tr class="hover:bg-[#F3F4F0]/60">
+                    <tr class="hover:bg-[#EEF4FA]/60">
                         <td class="px-5 py-3.5">
                             <div class="font-semibold text-[#122026]">{{ $sup->user->name }}</div>
                             <div class="font-mono-data text-[11px] text-[#4B5E63]">{{ $sup->user->email }}</div>
@@ -55,7 +55,7 @@
                                 </button>
                                 <form method="POST" action="{{ route('admin.supervisors.toggle', $sup) }}">
                                     @csrf
-                                    <button type="submit" aria-label="{{ $sup->user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $sup->user->name }}" title="{{ $sup->user->is_active ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" class="icon-btn {{ $sup->user->is_active ? 'bg-[#64748B]' : 'bg-[#0F766E]' }}">
+                                    <button type="submit" aria-label="{{ $sup->user->is_active ? 'Nonaktifkan' : 'Aktifkan' }} {{ $sup->user->name }}" title="{{ $sup->user->is_active ? 'Nonaktifkan akun' : 'Aktifkan akun' }}" class="icon-btn {{ $sup->user->is_active ? 'bg-[#64748B]' : 'bg-[#156CB0]' }}">
                                         <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
                                     </button>
                                 </form>
@@ -74,7 +74,7 @@
                                 </form>
                             </div>
 
-                            <dialog id="edit-sup-{{ $sup->id }}" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+                            <dialog id="edit-sup-{{ $sup->id }}" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
                                 <div class="p-5">
                                     <div class="flex items-center justify-between mb-4">
                                         <h3 class="text-sm font-bold text-[#122026]">Edit Dosen</h3>
@@ -128,7 +128,7 @@
     </div>
 </section>
 
-<dialog id="add-supervisor-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+<dialog id="add-supervisor-modal" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-[#122026]">Tambah Akun Dosen</h2>

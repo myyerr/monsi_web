@@ -29,7 +29,7 @@
         </div>
         <div class="flex flex-wrap gap-1 text-xs no-print">
             @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '90d' => '3 Bulan'] as $rk => $rl)
-                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border-[1.5px] font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#D4ED57] text-[#111827] border-[#2A2B22]' : 'bg-white text-[#4B5563] border-[#C9CFC6] hover:bg-[#DCE8AD]' }}">{{ $rl }}</a>
+                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border-[1.5px] font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#4B5563] border-[#C7D3E3] hover:bg-[#DCEBFA]' }}">{{ $rl }}</a>
             @endforeach
         </div>
     </div>
@@ -46,14 +46,14 @@
             @endfor
 
             @if($area !== '')
-                <polygon data-motion="chart-area" points="{{ $area }}" fill="#D4ED57" fill-opacity="0.35"/>
+                <polygon data-motion="chart-area" points="{{ $area }}" fill="#38BDF8" fill-opacity="0.35"/>
             @endif
             @if($poly !== '')
-                <polyline data-motion="chart-line" points="{{ $poly }}" fill="none" stroke="#5A6A18" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <polyline data-motion="chart-line" points="{{ $poly }}" fill="none" stroke="#156CB0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
             @endif
 
             @foreach($coords as $idx => $c)
-                <circle data-motion="chart-dot" cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.8" fill="#2A2B22" stroke="#D4ED57" stroke-width="1.5">
+                <circle data-motion="chart-dot" cx="{{ $c['x'] }}" cy="{{ $c['y'] }}" r="3.8" fill="#171F4D" stroke="#38BDF8" stroke-width="1.5">
                     <title>{{ $c['pt']['date'] }}: {{ $c['pt']['hours'] }} jam</title>
                 </circle>
                 @if($idx % $stepLabel === 0 || $idx === $count - 1)

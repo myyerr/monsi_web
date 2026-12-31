@@ -4,13 +4,18 @@
 @section('content')
 <div class="w-full max-w-4xl">
     <div class="sheet overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-4 bg-[#2A2B22] text-white p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <div class="md:col-span-4 bg-[#171F4D] text-white p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div>
-                <a href="{{ route('landing') }}" class="inline-flex items-center gap-2.5">
-                    <img src="/images/monsi-logo-light.png?v=4" alt="MonSI" width="42" height="42" class="shrink-0">
-                    <span class="font-bold text-lg tracking-tight text-white">MonSI</span>
+                <a href="{{ route('landing') }}" class="inline-flex items-center gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                        <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-full h-full object-contain">
+                    </span>
+                    <span class="leading-tight">
+                        <span class="block font-extrabold text-sm tracking-tight text-white">Teknik Informatika</span>
+                        <span class="block text-[10px] font-mono-data text-[#38BDF8] uppercase tracking-wider">MonSI &bull; UTM</span>
+                    </span>
                 </a>
-                <div class="font-tech text-[10px] uppercase text-[#D4ED57] mt-6">REGISTRASI LAB</div>
+                <div class="font-tech text-[10px] uppercase text-[#38BDF8] mt-6">REGISTRASI LAB</div>
                 <h1 class="text-xl font-bold text-white mt-2 leading-snug">
                     Pendaftaran Mahasiswa Skripsi
                 </h1>
@@ -21,15 +26,15 @@
 
             <ol class="space-y-2.5 text-xs text-[#E5E7EB] pt-4 border-t border-white/15">
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#D4ED57]">1.</span>
-                    <span>Isi identitas lengkap memakai email kampus <code class="font-mono-data text-[#D4ED57]">nim@{{ $emailDomain }}</code>.</span>
+                    <span class="font-mono-data font-bold text-[#38BDF8]">1.</span>
+                    <span>Isi identitas lengkap memakai email kampus <code class="font-mono-data text-[#38BDF8]">nim@{{ $emailDomain }}</code>.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#D4ED57]">2.</span>
+                    <span class="font-mono-data font-bold text-[#38BDF8]">2.</span>
                     <span>Dosen pembimbing meninjau pendaftaran Anda.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#D4ED57]">3.</span>
+                    <span class="font-mono-data font-bold text-[#38BDF8]">3.</span>
                     <span>Setelah disetujui, masukkan kode 6 digit dari email kampus untuk mengaktifkan akun &amp; Wi-Fi lab.</span>
                 </li>
             </ol>
@@ -37,7 +42,7 @@
 
         <div class="md:col-span-8 p-6 sm:p-7 bg-white">
             <h2 class="text-base font-bold text-[#122026] mb-1">Data Mahasiswa</h2>
-            <p class="text-xs text-[#4B5E63] mb-5">Wajib gunakan email kampus resmi sesuai NIM (<code class="font-mono-data text-[#5A6A18] font-semibold">nim@{{ $emailDomain }}</code>).</p>
+            <p class="text-xs text-[#4B5E63] mb-5">Wajib gunakan email kampus resmi sesuai NIM (<code class="font-mono-data text-[#156CB0] font-semibold">nim@{{ $emailDomain }}</code>).</p>
 
             @if($errors->any())
                 <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FFE4E6] border border-[#FDA4AF] text-xs text-[#9F1239]">
@@ -112,9 +117,9 @@
                 <button type="submit" class="btn-primary w-full mt-2">Kirim pendaftaran</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#C9CFC6] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-[#4B5563]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#5A6A18] hover:underline">Masuk di sini</a></span>
-                <a href="{{ route('verify.show') }}" class="font-semibold text-[#5A6A18] hover:underline">Masukkan kode verifikasi</a>
+            <div class="mt-5 pt-4 border-t border-[#C7D3E3] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-[#4B5563]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#156CB0] hover:underline">Masuk di sini</a></span>
+                <a href="{{ route('verify.show') }}" class="font-semibold text-[#156CB0] hover:underline">Masukkan kode verifikasi</a>
             </div>
         </div>
     </div>

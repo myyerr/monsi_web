@@ -16,7 +16,7 @@
 <div class="grid grid-cols-3 gap-3 mb-5">
     <div class="sheet p-4">
         <div class="text-xs text-[#4B5563]">Produktif</div>
-        <div class="text-2xl font-bold font-mono-data text-[#5A6A18] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
+        <div class="text-2xl font-bold font-mono-data text-[#156CB0] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
     </div>
     <div class="sheet p-4">
         <div class="text-xs text-[#4B5E63]">Netral / AI</div>
@@ -29,13 +29,13 @@
 </div>
 
 <section class="sheet overflow-hidden">
-    <div class="px-5 py-3.5 border-b border-[#DCE1DC] flex items-center justify-between gap-2">
+    <div class="px-5 py-3.5 border-b border-[#D7E2EE] flex items-center justify-between gap-2">
         <h2 class="text-sm font-semibold text-[#122026]">Daftar Aturan Domain</h2>
         <span class="pill pill-slate font-mono-data">{{ $domains->count() }} aturan</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#F3F4F0] text-[#4B5E63] border-b border-[#DCE1DC]">
+            <thead class="bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">
                 <tr>
                     <th class="px-5 py-3 font-semibold">Pola Domain</th>
                     <th class="px-5 py-3 font-semibold">Nama Layanan</th>
@@ -44,9 +44,9 @@
                     <th class="px-5 py-3 font-semibold text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#DCE1DC]">
+            <tbody class="divide-y divide-[#D7E2EE]">
                 @forelse($domains as $d)
-                    <tr class="hover:bg-[#F3F4F0]/60">
+                    <tr class="hover:bg-[#EEF4FA]/60">
                         <td class="px-5 py-3 font-mono-data font-semibold text-[#122026]">{{ $d->domain_pattern }}</td>
                         <td class="px-5 py-3 text-[#122026]">{{ $d->label }}</td>
                         <td class="px-5 py-3">
@@ -75,7 +75,7 @@
     </div>
 </section>
 
-<dialog id="add-domain-modal" class="rounded-2xl p-0 border border-[#DCE1DC] shadow-xl w-full max-w-md m-auto">
+<dialog id="add-domain-modal" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-base font-bold text-[#122026]">Tambah Aturan Domain</h2>

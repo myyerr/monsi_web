@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head><meta charset="utf-8"></head>
-<body style="font-family: Inter, Arial, sans-serif; background:#ECEEF0; color:#111827; padding:24px;">
-    <div style="max-width:520px; margin:0 auto; background:#FFFFFF; border:2px solid #2A2B22; border-radius:16px; overflow:hidden;">
-        <div style="background:#2A2B22; color:#FFFFFF; padding:20px 24px;">
+<body style="font-family: Inter, Arial, sans-serif; background:#EDF2F7; color:#111827; padding:24px;">
+    <div style="max-width:520px; margin:0 auto; background:#FFFFFF; border:2px solid #171F4D; border-radius:16px; overflow:hidden;">
+        <div style="background:#171F4D; color:#FFFFFF; padding:20px 24px;">
             <div style="font-size:11px; letter-spacing:2px; color:#FDA4AF; font-weight:700;">MONSI LAB SKRIPSI</div>
             <h1 style="margin:6px 0 0; font-size:20px;">Pendaftaran Akun Ditolak</h1>
         </div>

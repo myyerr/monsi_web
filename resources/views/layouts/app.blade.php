@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#2A2B22">
-    <link rel="icon" type="image/png" href="/favicon.png?v=3">
-    <link rel="apple-touch-icon" href="/images/monsi-logo.png">
+    <meta name="theme-color" content="#171F4D">
+    <link rel="icon" type="image/png" href="/favicon.png?v=5">
+    <link rel="apple-touch-icon" href="/images/prodi-if-mark.png?v=5">
     <link rel="manifest" href="/manifest.json">
     <title>@yield('title', 'MonSI | Monitoring Skripsi Lab')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
         #monsi-sidebar.is-collapsed { width: 4.5rem; }
         #monsi-sidebar.is-collapsed .logo-lockup,
         #monsi-sidebar.is-collapsed .nav-label,
-        #monsi-sidebar.is-collapsed .nav-badge { display: none; }
+        #monsi-sidebar.is-collapsed .nav-badge { display: none !important; }
         #monsi-sidebar.is-collapsed .logo-mark { display: block; }
         #monsi-sidebar.is-collapsed #sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
         #monsi-sidebar.is-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
@@ -51,14 +51,20 @@
                 $dosenPendingCount = $user->supervisor->students()->where('approval_status', 'pending')->count()
                     + \App\Models\StudentLeave::whereIn('student_id', $supStudentIds)->where('status', 'pending')->count();
             }
-            $navActive = 'bg-[#D4ED57] text-[#111827] border-[1.5px] border-[#2A2B22] font-bold shadow-[0_2px_0_#2A2B22]';
-            $navIdle = 'text-[#4B5563] border-[1.5px] border-transparent hover:bg-[#DCE8AD]/65 hover:text-[#111827]';
+            $navActive = 'bg-[#38BDF8] text-[#111827] border-[1.5px] border-[#171F4D] font-bold shadow-[0_2px_0_#171F4D]';
+            $navIdle = 'text-[#4B5563] border-[1.5px] border-transparent hover:bg-[#DCEBFA]/65 hover:text-[#111827]';
         @endphp
         <div class="min-h-screen flex flex-col lg:flex-row">
-            <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r-[1.5px] border-[#2A2B22] shrink-0">
-                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-4 py-2 flex items-center justify-center h-[61px] w-full border-b-[1.5px] border-[#2A2B22] hover:bg-[#DCE8AD]/50 transition-colors">
-                    <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="135" height="44" style="height:44px;width:auto;" class="logo-lockup">
-                    <img src="/images/monsi-logo.png?v=3" alt="MonSI" width="38" height="38" style="width:38px;height:38px;" class="logo-mark">
+            <aside id="monsi-sidebar" class="hidden lg:flex lg:flex-col bg-white border-r-[1.5px] border-[#171F4D] shrink-0">
+                <button type="button" id="sidebar-toggle" aria-label="Buka atau tutup sidebar" title="Klik logo untuk buka atau tutup sidebar" class="px-3.5 py-2 flex items-center justify-center h-[61px] w-full border-b-[1.5px] border-[#171F4D] hover:bg-[#DCEBFA]/50 transition-colors">
+                    <div class="logo-lockup flex items-center gap-2.5 min-w-0">
+                        <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="38" height="38" class="w-9 h-9 object-contain shrink-0">
+                        <div class="text-left leading-tight min-w-0">
+                            <span class="block text-[12px] font-extrabold tracking-tight text-[#171F4D] truncate">Teknik Informatika</span>
+                            <span class="block text-[9.5px] font-mono-data font-semibold text-[#156CB0] uppercase tracking-wider truncate">MonSI &bull; UTM</span>
+                        </div>
+                    </div>
+                    <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="36" height="36" style="width:36px;height:36px;" class="logo-mark object-contain">
                 </button>
 
                 <nav aria-label="Menu utama" class="p-3 flex-1 space-y-1.5 text-sm">
@@ -128,18 +134,24 @@
             </aside>
 
             <div class="flex-1 min-w-0 flex flex-col">
-                <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#2A2B22] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
+                <header class="monsi-topbar bg-white/95 border-b-[1.5px] border-[#171F4D] px-4 lg:px-7 py-2.5 flex items-center justify-between sticky top-0 z-20">
                     <div class="flex items-center gap-3">
-                        <img src="/images/monsi-lockup.png?v=4" alt="MonSI" width="116" height="38" style="height:38px;width:auto;" class="block lg:hidden">
+                        <div class="flex lg:hidden items-center gap-2">
+                            <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-8 h-8 object-contain shrink-0">
+                            <div class="leading-tight">
+                                <span class="block text-xs font-extrabold text-[#171F4D]">Teknik Informatika</span>
+                                <span class="block text-[9px] font-mono-data font-semibold text-[#156CB0] uppercase">MonSI &bull; UTM</span>
+                            </div>
+                        </div>
                         <span class="hidden lg:inline font-mono-data text-xs font-semibold text-[#4B5563]">{{ now()->translatedFormat('l, d F Y') }} &bull; WIB</span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" id="sound-toggle-btn" aria-label="Matikan efek suara" aria-pressed="true" title="Suara & notif aktif (klik untuk senyapkan)" class="w-10 h-10 rounded-lg border-[1.5px] border-[#2A2B22] bg-[#DCE8AD] hover:bg-[#D4ED57] text-[#111827] flex items-center justify-center transition-colors shrink-0">
+                        <button type="button" id="sound-toggle-btn" aria-label="Matikan efek suara" aria-pressed="true" title="Suara & notif aktif (klik untuk senyapkan)" class="w-10 h-10 rounded-lg border-[1.5px] border-[#171F4D] bg-[#DCEBFA] hover:bg-[#38BDF8] text-[#111827] flex items-center justify-center transition-colors shrink-0">
                             <svg data-sound-on class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
                             <svg data-sound-off class="w-4 h-4 hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
                         </button>
-                        <a href="{{ route('profile.show') }}" aria-label="Buka profil akun" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border-[1.5px] border-[#2A2B22] transition-colors {{ request()->routeIs('profile.*') ? 'bg-[#D4ED57] text-[#111827]' : 'bg-[#ECEEF0] hover:bg-[#DCE8AD] text-[#111827]' }}">
-                            <span class="w-7 h-7 rounded-md bg-[#2A2B22] text-[#D4ED57] text-[11px] font-mono-data font-bold flex items-center justify-center shrink-0">{{ $initials }}</span>
+                        <a href="{{ route('profile.show') }}" aria-label="Buka profil akun" class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg border-[1.5px] border-[#171F4D] transition-colors {{ request()->routeIs('profile.*') ? 'bg-[#38BDF8] text-[#111827]' : 'bg-[#EDF2F7] hover:bg-[#DCEBFA] text-[#111827]' }}">
+                            <span class="w-7 h-7 rounded-md bg-[#171F4D] text-[#38BDF8] text-[11px] font-mono-data font-bold flex items-center justify-center shrink-0">{{ $initials }}</span>
                             <span class="text-left leading-tight hidden sm:block">
                                 <span class="block text-xs font-bold max-w-[140px] truncate">{{ $user->name }}</span>
                                 <span class="block text-[10px] font-mono-data text-[#4B5563] capitalize">{{ $user->isMahasiswa() ? 'Profil & Badge' : 'Profil · '.$user->role }}</span>
@@ -151,7 +163,7 @@
                 <main class="monsi-main flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8">
                     <div class="max-w-6xl mx-auto">
                         @if(session('status'))
-                            <div role="status" class="mb-5 px-4 py-3 rounded-xl bg-[#DCE8AD] border-[1.5px] border-[#2A2B22] text-sm text-[#111827] font-semibold no-print">
+                            <div role="status" class="mb-5 px-4 py-3 rounded-xl bg-[#DCEBFA] border-[1.5px] border-[#171F4D] text-sm text-[#111827] font-semibold no-print">
                                 {{ session('status') }}
                             </div>
                         @endif
@@ -171,32 +183,32 @@
                 </main>
             </div>
 
-            <nav aria-label="Menu bawah" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-[1.5px] border-[#2A2B22] flex justify-around py-2 text-xs z-20">
+            <nav aria-label="Menu bawah" class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t-[1.5px] border-[#171F4D] flex justify-around py-2 text-xs z-20">
                 @if($user->isAdmin())
-                    <a href="{{ route('admin.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Lab</a>
-                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold inline-flex items-center gap-1 {{ request()->routeIs('admin.students*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
+                    <a href="{{ route('admin.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.dashboard') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Lab</a>
+                    <a href="{{ route('admin.students') }}" class="px-2.5 py-2 rounded-lg font-bold inline-flex items-center gap-1 {{ request()->routeIs('admin.students*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">
                         <span>Mhs</span>
                         @if($adminPendingCount > 0)
                             <span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-mono-data leading-none">{{ $adminPendingCount }}</span>
                         @endif
                     </a>
-                    <a href="{{ route('admin.supervisors') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.supervisors*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Dosen</a>
-                    <a href="{{ route('admin.rules') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.rules') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Aturan</a>
-                    <a href="{{ route('reports.index') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
+                    <a href="{{ route('admin.supervisors') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.supervisors*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Dosen</a>
+                    <a href="{{ route('admin.rules') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('admin.rules') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Aturan</a>
+                    <a href="{{ route('reports.index') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
                 @elseif($user->isDosen())
-                    <a href="{{ route('dosen.dashboard') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('dosen.dashboard', 'dosen.students.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Bimbingan</a>
-                    <a href="{{ route('dosen.approvals') }}" class="px-3 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 {{ request()->routeIs('dosen.approvals') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">
+                    <a href="{{ route('dosen.dashboard') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('dosen.dashboard', 'dosen.students.*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Bimbingan</a>
+                    <a href="{{ route('dosen.approvals') }}" class="px-3 py-2 rounded-lg font-bold inline-flex items-center gap-1.5 {{ request()->routeIs('dosen.approvals') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">
                         <span>Izin</span>
                         @if($dosenPendingCount > 0)
                             <span class="px-1.5 py-0.5 rounded-full bg-[#DC2626] text-white text-[10px] font-mono-data leading-none">{{ $dosenPendingCount }}</span>
                         @endif
                     </a>
-                    <a href="{{ route('reports.index') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
+                    <a href="{{ route('reports.index') }}" class="px-3 py-2 rounded-lg font-bold {{ request()->routeIs('reports.*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Laporan</a>
                 @else
-                    <a href="{{ route('mahasiswa.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Beranda</a>
-                    <a href="{{ route('mahasiswa.progress') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.progress') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Progres</a>
-                    <a href="{{ route('mahasiswa.attendance') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.attendance') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Kalender</a>
-                    <a href="{{ route('profile.show') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('profile.*') ? 'bg-[#D4ED57] text-[#111827]' : 'text-[#4B5563]' }}">Badge</a>
+                    <a href="{{ route('mahasiswa.dashboard') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.dashboard') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Beranda</a>
+                    <a href="{{ route('mahasiswa.progress') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.progress') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Progres</a>
+                    <a href="{{ route('mahasiswa.attendance') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('mahasiswa.attendance') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Kalender</a>
+                    <a href="{{ route('profile.show') }}" class="px-2.5 py-2 rounded-lg font-bold {{ request()->routeIs('profile.*') ? 'bg-[#38BDF8] text-[#111827]' : 'text-[#4B5563]' }}">Badge</a>
                 @endif
             </nav>
         </div>
