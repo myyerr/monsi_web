@@ -34,7 +34,17 @@
         #monsi-sidebar.is-collapsed #sidebar-toggle { justify-content: center; padding-left: 0; padding-right: 0; }
         #monsi-sidebar.is-collapsed .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
         #monsi-sidebar.is-collapsed .side-user-link { justify-content: center; padding-left: 0; padding-right: 0; }
-        @media print { aside, header, nav, .no-print { display: none !important; } main { padding: 0 !important; } .sheet, .sheet-focal, .sheet-inset { box-shadow: none !important; border-color: #CBD5E1 !important; } }
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            body { background: #FFFFFF !important; color: #111827 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            aside, header, nav, .no-print { display: none !important; }
+            main { padding: 0 !important; }
+            .max-w-\[1360px\] { max-width: 100% !important; }
+            .sheet, .sheet-focal, .sheet-inset { box-shadow: none !important; border-color: #CBD5E1 !important; border-radius: 8px !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            table { width: 100% !important; table-layout: auto !important; font-size: 10px !important; }
+            th, td { padding: 6px 8px !important; white-space: normal !important; }
+        }
     </style>
 </head>
 @php

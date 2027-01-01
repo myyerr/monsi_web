@@ -405,23 +405,40 @@ class AdminController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'active_days' => ['required', 'array', 'min:1'],
             'active_days.*' => ['integer', 'between:1,7'],
-            'min_presence_minutes' => ['required', 'integer', 'min:30', 'max:960'],
-            'min_active_minutes' => ['required', 'integer', 'min:15', 'max:960'],
-            'min_weekly_minutes' => ['required', 'integer', 'min:60', 'max:4800'],
-            'idle_timeout_minutes' => ['required', 'integer', 'min:15', 'max:240'],
+            'min_presence_hours' => ['nullable', 'numeric', 'min:0.5', 'max:16'],
+            'min_active_hours' => ['nullable', 'numeric', 'min:0.25', 'max:16'],
+            'min_weekly_hours' => ['nullable', 'numeric', 'min:1', 'max:80'],
+            'idle_timeout_hours' => ['nullable', 'numeric', 'min:0.25', 'max:4'],
+            'min_presence_minutes' => ['nullable', 'integer', 'min:30', 'max:960'],
+            'min_active_minutes' => ['nullable', 'integer', 'min:15', 'max:960'],
+            'min_weekly_minutes' => ['nullable', 'integer', 'min:60', 'max:4800'],
+            'idle_timeout_minutes' => ['nullable', 'integer', 'min:15', 'max:240'],
             'max_devices_per_student' => ['required', 'integer', 'min:1', 'max:5'],
             'absent_alert_days' => ['required', 'integer', 'min:1', 'max:14'],
             'block_distractions' => ['nullable', 'boolean'],
         ]);
 
         $rule = LabRule::current();
+        $minPresenceMinutes = isset($data['min_presence_hours'])
+            ? (int) round((float) $data['min_presence_hours'] * 60)
+            : (int) ($data['min_presence_minutes'] ?? $rule->min_presence_minutes);
+        $minActiveMinutes = isset($data['min_active_hours'])
+            ? (int) round((float) $data['min_active_hours'] * 60)
+            : (int) ($data['min_active_minutes'] ?? $rule->min_active_minutes);
+        $minWeeklyMinutes = isset($data['min_weekly_hours'])
+            ? (int) round((float) $data['min_weekly_hours'] * 60)
+            : (int) ($data['min_weekly_minutes'] ?? $rule->min_weekly_minutes);
+        $idleTimeoutMinutes = isset($data['idle_timeout_hours'])
+            ? (int) round((float) $data['idle_timeout_hours'] * 60)
+            : (int) ($data['idle_timeout_minutes'] ?? $rule->idle_timeout_minutes);
+
         $rule->update([
             'name' => $data['name'],
             'active_days' => array_map('intval', $data['active_days']),
-            'min_presence_minutes' => $data['min_presence_minutes'],
-            'min_active_minutes' => $data['min_active_minutes'],
-            'min_weekly_minutes' => $data['min_weekly_minutes'],
-            'idle_timeout_minutes' => $data['idle_timeout_minutes'],
+            'min_presence_minutes' => max(30, min(960, $minPresenceMinutes)),
+            'min_active_minutes' => max(15, min(960, $minActiveMinutes)),
+            'min_weekly_minutes' => max(60, min(4800, $minWeeklyMinutes)),
+            'idle_timeout_minutes' => max(15, min(240, $idleTimeoutMinutes)),
             'max_devices_per_student' => $data['max_devices_per_student'],
             'absent_alert_days' => $data['absent_alert_days'],
             'block_distractions' => $request->boolean('block_distractions'),
@@ -513,6 +530,8 @@ class AdminController extends Controller
             ->limit(10)
             ->get();
 
+        $todayLeave = $leaves->first(fn ($lv) => $lv->status === 'approved' && $lv->date?->isToday());
+
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
         $progress = $student->progressSummary();
         $tieredBadges = $achievementService->tieredProgress($student);
@@ -521,6 +540,7 @@ class AdminController extends Controller
             'student' => $student,
             'rule' => $rule,
             'attendances' => $attendances,
+            'todayLeave' => $todayLeave,
             'dnsLogs' => $dnsLogs,
             'dnsDate' => $dnsDate,
             'leaves' => $leaves,

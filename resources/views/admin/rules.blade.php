@@ -38,27 +38,27 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label for="min-presence" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target hadir/hari (menit)</label>
-                    <input id="min-presence" name="min_presence_minutes" type="number" value="{{ old('min_presence_minutes', $rule->min_presence_minutes) }}" required class="field font-mono-data">
-                    <div class="text-[11px] text-[var(--muted)] mt-1">360 = 6 jam di lab</div>
+                    <label for="min-presence" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target hadir/hari (jam)</label>
+                    <input id="min-presence" name="min_presence_hours" type="number" step="0.5" min="0.5" max="16" value="{{ old('min_presence_hours', round($rule->min_presence_minutes / 60, 2)) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[var(--muted)] mt-1">Default 6 jam di lab per hari</div>
                 </div>
                 <div>
-                    <label for="min-active" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target aktif/hari (menit)</label>
-                    <input id="min-active" name="min_active_minutes" type="number" value="{{ old('min_active_minutes', $rule->min_active_minutes) }}" required class="field font-mono-data">
-                    <div class="text-[11px] text-[var(--muted)] mt-1">180 = 3 jam aktif</div>
+                    <label for="min-active" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target aktif/hari (jam)</label>
+                    <input id="min-active" name="min_active_hours" type="number" step="0.5" min="0.5" max="16" value="{{ old('min_active_hours', round($rule->min_active_minutes / 60, 2)) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[var(--muted)] mt-1">Default 3 jam kerja aktif</div>
                 </div>
                 <div>
-                    <label for="min-weekly" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target mingguan (menit)</label>
-                    <input id="min-weekly" name="min_weekly_minutes" type="number" value="{{ old('min_weekly_minutes', $rule->min_weekly_minutes) }}" required class="field font-mono-data">
-                    <div class="text-[11px] text-[var(--muted)] mt-1">1800 = 30 jam/minggu</div>
+                    <label for="min-weekly" class="block text-xs font-semibold text-[var(--ink)] mb-1">Target mingguan (jam)</label>
+                    <input id="min-weekly" name="min_weekly_hours" type="number" step="1" min="1" max="80" value="{{ old('min_weekly_hours', round($rule->min_weekly_minutes / 60, 1)) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[var(--muted)] mt-1">Default 30 jam/minggu</div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label for="idle-timeout" class="block text-xs font-semibold text-[var(--ink)] mb-1">Idle timeout (menit)</label>
-                    <input id="idle-timeout" name="idle_timeout_minutes" type="number" value="{{ old('idle_timeout_minutes', $rule->idle_timeout_minutes) }}" required class="field font-mono-data">
-                    <div class="text-[11px] text-[var(--muted)] mt-1">Longgar agar aman saat running code</div>
+                    <label for="idle-timeout" class="block text-xs font-semibold text-[var(--ink)] mb-1">Idle timeout (jam)</label>
+                    <input id="idle-timeout" name="idle_timeout_hours" type="number" step="0.5" min="0.5" max="4" value="{{ old('idle_timeout_hours', round($rule->idle_timeout_minutes / 60, 2)) }}" required class="field font-mono-data">
+                    <div class="text-[11px] text-[var(--muted)] mt-1">Default 1 jam (aman saat running code)</div>
                 </div>
                 <div>
                     <label for="max-dev" class="block text-xs font-semibold text-[var(--ink)] mb-1">Maks perangkat/NIM</label>
@@ -106,7 +106,7 @@
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#D1D5DB]">Idle timeout</span>
-                    <span class="font-mono-data font-semibold text-white">{{ $rule->idle_timeout_minutes }} menit</span>
+                    <span class="font-mono-data font-semibold text-white">{{ round($rule->idle_timeout_minutes / 60, 2) }} jam</span>
                 </div>
                 <div class="flex justify-between gap-2">
                     <span class="text-[#D1D5DB]">Batas perangkat</span>

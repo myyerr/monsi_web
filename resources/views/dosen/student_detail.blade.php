@@ -96,7 +96,16 @@
             <h2 class="text-sm font-bold text-[var(--ink)]">Target &amp; Progres Hari Ini</h2>
             <p class="text-[11px] text-[var(--muted)]">{{ today()->translatedFormat('l, d F Y') }}</p>
         </div>
-        @if($todayAtt && $todayAtt->total_presence_minutes > 0)
+        @if($todayLeave ?? null)
+            @php
+                $lvLbl = match ($todayLeave->type) {
+                    'sakit' => 'Sakit hari ini',
+                    'bimbingan_luar' => 'Bimbingan luar hari ini',
+                    default => 'Izin hari ini',
+                };
+            @endphp
+            <span class="pill pill-amber">{{ $lvLbl }} &bull; Bebas wajib lab</span>
+        @elseif($todayAtt && $todayAtt->total_presence_minutes > 0)
             <div class="flex items-center gap-1.5">
                 <span class="font-mono-data text-xs font-bold text-[var(--ink)]">{{ $todayAtt->formattedPresence() }}</span>
                 <span class="pill {{ $todayAtt->focus_score >= 80 ? 'pill-teal' : ($todayAtt->focus_score >= 60 ? 'pill-amber' : 'pill-crimson') }}">Fokus {{ $todayAtt->focus_score }}%</span>

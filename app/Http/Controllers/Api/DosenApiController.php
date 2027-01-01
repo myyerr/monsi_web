@@ -112,10 +112,17 @@ class DosenApiController extends Controller
             : collect();
 
         $liveByNim = $radiusService->getLiveSessions($students->pluck('nim'))->keyBy('nim');
+        $todayLeavesByStudent = StudentLeave::whereIn('student_id', $students->pluck('id'))
+            ->where('status', 'approved')
+            ->whereDate('date', today())
+            ->get()
+            ->keyBy('student_id');
+        $leaveLabels = ['sakit' => 'Sakit hari ini', 'izin' => 'Izin hari ini', 'bimbingan_luar' => 'Bimbingan luar'];
 
-        $data = $students->map(function (Student $st) use ($liveByNim, $rule) {
+        $data = $students->map(function (Student $st) use ($liveByNim, $todayLeavesByStudent, $leaveLabels, $rule) {
             $today = $st->attendances->first();
             $live = $liveByNim->get($st->nim);
+            $todayLeave = $todayLeavesByStudent->get($st->id);
             $todayMinutes = max((int) ($today?->total_presence_minutes ?? 0), (int) ($live?->today_total_minutes ?? 0));
             $hasActivity = $todayMinutes > 0 || (($today?->productive_hits ?? 0) + ($today?->neutral_hits ?? 0) + ($today?->distraction_hits ?? 0)) > 0;
             $focusScore = $hasActivity
@@ -137,7 +144,10 @@ class DosenApiController extends Controller
                 'today_minutes' => $todayMinutes,
                 'target_minutes' => $rule->min_presence_minutes,
                 'focus_score' => $focusScore,
-                'status' => $today?->status ?? ($live !== null ? 'kurang_jam' : 'tidak_hadir'),
+                'status' => $todayLeave ? 'izin' : ($today?->status ?? ($live !== null ? 'kurang_jam' : 'tidak_hadir')),
+                'today_leave_type' => $todayLeave?->type,
+                'today_leave_label' => $todayLeave ? ($leaveLabels[$todayLeave->type] ?? 'Izin hari ini') : null,
+                'today_leave_reason' => $todayLeave?->reason,
                 'daily_goal' => $today?->daily_goal,
                 'has_logbook' => ! empty($today?->logbook_summary),
             ];
@@ -273,6 +283,11 @@ class DosenApiController extends Controller
 
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
         $progress = $student->progressSummary();
+        $todayLeave = StudentLeave::where('student_id', $student->id)
+            ->where('status', 'approved')
+            ->whereDate('date', today())
+            ->first();
+        $leaveLabels = ['sakit' => 'Sakit hari ini', 'izin' => 'Izin hari ini', 'bimbingan_luar' => 'Bimbingan luar'];
 
         return response()->json([
             'student' => [
@@ -284,6 +299,9 @@ class DosenApiController extends Controller
                 'stage_label' => $student->stageLabel(),
                 'academic_status' => $student->academic_status ?? 'aktif',
                 'academic_status_label' => $student->academicStatusLabel(),
+                'today_leave_type' => $todayLeave?->type,
+                'today_leave_label' => $todayLeave ? ($leaveLabels[$todayLeave->type] ?? 'Izin hari ini') : null,
+                'today_leave_reason' => $todayLeave?->reason,
                 'progress_actual' => $progress['actual'],
             ],
             'stages' => collect($progress['stages'])->map(fn ($s) => [
@@ -530,8 +548,16 @@ class DosenApiController extends Controller
             $studentsQuery->where('students.id', $studentId);
         }
         $students = $studentsQuery ? $studentsQuery->get() : collect();
+        $studentIds = $students->pluck('id');
 
-        $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
+        $attendances = DailyAttendance::whereIn('student_id', $studentIds)
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
+            ->get()
+            ->groupBy('student_id');
+
+        $approvedLeaves = StudentLeave::whereIn('student_id', $studentIds)
+            ->where('status', 'approved')
             ->whereDate('date', '>=', $from->toDateString())
             ->whereDate('date', '<=', $to->toDateString())
             ->get()
@@ -571,6 +597,20 @@ class DosenApiController extends Controller
             $totalMinutes = (int) $list->sum('total_presence_minutes') + $extraTodayMinutes;
             $hours = round($totalMinutes / 60, 1);
 
+            $leaveList = $approvedLeaves->get($student->id, collect());
+            $leaveDays = max($leaveList->count(), $list->where('status', 'izin')->count());
+            $leaveParts = [];
+            if (($c = $leaveList->where('type', 'sakit')->count()) > 0) {
+                $leaveParts[] = "{$c} sakit";
+            }
+            if (($c = $leaveList->where('type', 'izin')->count()) > 0) {
+                $leaveParts[] = "{$c} izin";
+            }
+            if (($c = $leaveList->where('type', 'bimbingan_luar')->count()) > 0) {
+                $leaveParts[] = "{$c} bimb. luar";
+            }
+            $leaveDetail = implode(', ', $leaveParts);
+
             $focusSamples = $list
                 ->filter(fn ($a) => $a->total_presence_minutes > 0 || ($a->productive_hits + $a->neutral_hits + $a->distraction_hits) > 0)
                 ->pluck('focus_score')
@@ -594,6 +634,8 @@ class DosenApiController extends Controller
                 'stage_label' => $student->stageLabel(),
                 'present_days' => $presentDays,
                 'full_days' => $fullDays,
+                'leave_days' => $leaveDays,
+                'leave_detail' => $leaveDetail,
                 'total_minutes' => $totalMinutes,
                 'total_hours' => $hours,
                 'avg_focus' => $avgFocus,

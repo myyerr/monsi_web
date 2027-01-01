@@ -47,28 +47,43 @@ class ReportController extends Controller
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, [
                 'NIM', 'Nama', 'Status Akademik', 'Tahap',
-                'Hari Hadir', 'Hari Tuntas', 'Total Jam Lab',
+                'Hari Hadir', 'Hari Tuntas', 'Hari Izin/Sakit', 'Detail Izin/Sakit', 'Total Jam Lab',
                 'Rata-rata Fokus (%)', 'Progres Skripsi (%)', 'Target Jadwal (%)', 'Status Jadwal',
             ]);
 
             foreach ($rows as $r) {
-                fputcsv($out, array_map([$this, 'safeCsvCell'], [
-                    $r['student']->nim,
-                    $r['student']->user->name,
-                    $r['student']->academicStatusLabel(),
-                    $r['student']->stageLabel(),
-                    $r['present_days'],
-                    $r['full_days'],
-                    $r['total_hours'],
-                    $r['avg_focus'],
-                    $r['progress']['actual'],
-                    $r['progress']['expected'],
-                    $r['progress']['is_behind'] ? 'Terlambat' : 'Sesuai jadwal',
-                ]));
+                fputcsv($out, [
+                    $this->formatCsvText($r['student']->nim),
+                    ...array_map([$this, 'safeCsvCell'], [
+                        $r['student']->user->name,
+                        $r['student']->academicStatusLabel(),
+                        $r['student']->stageLabel(),
+                        $r['present_days'],
+                        $r['full_days'],
+                        $r['leave_days'],
+                        $r['leave_detail'] ?: '-',
+                        $r['total_hours'],
+                        $r['avg_focus'],
+                        $r['progress']['actual'],
+                        $r['progress']['expected'],
+                        $r['progress']['is_behind'] ? 'Terlambat' : 'Sesuai jadwal',
+                    ]),
+                ]);
             }
 
             fclose($out);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function formatCsvText(mixed $value): string
+    {
+        $str = trim((string) $value);
+        // Prevent Excel from turning long numeric NIMs (e.g. 230411100153) into scientific notation (2.30411E+11)
+        if ($str !== '' && ctype_digit($str) && strlen($str) >= 10) {
+            return '="'.$str.'"';
+        }
+
+        return $this->safeCsvCell($str);
     }
 
     private function safeCsvCell(mixed $value): string
@@ -142,7 +157,15 @@ class ReportController extends Controller
         }
 
         $students = $query->orderBy('nim')->get();
-        $attendances = DailyAttendance::whereIn('student_id', $students->pluck('id'))
+        $studentIds = $students->pluck('id');
+        $attendances = DailyAttendance::whereIn('student_id', $studentIds)
+            ->whereDate('date', '>=', $from->toDateString())
+            ->whereDate('date', '<=', $to->toDateString())
+            ->get()
+            ->groupBy('student_id');
+
+        $approvedLeaves = \App\Models\StudentLeave::whereIn('student_id', $studentIds)
+            ->where('status', 'approved')
             ->whereDate('date', '>=', $from->toDateString())
             ->whereDate('date', '<=', $to->toDateString())
             ->get()
@@ -178,6 +201,23 @@ class ReportController extends Controller
             $fullDays = $list->where('status', 'hadir_penuh')->count();
             $totalMinutes = (int) $list->sum('total_presence_minutes') + $extraTodayMinutes;
 
+            $leaveList = $approvedLeaves->get($student->id, collect());
+            $leaveDays = max($leaveList->count(), $list->where('status', 'izin')->count());
+            $leaveParts = [];
+            $sakitCount = $leaveList->where('type', 'sakit')->count();
+            $izinCount = $leaveList->where('type', 'izin')->count();
+            $luarCount = $leaveList->where('type', 'bimbingan_luar')->count();
+            if ($sakitCount > 0) {
+                $leaveParts[] = "{$sakitCount} sakit";
+            }
+            if ($izinCount > 0) {
+                $leaveParts[] = "{$izinCount} izin";
+            }
+            if ($luarCount > 0) {
+                $leaveParts[] = "{$luarCount} bimb. luar";
+            }
+            $leaveDetail = implode(', ', $leaveParts);
+
             $focusSamples = $list
                 ->filter(fn ($a) => $a->total_presence_minutes > 0 || ($a->productive_hits + $a->neutral_hits + $a->distraction_hits) > 0)
                 ->pluck('focus_score')
@@ -191,6 +231,8 @@ class ReportController extends Controller
                 'student' => $student,
                 'present_days' => $presentDays,
                 'full_days' => $fullDays,
+                'leave_days' => $leaveDays,
+                'leave_detail' => $leaveDetail,
                 'total_minutes' => $totalMinutes,
                 'total_hours' => round($totalMinutes / 60, 1),
                 'avg_focus' => $avgFocus,

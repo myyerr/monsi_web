@@ -49,6 +49,12 @@ class DosenController extends Controller
             ->orderBy('date')
             ->get();
 
+        $todayLeavesByStudent = StudentLeave::whereIn('student_id', $approvedStudents->pluck('id'))
+            ->where('status', 'approved')
+            ->whereDate('date', today())
+            ->get()
+            ->keyBy('student_id');
+
         $notifications = AppNotification::where('user_id', $request->user()->id)
             ->latest()
             ->limit(8)
@@ -96,6 +102,7 @@ class DosenController extends Controller
             'liveSessions',
             'liveNims',
             'pendingLeaves',
+            'todayLeavesByStudent',
             'notifications',
             'summary',
             'attentionStudents',
@@ -168,11 +175,13 @@ class DosenController extends Controller
             ->limit(10)
             ->get();
 
+        $todayLeave = $leaves->first(fn ($lv) => $lv->status === 'approved' && $lv->date?->isToday());
+
         $lineChart = DailyAttendance::studentLineChart($student, (string) $request->query('range', 'month'));
         $progress = $student->progressSummary();
         $tieredBadges = $achievementService->tieredProgress($student);
 
-        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'dnsDate', 'leaves', 'lineChart', 'progress', 'tieredBadges'));
+        return view('dosen.student_detail', compact('student', 'rule', 'attendances', 'dnsLogs', 'dnsDate', 'leaves', 'todayLeave', 'lineChart', 'progress', 'tieredBadges'));
     }
 
     public function updateProgress(Request $request, Student $student, AchievementService $achievementService): RedirectResponse

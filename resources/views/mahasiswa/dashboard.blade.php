@@ -44,6 +44,8 @@
         <div class="flex items-center gap-2">
             @if($liveSession)
                 <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full bg-[#EFB03C] text-[#1E2A3B] inline-flex items-center gap-2"><span class="live-dot live-dot-olive"></span>Terhubung Wi-Fi Lab ({{ $liveSession->framed_ip }})</span>
+            @elseif($todayLeave ?? null)
+                <span class="text-xs font-mono-data font-bold px-3 py-1 rounded-full bg-[#EFB03C]/20 text-[#F6CF7E] border border-[#EFB03C]/40">{{ ucfirst(str_replace('_', ' ', $todayLeave->type)) }} disetujui hari ini (bebas wajib lab)</span>
             @else
                 <span class="text-xs font-mono-data font-medium px-3 py-1 rounded-full bg-white/10 text-[#D1D5DB] border border-white/15">Tidak terhubung Wi-Fi Lab</span>
             @endif

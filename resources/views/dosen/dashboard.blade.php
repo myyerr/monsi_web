@@ -95,6 +95,13 @@
                     $todayAtt = $st->attendances->first(fn ($a) => $a->date->isToday());
                     $isOnline = in_array($st->nim, $liveNims, true);
                     $isCuti = ($st->academic_status ?? 'aktif') === 'cuti';
+                    $todayLeave = ($todayLeavesByStudent ?? collect())->get($st->id);
+                    $leaveBadge = match ($todayLeave?->type) {
+                        'sakit' => 'Sakit hari ini',
+                        'bimbingan_luar' => 'Bimbingan luar',
+                        'izin' => 'Izin hari ini',
+                        default => null,
+                    };
                     $mins = $todayAtt?->total_presence_minutes ?? 0;
                     $pct = min(100, (int) round(($mins / max(1, $rule->min_presence_minutes)) * 100));
                 @endphp
@@ -106,6 +113,8 @@
                                 <span class="font-mono-data text-xs text-[var(--muted)]">{{ $st->nim }}</span>
                                 @if($isCuti)
                                     <span class="pill pill-amber">Cuti</span>
+                                @elseif($leaveBadge)
+                                    <span class="pill pill-amber">{{ $leaveBadge }}</span>
                                 @elseif($isOnline)
                                     <span class="pill pill-teal">Online di lab</span>
                                 @endif
@@ -113,8 +122,8 @@
                             <p class="text-xs text-[var(--muted)] mt-1 line-clamp-1">{{ $st->thesis_title ?: 'Judul skripsi belum diisi' }}</p>
                         </div>
                         <div class="text-right shrink-0">
-                            <div class="font-mono-data text-sm font-bold text-[var(--ink)]">{{ $isCuti ? 'Cuti' : intdiv($mins, 60).'j '.($mins % 60).'m' }}</div>
-                            <div class="text-[11px] text-[var(--muted)]">{{ $isCuti ? 'Wi-Fi nonaktif' : ($mins > 0 ? 'Fokus '.($todayAtt?->focus_score ?? 0).'%' : 'Belum hadir') }}</div>
+                            <div class="font-mono-data text-sm font-bold text-[var(--ink)]">{{ $isCuti ? 'Cuti' : ($leaveBadge ? ucfirst($todayLeave->type === 'bimbingan_luar' ? 'Luar' : $todayLeave->type) : intdiv($mins, 60).'j '.($mins % 60).'m') }}</div>
+                            <div class="text-[11px] text-[var(--muted)]">{{ $isCuti ? 'Wi-Fi nonaktif' : ($leaveBadge ? 'Bebas wajib lab' : ($mins > 0 ? 'Fokus '.($todayAtt?->focus_score ?? 0).'%' : 'Belum hadir')) }}</div>
                         </div>
                     </div>
 

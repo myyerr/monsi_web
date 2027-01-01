@@ -57,6 +57,11 @@ class MahasiswaController extends Controller
             ->limit(5)
             ->get();
 
+        $todayLeave = StudentLeave::where('student_id', $student->id)
+            ->where('status', 'approved')
+            ->whereDate('date', today())
+            ->first();
+
         $streak = 0;
         foreach ($history as $row) {
             if (in_array($row->status, ['hadir_penuh', 'izin', 'libur'], true)) {
@@ -94,6 +99,7 @@ class MahasiswaController extends Controller
             'rule',
             'liveSession',
             'todayAttendance',
+            'todayLeave',
             'streak',
             'totalPoints',
             'milestones',
