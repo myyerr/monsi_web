@@ -4,8 +4,8 @@
   "description": "Pantauan kehadiran lab, aktivitas Wi-Fi, dan progres skripsi mahasiswa.",
   "start_url": "/login",
   "display": "standalone",
-  "background_color": "#EDF2F7",
-  "theme_color": "#171F4D",
+  "background_color": "#FFFFFF",
+  "theme_color": "#18181B",
   "orientation": "portrait",
   "icons": [
     {

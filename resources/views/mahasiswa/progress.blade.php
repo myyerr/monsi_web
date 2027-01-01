@@ -3,8 +3,8 @@
 
 @section('content')
 <div class="mb-5">
-    <h1 class="text-xl font-bold text-[#122026]">Progres &amp; Tahapan Skripsi</h1>
-    <p class="text-xs text-[#4B5E63] mt-0.5">{{ $student->user->name }} &bull; Pembimbing: {{ $student->supervisors->pluck('user.name')->join(', ') ?: '-' }}</p>
+    <h1 class="text-xl font-bold text-[#1A1A1D]">Progres &amp; Tahapan Skripsi</h1>
+    <p class="text-xs text-[#71717A] mt-0.5">{{ $student->user->name }} &bull; Pembimbing: {{ $student->supervisors->pluck('user.name')->join(', ') ?: '-' }}</p>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -14,8 +14,8 @@
 
     <div class="lg:col-span-4">
         <section class="sheet p-5">
-            <h2 class="text-sm font-bold text-[#122026] mb-1">Judul Skripsi</h2>
-            <p class="text-xs text-[#4B5E63] mb-4">Perbarui judul skripsi Anda jika ada revisi dari pembimbing.</p>
+            <h2 class="text-sm font-bold text-[#1A1A1D] mb-1">Judul Skripsi</h2>
+            <p class="text-xs text-[#71717A] mb-4">Perbarui judul skripsi Anda jika ada revisi dari pembimbing.</p>
             <form method="POST" action="{{ route('mahasiswa.stage.update') }}" class="space-y-3.5">
                 @csrf
                 <div>

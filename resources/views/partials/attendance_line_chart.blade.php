@@ -24,12 +24,12 @@
 <section class="sheet p-5">
     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-            <h2 class="text-sm font-semibold text-[#122026]">Grafik Kehadiran ({{ $lineChart['range_label'] }})</h2>
-            <p class="text-[11px] text-[#4B5E63]">Total {{ $lineChart['total_hours'] }} jam di lab &bull; Puncak {{ $lineChart['max_hours'] }} jam.</p>
+            <h2 class="text-sm font-semibold text-[#1A1A1D]">Grafik Kehadiran ({{ $lineChart['range_label'] }})</h2>
+            <p class="text-[11px] text-[#71717A]">Total {{ $lineChart['total_hours'] }} jam di lab &bull; Puncak {{ $lineChart['max_hours'] }} jam.</p>
         </div>
         <div class="flex flex-wrap gap-1 text-xs no-print">
             @foreach(['week' => 'Minggu ini', 'month' => 'Bulan ini', '90d' => '3 Bulan'] as $rk => $rl)
-                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border-[1.5px] font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#38BDF8] text-[#111827] border-[#171F4D]' : 'bg-white text-[#4B5563] border-[#C7D3E3] hover:bg-[#DCEBFA]' }}">{{ $rl }}</a>
+                <a href="{{ request()->fullUrlWithQuery(['range' => $rk]) }}" class="px-2.5 py-1 rounded-md border font-semibold {{ $lineChart['range'] === $rk ? 'bg-[#18181B] text-white border-[#18181B]' : 'bg-white text-[#71717A] border-[#DADADC] hover:bg-[#E8F0FF]' }}">{{ $rl }}</a>
             @endforeach
         </div>
     </div>
@@ -49,7 +49,7 @@
                 <polygon data-motion="chart-area" points="{{ $area }}" fill="#38BDF8" fill-opacity="0.35"/>
             @endif
             @if($poly !== '')
-                <polyline data-motion="chart-line" points="{{ $poly }}" fill="none" stroke="#156CB0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+                <polyline data-motion="chart-line" points="{{ $poly }}" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
             @endif
 
             @foreach($coords as $idx => $c)

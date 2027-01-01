@@ -4,9 +4,9 @@
 @section('content')
 <div class="w-full max-w-md">
     <div class="sheet overflow-hidden">
-        <div class="bg-[#171F4D] px-6 py-5 flex items-center justify-between gap-3">
+        <div class="bg-[#18181B] px-6 py-5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                <span class="w-10 h-10 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
                     <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="30" height="30" class="w-full h-full object-contain">
                 </span>
                 <div>
@@ -14,24 +14,24 @@
                     <p class="text-[11px] text-[#D1D5DB]">Teknik Informatika UTM &bull; FreeRADIUS</p>
                 </div>
             </div>
-            <span class="text-[11px] font-mono-data font-semibold px-2.5 py-1 rounded-full bg-[#38BDF8] text-[#111827]">Aktif</span>
+            <span class="text-[11px] font-mono-data font-semibold px-2.5 py-1 rounded-full bg-[#2563EB] text-white">Aktif</span>
         </div>
 
         <div class="p-6">
             @if(session('status'))
-                <div role="status" class="mb-4 px-3 py-2.5 rounded-lg bg-[#DCEBFA] border border-[#171F4D] text-xs font-medium text-[#111827]">
+                <div role="status" class="mb-4 px-3 py-2.5 rounded-lg bg-[#E8F0FF] border border-[#DADADC] text-xs font-medium text-[#1A1A1D]">
                     {{ session('status') }}
                 </div>
             @endif
 
             @if($mikrotikError)
-                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FEE2E2] text-xs text-[#DC2626]">
                     Hotspot: {{ $mikrotikError }}
                 </div>
             @endif
 
             @if($errors->any())
-                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FFE4E6] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3 py-2.5 rounded-lg bg-[#FEE2E2] text-xs text-[#DC2626]">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -43,32 +43,32 @@
                 <input type="hidden" name="mac" value="{{ $mac }}">
 
                 <div>
-                    <label for="portal-nim" class="block text-xs font-semibold text-[#122026] mb-1">NIM</label>
+                    <label for="portal-nim" class="block text-xs font-semibold text-[#1A1A1D] mb-1">NIM</label>
                     <input id="portal-nim" name="nim" type="text" value="{{ old('nim', $prefillNim ?? '') }}" required {{ empty(old('nim', $prefillNim ?? '')) ? 'autofocus' : '' }} class="field font-mono-data" placeholder="Contoh: 20220001">
                 </div>
 
                 <div>
-                    <label for="portal-pw" class="block text-xs font-semibold text-[#122026] mb-1">Password Wi-Fi</label>
+                    <label for="portal-pw" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Password Wi-Fi</label>
                     <input id="portal-pw" name="password" type="password" required {{ !empty(old('nim', $prefillNim ?? '')) ? 'autofocus' : '' }} class="field" placeholder="Masukkan password akun">
                 </div>
 
                 <div>
-                    <label for="portal-goal" class="block text-xs font-semibold text-[#122026] mb-1">Target pengerjaan hari ini (opsional)</label>
+                    <label for="portal-goal" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Target pengerjaan hari ini (opsional)</label>
                     <input id="portal-goal" name="daily_goal" type="text" value="{{ old('daily_goal') }}" class="field" placeholder="Misal: Revisi Bab 3 dan uji coba API">
                 </div>
 
                 <button type="submit" class="btn-primary w-full">Sambungkan ke Wi-Fi Lab</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#D7E2EE] text-xs text-[#4B5E63] space-y-1.5">
+            <div class="mt-5 pt-4 border-t border-[#DADADC] text-xs text-[#71717A] space-y-1.5">
                 <div class="flex justify-between">
                     <span>IP Perangkat</span>
-                    <span class="font-mono-data text-[#122026]">{{ $ip ?: '-' }}</span>
+                    <span class="font-mono-data text-[#1A1A1D]">{{ $ip ?: '-' }}</span>
                 </div>
                 @if($mac)
                     <div class="flex justify-between">
                         <span>MAC Address</span>
-                        <span class="font-mono-data text-[#122026]">{{ $mac }}</span>
+                        <span class="font-mono-data text-[#1A1A1D]">{{ $mac }}</span>
                     </div>
                 @endif
                 <p class="pt-2 text-[11px] leading-relaxed">
@@ -77,8 +77,8 @@
             </div>
 
             <div class="mt-4 flex items-center justify-between text-xs">
-                <a href="{{ route('register') }}" class="font-semibold text-[#156CB0] hover:underline">Belum terdaftar? Daftar</a>
-                <a href="{{ route('login') }}" class="text-[#4B5563] hover:text-[#111827]">Masuk Staf / Dosen</a>
+                <a href="{{ route('register') }}" class="font-semibold text-[#2563EB] hover:underline">Belum terdaftar? Daftar</a>
+                <a href="{{ route('login') }}" class="text-[#71717A] hover:text-[#1A1A1D]">Masuk Staf / Dosen</a>
             </div>
         </div>
     </div>

@@ -238,8 +238,8 @@ function updateToggleUI(enabled) {
     const offIcon = btn.querySelector('[data-sound-off]');
     if (onIcon) onIcon.classList.toggle('hidden', !enabled);
     if (offIcon) offIcon.classList.toggle('hidden', enabled);
-    btn.classList.toggle('bg-[#DCEBFA]', enabled);
-    btn.classList.toggle('bg-[#EDF2F7]', !enabled);
+    btn.classList.toggle('bg-[#F7F7F8]', enabled);
+    btn.classList.toggle('bg-white', !enabled);
 }
 
 function showLiveNoticeBanner(title, body, href) {
@@ -249,16 +249,16 @@ function showLiveNoticeBanner(title, body, href) {
     const wrap = document.createElement('div');
     wrap.id = 'monsi-live-toast';
     wrap.setAttribute('role', 'status');
-    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#171F4D] text-white border-[1.5px] border-[#38BDF8] rounded-2xl p-4 shadow-xl text-xs';
+    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#18181B] text-white border border-[#2E2E32] rounded-lg p-4 shadow-lg text-xs';
     wrap.innerHTML =
         '<div class="flex items-start justify-between gap-3">' +
             '<div>' +
-                '<div class="font-bold text-[#38BDF8]"></div>' +
-                '<p class="text-[#E5E7EB] mt-1 leading-relaxed"></p>' +
+                '<div class="font-semibold text-[#6696F5]"></div>' +
+                '<p class="text-[#F0F0F1] mt-1 leading-relaxed"></p>' +
             '</div>' +
-            '<button type="button" aria-label="Tutup notifikasi" class="text-[#D1D5DB] hover:text-white text-base leading-none">&times;</button>' +
+            '<button type="button" aria-label="Tutup notifikasi" class="text-[#9999A0] hover:text-white text-base leading-none">&times;</button>' +
         '</div>' +
-        (href ? '<a class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-[#38BDF8] text-[#111827] font-bold">Buka Antrean</a>' : '');
+        (href ? '<a class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1C4EBD] text-white font-medium">Buka Antrean</a>' : '');
 
     wrap.querySelector('.font-bold').textContent = title;
     wrap.querySelector('p').textContent = body;

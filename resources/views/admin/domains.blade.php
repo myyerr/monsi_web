@@ -4,8 +4,8 @@
 @section('content')
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
     <div>
-        <h1 class="text-xl font-bold text-[#122026]">Kamus Kategori Domain DNS</h1>
-        <p class="text-xs text-[#4B5E63] mt-0.5">Dipakai untuk menghitung skor fokus otomatis dari log DNS AdGuard Home.</p>
+        <h1 class="text-xl font-bold text-[#1A1A1D]">Kamus Kategori Domain DNS</h1>
+        <p class="text-xs text-[#71717A] mt-0.5">Dipakai untuk menghitung skor fokus otomatis dari log DNS AdGuard Home.</p>
     </div>
     <button type="button" onclick="document.getElementById('add-domain-modal').showModal()" class="btn-primary text-xs sm:text-sm shrink-0">
         <svg class="w-4 h-4" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -15,27 +15,27 @@
 
 <div class="grid grid-cols-3 gap-3 mb-5">
     <div class="sheet p-4">
-        <div class="text-xs text-[#4B5563]">Produktif</div>
-        <div class="text-2xl font-bold font-mono-data text-[#156CB0] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
+        <div class="text-xs text-[#71717A]">Produktif</div>
+        <div class="text-2xl font-bold font-mono-data text-[#2563EB] mt-1">{{ $domains->where('category', 'productive')->count() }}</div>
     </div>
     <div class="sheet p-4">
-        <div class="text-xs text-[#4B5E63]">Netral / AI</div>
-        <div class="text-2xl font-bold font-mono-data text-[#122026] mt-1">{{ $domains->where('category', 'neutral')->count() }}</div>
+        <div class="text-xs text-[#71717A]">Netral / AI</div>
+        <div class="text-2xl font-bold font-mono-data text-[#1A1A1D] mt-1">{{ $domains->where('category', 'neutral')->count() }}</div>
     </div>
     <div class="sheet p-4">
-        <div class="text-xs text-[#4B5E63]">Distraksi</div>
-        <div class="text-2xl font-bold font-mono-data text-[#BE123C] mt-1">{{ $domains->where('category', 'distraction')->count() }}</div>
+        <div class="text-xs text-[#71717A]">Distraksi</div>
+        <div class="text-2xl font-bold font-mono-data text-[#DC2626] mt-1">{{ $domains->where('category', 'distraction')->count() }}</div>
     </div>
 </div>
 
 <section class="sheet overflow-hidden">
-    <div class="px-5 py-3.5 border-b border-[#D7E2EE] flex items-center justify-between gap-2">
-        <h2 class="text-sm font-semibold text-[#122026]">Daftar Aturan Domain</h2>
+    <div class="px-5 py-3.5 border-b border-[#DADADC] flex items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-[#1A1A1D]">Daftar Aturan Domain</h2>
         <span class="pill pill-slate font-mono-data">{{ $domains->count() }} aturan</span>
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-xs">
-            <thead class="bg-[#EEF4FA] text-[#4B5E63] border-b border-[#D7E2EE]">
+            <thead class="bg-[#F7F7F8] text-[#71717A] border-b border-[#DADADC]">
                 <tr>
                     <th class="px-5 py-3 font-semibold">Pola Domain</th>
                     <th class="px-5 py-3 font-semibold">Nama Layanan</th>
@@ -44,17 +44,17 @@
                     <th class="px-5 py-3 font-semibold text-center">Aksi</th>
                 </tr>
             </thead>
-            <tbody class="divide-y divide-[#D7E2EE]">
+            <tbody class="divide-y divide-[#DADADC]">
                 @forelse($domains as $d)
-                    <tr class="hover:bg-[#EEF4FA]/60">
-                        <td class="px-5 py-3 font-mono-data font-semibold text-[#122026]">{{ $d->domain_pattern }}</td>
-                        <td class="px-5 py-3 text-[#122026]">{{ $d->label }}</td>
+                    <tr class="hover:bg-[#F7F7F8]/60">
+                        <td class="px-5 py-3 font-mono-data font-semibold text-[#1A1A1D]">{{ $d->domain_pattern }}</td>
+                        <td class="px-5 py-3 text-[#1A1A1D]">{{ $d->label }}</td>
                         <td class="px-5 py-3">
                             <span class="pill {{ $d->category === 'productive' ? 'pill-teal' : ($d->category === 'distraction' ? 'pill-crimson' : 'pill-slate') }}">
                                 {{ $d->category === 'productive' ? 'Produktif' : ($d->category === 'distraction' ? 'Distraksi' : 'Netral') }}
                             </span>
                         </td>
-                        <td class="px-5 py-3 text-[#4B5E63]">{{ $d->block_during_lab ? 'Ya' : 'Tidak' }}</td>
+                        <td class="px-5 py-3 text-[#71717A]">{{ $d->block_during_lab ? 'Ya' : 'Tidak' }}</td>
                         <td class="px-5 py-3">
                             <div class="flex items-center justify-center">
                                 <form method="POST" action="{{ route('admin.domains.delete', $d) }}" onsubmit="return confirm('Hapus aturan domain {{ $d->domain_pattern }}?')">
@@ -68,18 +68,18 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-5 py-8 text-center text-[#4B5E63]">Belum ada aturan domain yang terdaftar.</td></tr>
+                    <tr><td colspan="5" class="px-5 py-8 text-center text-[#71717A]">Belum ada aturan domain yang terdaftar.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 </section>
 
-<dialog id="add-domain-modal" class="rounded-2xl p-0 border border-[#D7E2EE] shadow-xl w-full max-w-md m-auto">
+<dialog id="add-domain-modal" class="rounded-lg p-0 border border-[#DADADC] shadow-xl w-full max-w-md m-auto">
     <div class="p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-[#122026]">Tambah Aturan Domain</h2>
-            <button type="button" aria-label="Tutup dialog" onclick="this.closest('dialog').close()" class="text-[#4B5E63] hover:text-[#122026] text-lg leading-none px-1">&times;</button>
+            <h2 class="text-base font-bold text-[#1A1A1D]">Tambah Aturan Domain</h2>
+            <button type="button" aria-label="Tutup dialog" onclick="this.closest('dialog').close()" class="text-[#71717A] hover:text-[#1A1A1D] text-lg leading-none px-1">&times;</button>
         </div>
         <form method="POST" action="{{ route('admin.domains.store') }}" class="space-y-3.5">
             @csrf
@@ -99,7 +99,7 @@
                     <option value="distraction">Distraksi</option>
                 </select>
             </div>
-            <label class="flex items-center gap-2 text-xs text-[#122026]">
+            <label class="flex items-center gap-2 text-xs text-[#1A1A1D]">
                 <input type="checkbox" name="block_during_lab" value="1">
                 <span>Blokir saat jam wajib lab</span>
             </label>

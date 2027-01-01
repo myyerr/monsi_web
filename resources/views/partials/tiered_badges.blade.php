@@ -4,9 +4,9 @@
         1 => ['stroke' => '#9A5B25', 'fill' => '#FAF1E8', 'icon' => '#8C4E1B'],
         2 => ['stroke' => '#64748B', 'fill' => '#F1F5F9', 'icon' => '#475569'],
         3 => ['stroke' => '#B7791F', 'fill' => '#FEF7E0', 'icon' => '#A16207'],
-        4 => ['stroke' => '#156CB0', 'fill' => '#DCEBFA', 'icon' => '#171F4D'],
+        4 => ['stroke' => '#2563EB', 'fill' => '#E8F0FF', 'icon' => '#171F4D'],
     ];
-    $dotColors = [1 => '#9A5B25', 2 => '#64748B', 3 => '#B7791F', 4 => '#156CB0'];
+    $dotColors = [1 => '#9A5B25', 2 => '#64748B', 3 => '#B7791F', 4 => '#2563EB'];
 @endphp
 
 <section>
@@ -74,8 +74,8 @@
                         <span class="font-mono-data font-semibold text-[#13222E]">{{ $track['value'] }} / {{ $track['next_target'] }} {{ $track['unit'] }}</span>
                         <span class="font-mono-data text-[#526575]">{{ $track['pct'] }}%</span>
                     </div>
-                    <div class="h-1.5 bg-[#EDF2F7] rounded-full overflow-hidden">
-                        <div data-motion="bar" class="h-full bg-[#156CB0] rounded-full" style="width: {{ $track['pct'] }}%"></div>
+                    <div class="h-1.5 bg-[#F7F7F8] rounded-full overflow-hidden">
+                        <div data-motion="bar" class="h-full bg-[#2563EB] rounded-full" style="width: {{ $track['pct'] }}%"></div>
                     </div>
                     <div class="text-[11px] text-[#526575] mt-1.5">
                         @if($track['is_max'])

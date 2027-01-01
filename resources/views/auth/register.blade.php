@@ -4,18 +4,18 @@
 @section('content')
 <div class="w-full max-w-4xl">
     <div class="sheet overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-4 bg-[#171F4D] text-white p-6 sm:p-7 flex flex-col justify-between gap-6">
+        <div class="md:col-span-4 bg-[#18181B] text-white p-6 sm:p-7 flex flex-col justify-between gap-6">
             <div>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="w-11 h-11 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
                         <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-full h-full object-contain">
                     </span>
                     <span class="leading-tight">
                         <span class="block font-extrabold text-sm tracking-tight text-white">Teknik Informatika</span>
-                        <span class="block text-[10px] font-mono-data text-[#38BDF8] uppercase tracking-wider">MonSI &bull; UTM</span>
+                        <span class="block text-[10px] font-mono-data text-[#6696F5] uppercase tracking-wider">MonSI &bull; UTM</span>
                     </span>
                 </a>
-                <div class="font-tech text-[10px] uppercase text-[#38BDF8] mt-6">REGISTRASI LAB</div>
+                <div class="font-tech text-[10px] uppercase text-[#6696F5] mt-6">REGISTRASI LAB</div>
                 <h1 class="text-xl font-bold text-white mt-2 leading-snug">
                     Pendaftaran Mahasiswa Skripsi
                 </h1>
@@ -26,26 +26,26 @@
 
             <ol class="space-y-2.5 text-xs text-[#E5E7EB] pt-4 border-t border-white/15">
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#38BDF8]">1.</span>
-                    <span>Isi identitas lengkap memakai email kampus <code class="font-mono-data text-[#38BDF8]">nim@{{ $emailDomain }}</code>.</span>
+                    <span class="font-mono-data font-bold text-[#6696F5]">1.</span>
+                    <span>Isi identitas lengkap memakai email kampus <code class="font-mono-data text-[#6696F5]">nim@{{ $emailDomain }}</code>.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#38BDF8]">2.</span>
+                    <span class="font-mono-data font-bold text-[#6696F5]">2.</span>
                     <span>Dosen pembimbing meninjau pendaftaran Anda.</span>
                 </li>
                 <li class="flex items-start gap-2">
-                    <span class="font-mono-data font-bold text-[#38BDF8]">3.</span>
+                    <span class="font-mono-data font-bold text-[#6696F5]">3.</span>
                     <span>Setelah disetujui, masukkan kode 6 digit dari email kampus untuk mengaktifkan akun &amp; Wi-Fi lab.</span>
                 </li>
             </ol>
         </div>
 
         <div class="md:col-span-8 p-6 sm:p-7 bg-white">
-            <h2 class="text-base font-bold text-[#122026] mb-1">Data Mahasiswa</h2>
-            <p class="text-xs text-[#4B5E63] mb-5">Wajib gunakan email kampus resmi sesuai NIM (<code class="font-mono-data text-[#156CB0] font-semibold">nim@{{ $emailDomain }}</code>).</p>
+            <h2 class="text-base font-bold text-[#1A1A1D] mb-1">Data Mahasiswa</h2>
+            <p class="text-xs text-[#71717A] mb-5">Wajib gunakan email kampus resmi sesuai NIM (<code class="font-mono-data text-[#2563EB] font-semibold">nim@{{ $emailDomain }}</code>).</p>
 
             @if($errors->any())
-                <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FFE4E6] border border-[#FDA4AF] text-xs text-[#9F1239]">
+                <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FEE2E2] border border-[#FDA4AF] text-xs text-[#DC2626]">
                     <ul class="list-disc pl-4 space-y-0.5">
                         @foreach($errors->all() as $err)
                             <li>{{ $err }}</li>
@@ -58,29 +58,29 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_nim" class="block text-xs font-semibold text-[#122026] mb-1">NIM</label>
+                        <label for="reg_nim" class="block text-xs font-semibold text-[#1A1A1D] mb-1">NIM</label>
                         <input id="reg_nim" name="nim" type="text" value="{{ old('nim') }}" required autofocus class="field font-mono-data" placeholder="230411100001">
                     </div>
                     <div>
-                        <label for="reg_name" class="block text-xs font-semibold text-[#122026] mb-1">Nama lengkap</label>
+                        <label for="reg_name" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Nama lengkap</label>
                         <input id="reg_name" name="name" type="text" value="{{ old('name') }}" required class="field">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_email" class="block text-xs font-semibold text-[#122026] mb-1">Email Kampus ({{ '@' . $emailDomain }})</label>
+                        <label for="reg_email" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Email Kampus ({{ '@' . $emailDomain }})</label>
                         <input id="reg_email" name="email" type="email" value="{{ old('email') }}" required class="field font-mono-data text-xs" placeholder="220411100001@{{ $emailDomain }}">
                     </div>
                     <div>
-                        <label for="reg_angkatan" class="block text-xs font-semibold text-[#122026] mb-1">Angkatan</label>
+                        <label for="reg_angkatan" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Angkatan</label>
                         <input id="reg_angkatan" name="angkatan" type="number" value="{{ old('angkatan', 2022) }}" required class="field font-mono-data">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_prodi" class="block text-xs font-semibold text-[#122026] mb-1">Program studi</label>
+                        <label for="reg_prodi" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Program studi</label>
                         <select id="reg_prodi" name="prodi" required class="field">
                             @foreach(\App\Models\Student::PRODI_LIST as $prodi)
                                 <option value="{{ $prodi }}" @selected(old('prodi') === $prodi)>{{ $prodi }}</option>
@@ -88,7 +88,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="reg_supervisor" class="block text-xs font-semibold text-[#122026] mb-1">Dosen pembimbing</label>
+                        <label for="reg_supervisor" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Dosen pembimbing</label>
                         <select id="reg_supervisor" name="supervisor_id" required class="field">
                             <option value="">Pilih dosen pembimbing</option>
                             @foreach($supervisors as $sup)
@@ -99,17 +99,17 @@
                 </div>
 
                 <div>
-                    <label for="reg_title" class="block text-xs font-semibold text-[#122026] mb-1">Judul sementara skripsi (opsional)</label>
+                    <label for="reg_title" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Judul sementara skripsi (opsional)</label>
                     <input id="reg_title" name="thesis_title" type="text" value="{{ old('thesis_title') }}" class="field">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                        <label for="reg_pass" class="block text-xs font-semibold text-[#122026] mb-1">Password</label>
+                        <label for="reg_pass" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Password</label>
                         <input id="reg_pass" name="password" type="password" required class="field" placeholder="Minimal 6 karakter">
                     </div>
                     <div>
-                        <label for="reg_pass_conf" class="block text-xs font-semibold text-[#122026] mb-1">Konfirmasi password</label>
+                        <label for="reg_pass_conf" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Konfirmasi password</label>
                         <input id="reg_pass_conf" name="password_confirmation" type="password" required class="field">
                     </div>
                 </div>
@@ -117,9 +117,9 @@
                 <button type="submit" class="btn-primary w-full mt-2">Kirim pendaftaran</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#C7D3E3] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="text-[#4B5563]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#156CB0] hover:underline">Masuk di sini</a></span>
-                <a href="{{ route('verify.show') }}" class="font-semibold text-[#156CB0] hover:underline">Masukkan kode verifikasi</a>
+            <div class="mt-5 pt-4 border-t border-[#DADADC] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-[#71717A]">Sudah punya akun? <a href="{{ route('login') }}" class="font-semibold text-[#2563EB] hover:underline">Masuk di sini</a></span>
+                <a href="{{ route('verify.show') }}" class="font-semibold text-[#2563EB] hover:underline">Masukkan kode verifikasi</a>
             </div>
         </div>
     </div>
