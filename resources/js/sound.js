@@ -238,8 +238,7 @@ function updateToggleUI(enabled) {
     const offIcon = btn.querySelector('[data-sound-off]');
     if (onIcon) onIcon.classList.toggle('hidden', !enabled);
     if (offIcon) offIcon.classList.toggle('hidden', enabled);
-    btn.classList.toggle('bg-[#F7F7F8]', enabled);
-    btn.classList.toggle('bg-white', !enabled);
+    btn.classList.toggle('opacity-60', !enabled);
 }
 
 function showLiveNoticeBanner(title, body, href) {
@@ -249,16 +248,16 @@ function showLiveNoticeBanner(title, body, href) {
     const wrap = document.createElement('div');
     wrap.id = 'monsi-live-toast';
     wrap.setAttribute('role', 'status');
-    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#18181B] text-white border border-[#2E2E32] rounded-lg p-4 shadow-lg text-xs';
+    wrap.className = 'fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 max-w-xs bg-[#1E2A3B] text-[#F3EDE2] border border-[#EFB03C]/40 rounded-[22px] p-4 shadow-xl text-xs';
     wrap.innerHTML =
         '<div class="flex items-start justify-between gap-3">' +
             '<div>' +
-                '<div class="font-semibold text-[#6696F5]"></div>' +
-                '<p class="text-[#F0F0F1] mt-1 leading-relaxed"></p>' +
+                '<div class="font-bold text-[#EFB03C]"></div>' +
+                '<p class="text-[#E9E2D5] mt-1 leading-relaxed"></p>' +
             '</div>' +
-            '<button type="button" aria-label="Tutup notifikasi" class="text-[#9999A0] hover:text-white text-base leading-none">&times;</button>' +
+            '<button type="button" aria-label="Tutup notifikasi" class="text-[#93A0B4] hover:text-white text-base leading-none">&times;</button>' +
         '</div>' +
-        (href ? '<a class="inline-block mt-2.5 px-3 py-1.5 rounded-lg bg-[#2563EB] hover:bg-[#1C4EBD] text-white font-medium">Buka Antrean</a>' : '');
+        (href ? '<a class="inline-block mt-2.5 px-4 py-1.5 rounded-full bg-[#EFB03C] text-[#1E2A3B] font-bold">Buka Antrean</a>' : '');
 
     wrap.querySelector('.font-bold').textContent = title;
     wrap.querySelector('p').textContent = body;

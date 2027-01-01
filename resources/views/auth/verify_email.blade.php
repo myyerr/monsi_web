@@ -4,38 +4,38 @@
 @section('content')
 <div class="w-full max-w-3xl">
     <div class="sheet overflow-hidden grid grid-cols-1 md:grid-cols-12">
-        <div class="md:col-span-5 bg-[#18181B] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <div class="md:col-span-5 bg-[var(--navy-d)] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
                 <a href="{{ route('landing') }}" class="inline-flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-lg bg-white p-1.5 flex items-center justify-center shrink-0 shadow-sm">
+                    <span class="w-11 h-11 rounded-lg bg-[var(--card)] p-1.5 flex items-center justify-center shrink-0 shadow-sm">
                         <img src="/images/prodi-if-mark.png?v=5" alt="Teknik Informatika UTM" width="34" height="34" class="w-full h-full object-contain">
                     </span>
                     <span class="leading-tight">
                         <span class="block font-extrabold text-sm tracking-tight text-white">Teknik Informatika</span>
-                        <span class="block text-[10px] font-mono-data text-[#6696F5] uppercase tracking-wider">MonSI &bull; UTM</span>
+                        <span class="block text-[10px] font-mono-data text-[#EFB03C] uppercase tracking-wider">MonSI &bull; UTM</span>
                     </span>
                 </a>
-                <div class="font-tech text-[10px] uppercase text-[#6696F5] mt-6">AKTIVASI AKUN</div>
+                <div class="font-tech text-[10px] uppercase text-[#EFB03C] mt-6">AKTIVASI AKUN</div>
                 <h1 class="text-xl font-bold text-white mt-2 leading-snug">
                     Verifikasi Email Kampus
                 </h1>
                 <p class="text-xs text-[#D1D5DB] mt-2 leading-relaxed">
-                    Setelah dosen pembimbing menyetujui pendaftaran, sistem mengirim kode 6 digit ke email kampus <code class="font-mono-data text-[#6696F5]">nim@student.trunojoyo.ac.id</code>.
+                    Setelah dosen pembimbing menyetujui pendaftaran, sistem mengirim kode 6 digit ke email kampus <code class="font-mono-data text-[#EFB03C]">nim@student.trunojoyo.ac.id</code>.
                 </p>
             </div>
 
-            <div class="pt-4 border-t border-white/15 text-[11px] font-mono-data text-[#E8F0FF] space-y-1">
+            <div class="pt-4 border-t border-white/15 text-[11px] font-mono-data text-[#F6CF7E] space-y-1">
                 <div>Kode berlaku 24 jam (maks 5x percobaan).</div>
                 <div>Cek folder Inbox atau Spam email UTM.</div>
             </div>
         </div>
 
-        <div class="md:col-span-7 p-6 sm:p-8 bg-white">
-            <h2 class="text-base font-bold text-[#1A1A1D] mb-1">Masukkan Kode Verifikasi</h2>
-            <p class="text-xs text-[#71717A] mb-4">Masukkan NIM dan kode 6 digit dari email untuk mengaktifkan akun portal dan Wi-Fi lab.</p>
+        <div class="md:col-span-7 p-6 sm:p-8 bg-[var(--card)]">
+            <h2 class="text-base font-bold text-[var(--ink)] mb-1">Masukkan Kode Verifikasi</h2>
+            <p class="text-xs text-[var(--muted)] mb-4">Masukkan NIM dan kode 6 digit dari email untuk mengaktifkan akun portal dan Wi-Fi lab.</p>
 
             @if(session('status'))
-                <div role="status" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#E8F0FF] border border-[#DADADC] text-xs text-[#1A1A1D] font-semibold">
+                <div role="status" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[var(--saffron-soft)] border border-[var(--line)] text-xs text-[var(--ink)] font-semibold">
                     {{ session('status') }}
                 </div>
             @endif
@@ -46,15 +46,15 @@
                         <strong>Status NIM {{ $student->nim }}:</strong> Menunggu persetujuan dosen pembimbing / admin lab. Kode verifikasi belum dikirim.
                     </div>
                 @elseif($student->approval_status === 'awaiting_verification')
-                    <div class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#E8F0FF] border border-[#2563EB] text-xs text-[#1A1A1D]">
+                    <div class="mb-4 px-3.5 py-2.5 rounded-lg bg-[var(--saffron-soft)] border border-[#EFB03C] text-xs text-[var(--ink)]">
                         <strong>Status NIM {{ $student->nim }}:</strong> Sudah disetujui! Silakan cek email <span class="font-mono-data font-semibold">{{ $student->user->email }}</span> dan masukkan kode 6 digit di bawah.
                     </div>
                 @elseif($student->approval_status === 'approved')
-                    <div class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#E8F0FF] border border-[#2563EB] text-xs text-[#1A1A1D]">
+                    <div class="mb-4 px-3.5 py-2.5 rounded-lg bg-[var(--saffron-soft)] border border-[#EFB03C] text-xs text-[var(--ink)]">
                         <strong>Akun NIM {{ $student->nim }} sudah aktif!</strong> Silakan langsung <a href="{{ route('login') }}" class="underline font-bold">masuk di sini</a>.
                     </div>
                 @elseif($student->approval_status === 'rejected')
-                    <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FEE2E2] border border-[#DC2626] text-xs text-[#DC2626]">
+                    <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[var(--terra-soft)] border border-[#D2663F] text-xs text-[#D2663F]">
                         <strong>Pendaftaran NIM {{ $student->nim }} ditolak.</strong>
                         @if($student->rejection_reason)
                             <div class="mt-1">Alasan: {{ $student->rejection_reason }}</div>
@@ -64,7 +64,7 @@
             @endif
 
             @if($errors->any())
-                <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FEE2E2] border border-[#FDA4AF] text-xs text-[#DC2626]">
+                <div role="alert" class="mb-4 px-3.5 py-2.5 rounded-lg bg-[var(--terra-soft)] border border-[#FDA4AF] text-xs text-[#D2663F]">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -72,21 +72,21 @@
             <form method="POST" action="{{ route('verify.post') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="verify-nim" class="block text-xs font-semibold text-[#1A1A1D] mb-1">NIM</label>
+                    <label for="verify-nim" class="block text-xs font-semibold text-[var(--ink)] mb-1">NIM</label>
                     <input id="verify-nim" name="nim" type="text" value="{{ old('nim', $nim) }}" required class="field font-mono-data" placeholder="Contoh: 220411100001">
                 </div>
 
                 <div>
-                    <label for="verify-code" class="block text-xs font-semibold text-[#1A1A1D] mb-1">Kode Verifikasi 6 Digit</label>
+                    <label for="verify-code" class="block text-xs font-semibold text-[var(--ink)] mb-1">Kode Verifikasi 6 Digit</label>
                     <input id="verify-code" name="code" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required autofocus class="field font-mono-data text-lg tracking-[0.35em] text-center font-bold" placeholder="000000">
                 </div>
 
                 <button type="submit" class="btn-primary w-full">Aktifkan Akun &amp; Wi-Fi Lab</button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-[#DADADC] flex items-center justify-between text-xs">
-                <a href="{{ route('login') }}" class="font-semibold text-[#2563EB] hover:underline">Kembali ke halaman masuk</a>
-                <a href="{{ route('register') }}" class="text-[#71717A] hover:text-[#1A1A1D]">Daftar ulang</a>
+            <div class="mt-5 pt-4 border-t border-[var(--line)] flex items-center justify-between text-xs">
+                <a href="{{ route('login') }}" class="font-semibold text-[var(--saffron-ink)] hover:underline">Kembali ke halaman masuk</a>
+                <a href="{{ route('register') }}" class="text-[var(--muted)] hover:text-[var(--ink)]">Daftar ulang</a>
             </div>
         </div>
     </div>

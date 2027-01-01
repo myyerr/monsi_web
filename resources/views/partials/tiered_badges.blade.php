@@ -74,8 +74,8 @@
                         <span class="font-mono-data font-semibold text-[#13222E]">{{ $track['value'] }} / {{ $track['next_target'] }} {{ $track['unit'] }}</span>
                         <span class="font-mono-data text-[#526575]">{{ $track['pct'] }}%</span>
                     </div>
-                    <div class="h-1.5 bg-[#F7F7F8] rounded-full overflow-hidden">
-                        <div data-motion="bar" class="h-full bg-[#2563EB] rounded-full" style="width: {{ $track['pct'] }}%"></div>
+                    <div class="h-1.5 bg-[var(--card2)] rounded-full overflow-hidden">
+                        <div data-motion="bar" class="h-full bg-[#EFB03C] rounded-full" style="width: {{ $track['pct'] }}%"></div>
                     </div>
                     <div class="text-[11px] text-[#526575] mt-1.5">
                         @if($track['is_max'])

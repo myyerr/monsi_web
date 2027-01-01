@@ -1,87 +1,81 @@
 @import "tailwindcss";
 
-@theme {
-    --color-primary-50: #F2F2F2;
-    --color-primary-100: #E5E5E5;
-    --color-primary-200: #BEBEBF;
-    --color-primary-300: #99999B;
-    --color-primary-400: #545457;
-    --color-primary-500: #18181B;
-    --color-primary-600: #111113;
-    --color-primary-700: #0A0A0C;
-    --color-primary-800: #050506;
-    --color-primary-900: #020202;
-    --color-primary-950: #000001;
-    --color-secondary-50: #F4F8FF;
-    --color-secondary-100: #E8F0FF;
-    --color-secondary-200: #C7DAFE;
-    --color-secondary-300: #A6C4FC;
-    --color-secondary-400: #6696F5;
-    --color-secondary-500: #2563EB;
-    --color-secondary-600: #1C4EBD;
-    --color-secondary-700: #133A91;
-    --color-secondary-800: #0A2868;
-    --color-secondary-900: #041641;
-    --color-secondary-950: #01061E;
-    --color-neutral-50: #F7F7F8;
-    --color-neutral-100: #F0F0F1;
-    --color-neutral-200: #DADADC;
-    --color-neutral-300: #C4C4C8;
-    --color-neutral-400: #9999A0;
-    --color-neutral-500: #71717A;
-    --color-neutral-600: #5A5A61;
-    --color-neutral-700: #434349;
-    --color-neutral-800: #2E2E32;
-    --color-neutral-900: #1A1A1D;
-    --color-neutral-950: #09090A;
-    --color-background: #FFFFFF;
-    --color-on-primary: #FFFFFF;
-    --color-success: #16A34A;
-    --color-warning: #D97706;
-    --color-danger: #DC2626;
-    --radius-base: 8px;
-    --font-heading: "Inter", sans-serif;
-    --font-sans: "Inter", sans-serif;
+:root {
+    --bg: #F3EFE8;
+    --card: #FFFDF9;
+    --card2: #F8F4ED;
+    --line: #E7DFD2;
+    --line2: #EFE8DC;
+    --ink: #1E2A3B;
+    --ink2: #3C4757;
+    --muted: #7A7468;
+    --navy: #2B3A55;
+    --navy-d: #1E2A3B;
+    --saffron: #EFB03C;
+    --saffron-soft: #FBE8BE;
+    --saffron-ink: #7A5310;
+    --terra: #D2663F;
+    --terra-soft: #F2CDBD;
+    --sky: #BCCDDF;
+    --sage: #A9B58E;
+    --sage-soft: #E8EFE1;
+    --sage-ink: #2F4523;
+    --shelf1: #F7EBD6;
+    --shelf2: #EFE3CF;
+    --shadow: 0 1px 0 rgba(30, 42, 59, 0.04), 0 10px 30px -18px rgba(30, 42, 59, 0.25);
+    --r: 22px;
+
+    /* Semantic aliases */
+    --canvas: var(--bg);
+    --surface: var(--card);
+    --surface-recessed: var(--card2);
+    --primary: var(--saffron);
+    --accent: var(--navy);
+    --focal: var(--navy-d);
+    --border: var(--line);
+    --crimson: var(--terra);
+    --crimson-soft: var(--terra-soft);
 }
 
-:root {
-    --canvas: #FFFFFF;
-    --surface: #FFFFFF;
-    --surface-recessed: #F7F7F8;
-    --primary: #18181B;
-    --primary-hover: #111113;
-    --accent: #2563EB;
-    --accent-hover: #1C4EBD;
-    --accent-soft: #E8F0FF;
-    --focal: #18181B;
-    --focal-border: #2E2E32;
-    --ink: #1A1A1D;
-    --muted: #71717A;
-    --success: #16A34A;
-    --amber: #D97706;
-    --amber-soft: #FEF3C7;
-    --crimson: #DC2626;
-    --crimson-soft: #FEE2E2;
-    --border: #DADADC;
-    --border-soft: #DADADC;
+:root[data-theme="dark"] {
+    --bg: #121821;
+    --card: #1A2230;
+    --card2: #202A3A;
+    --line: #2A3445;
+    --line2: #243042;
+    --ink: #EFE8DC;
+    --ink2: #C9C3B7;
+    --muted: #9199A7;
+    --navy: #8FA6C9;
+    --navy-d: #0D131C;
+    --saffron-soft: #3F341F;
+    --saffron-ink: #F6CF7E;
+    --terra-soft: #5A3427;
+    --sky: #5D7594;
+    --sage-soft: #263428;
+    --sage-ink: #BBD1A6;
+    --shelf1: #1E2838;
+    --shelf2: #18202D;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.2), 0 14px 34px -20px rgba(0, 0, 0, 0.7);
 }
 
 body {
-    background-color: var(--canvas);
+    background-color: var(--bg);
     color: var(--ink);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.28s ease, color 0.28s ease;
 }
 
 h1, h2, h3 {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    letter-spacing: -0.02em;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.03em;
 }
 
 .font-tech {
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.1em;
 }
 
 a[href],
@@ -107,7 +101,7 @@ summary:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--saffron);
     outline-offset: 2px;
 }
 
@@ -116,117 +110,149 @@ textarea:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
-/* Minimal Clean Surfaces (border-first, max 2 elevation levels, 8px radius) */
+/* Petak Editorial Surface Hierarchy (22px rounded ivory cards, warm sand border, soft navy shadow) */
 .sheet {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    box-shadow: 0 1px 2px rgba(9, 9, 10, 0.04);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
 }
 
 .sheet-inset {
-    background: var(--surface-recessed);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    background: linear-gradient(180deg, var(--shelf1), var(--shelf2));
+    border: 1px solid var(--line);
+    border-radius: var(--r);
 }
 
 .sheet-focal {
-    background: var(--focal);
-    color: #FFFFFF;
-    border: 1px solid var(--focal-border);
-    border-radius: 8px;
-    box-shadow: 0 1px 3px rgba(9, 9, 10, 0.08);
+    background: var(--navy-d);
+    color: #F3EDE2;
+    border: 1px solid transparent;
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
 }
 
+:root[data-theme="dark"] .sheet-focal {
+    border-color: var(--line);
+}
+
+.sheet-focal::before {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -90px;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(239, 176, 60, 0.24), transparent 68%);
+    pointer-events: none;
+}
+
+.sheet-focal > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Petak Striped Saffron Meter Bar */
+.petak-meter-bar {
+    background: repeating-linear-gradient(-45deg, var(--saffron) 0 8px, #F4BE58 8px 16px);
+}
+
+/* Petak Pill Buttons (99px radius) */
 .btn-primary {
-    background: var(--primary);
-    color: #FFFFFF;
-    border: 1px solid var(--primary);
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 0 1rem;
+    background: var(--ink);
+    color: var(--bg);
+    border: 1px solid transparent;
+    font-weight: 700;
+    border-radius: 9999px;
+    padding: 0 1.15rem;
     min-height: 40px;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
 }
 
 .btn-primary:hover {
-    background: var(--primary-hover);
-    border-color: var(--primary-hover);
+    transform: translateY(-1px);
+    opacity: 0.92;
 }
 
 .btn-primary:active {
-    background: #0A0A0C;
+    transform: translateY(0);
 }
 
 .btn-secondary {
-    background: #F0F0F1;
-    color: var(--ink);
-    border: 1px solid var(--border);
-    font-weight: 500;
-    border-radius: 8px;
-    padding: 0 1rem;
+    background: var(--card);
+    color: var(--ink2);
+    border: 1px solid var(--line);
+    font-weight: 600;
+    border-radius: 9999px;
+    padding: 0 1.05rem;
     min-height: 40px;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-secondary:hover {
-    background: #DADADC;
+    background: var(--card2);
+    transform: translateY(-1px);
 }
 
 .btn-secondary:active {
-    background: #C4C4C8;
+    transform: translateY(0);
 }
 
+/* Petak Saffron CTA on Dark Focal Cards */
 .btn-light {
-    background: #FFFFFF;
-    color: var(--primary);
-    border: 1px solid #FFFFFF;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 0 1rem;
-    min-height: 40px;
-    font-size: 0.875rem;
+    background: var(--saffron);
+    color: #1E2A3B;
+    border: 1px solid transparent;
+    font-weight: 700;
+    border-radius: 9999px;
+    padding: 0 1.2rem;
+    min-height: 42px;
+    font-size: 0.85rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    transition: background-color 0.15s ease;
+    transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .btn-light:hover {
-    background: #F2F2F2;
+    transform: translateY(-1px);
+    filter: brightness(1.04);
 }
 
 .btn-light:active {
-    background: #E5E5E5;
+    transform: translateY(0);
 }
 
 .field {
     width: 100%;
-    border: 1px solid #C4C4C8;
-    border-radius: 8px;
-    padding: 0.5rem 0.75rem;
-    min-height: 40px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 0.55rem 0.85rem;
+    min-height: 42px;
     font-size: 0.875rem;
-    background: var(--surface);
+    background: var(--card);
     color: var(--ink);
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .field:focus {
     outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(24, 24, 27, 0.16);
+    border-color: var(--saffron);
+    box-shadow: 0 0 0 3px rgba(239, 176, 60, 0.25);
 }
 
 .pill {
@@ -235,57 +261,107 @@ textarea:focus-visible {
     gap: 0.35rem;
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 0.7rem;
-    font-weight: 500;
-    padding: 0.2rem 0.6rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
     border-radius: 9999px;
     line-height: 1.25;
 }
 
 .pill-teal {
-    background: #E8F0FF;
-    color: #133A91;
-    border: 1px solid #C7DAFE;
+    background: var(--sage-soft);
+    color: var(--sage-ink);
+    border: 1px solid rgba(169, 181, 142, 0.5);
 }
 
 .pill-amber {
-    background: #FEF3C7;
-    color: #B45309;
-    border: 1px solid #FDE68A;
+    background: var(--saffron-soft);
+    color: var(--saffron-ink);
+    border: 1px solid rgba(239, 176, 60, 0.45);
 }
 
 .pill-crimson {
-    background: #FEE2E2;
-    color: #DC2626;
-    border: 1px solid #FECACA;
+    background: var(--terra-soft);
+    color: #9A3D1F;
+    border: 1px solid rgba(210, 102, 63, 0.45);
+}
+
+:root[data-theme="dark"] .pill-crimson {
+    color: #F5B8A1;
 }
 
 .pill-slate {
-    background: #F0F0F1;
-    color: #5A5A61;
-    border: 1px solid #DADADC;
+    background: var(--card2);
+    color: var(--muted);
+    border: 1px solid var(--line);
 }
 
 .icon-btn {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: 9999px;
     border: 1px solid transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #FFFFFF;
-    transition: filter 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .icon-btn:hover {
-    filter: brightness(0.92);
+    filter: brightness(0.94);
+    transform: translateY(-1px);
 }
 
 .icon-btn:active {
-    opacity: 0.85;
+    transform: translateY(0);
 }
 
-/* MPA Cross-Page View Transitions (Chrome/Edge/Safari) */
+/* Petak Dark Navy Sidebar Active State */
+.petak-nav-active {
+    background: #F3EFE8;
+    color: #1E2A3B;
+    font-weight: 700;
+}
+
+.petak-nav-active svg {
+    color: #EFB03C;
+}
+
+:root[data-theme="dark"] .petak-nav-active {
+    background: #2A3548;
+    color: #FFFFFF;
+}
+
+.petak-nav-idle {
+    color: #B9C1CF;
+}
+
+.petak-nav-idle:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFFFFF;
+}
+
+/* Petak Floating Circular Top Tools */
+.petak-tool-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--ink2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 0 rgba(30, 42, 59, 0.04);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.petak-tool-btn:hover {
+    transform: translateY(-1px);
+    background: var(--card2);
+}
+
+/* MPA Cross-Page View Transitions */
 @view-transition {
     navigation: auto;
 }
@@ -320,33 +396,38 @@ textarea:focus-visible {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* Subtle Interactive Card & Calendar Transitions */
+/* Subtle Interactive Card & Calendar Hover */
 a.sheet {
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease, border-color 0.15s ease;
 }
 
 a.sheet:hover {
-    border-color: #C4C4C8;
-    box-shadow: 0 4px 12px rgba(9, 9, 10, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 0 rgba(30, 42, 59, 0.04), 0 16px 36px -20px rgba(30, 42, 59, 0.3);
 }
 
 .nav-item {
-    transition: background-color 0.14s ease, color 0.14s ease;
+    transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .cal-day-btn {
-    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cal-day-btn:hover {
-    box-shadow: 0 2px 6px rgba(9, 9, 10, 0.08);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(30, 42, 59, 0.12);
     z-index: 2;
 }
 
 /* Native <dialog> smooth enter/exit */
 dialog {
+    background: var(--card);
+    color: var(--ink);
+    border-radius: var(--r);
+    border: 1px solid var(--line);
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(10px) scale(0.97);
     transition:
         opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1),
         transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
@@ -362,25 +443,25 @@ dialog[open] {
 @starting-style {
     dialog[open] {
         opacity: 0;
-        transform: translateY(8px) scale(0.98);
+        transform: translateY(10px) scale(0.97);
     }
 }
 
 dialog::backdrop {
-    background: rgba(9, 9, 10, 0);
+    background: rgba(18, 24, 33, 0);
     transition:
-        background-color 0.2s ease,
-        overlay 0.2s allow-discrete,
-        display 0.2s allow-discrete;
+        background-color 0.22s ease,
+        overlay 0.22s allow-discrete,
+        display 0.22s allow-discrete;
 }
 
 dialog[open]::backdrop {
-    background: rgba(9, 9, 10, 0.45);
+    background: rgba(18, 24, 33, 0.48);
 }
 
 @starting-style {
     dialog[open]::backdrop {
-        background: rgba(9, 9, 10, 0);
+        background: rgba(18, 24, 33, 0);
     }
 }
 
@@ -395,7 +476,7 @@ dialog[open]::backdrop {
 }
 
 .field-shake {
-    border-color: var(--crimson) !important;
+    border-color: var(--terra) !important;
 }
 
 @keyframes monsi-toast-in {
@@ -411,14 +492,14 @@ dialog[open]::backdrop {
     80% { transform: translateX(3px); }
 }
 
-/* Ambient Live Wi-Fi Pulse Dot (Success Green) */
+/* Ambient Live Wi-Fi Pulse Dot (Saffron Gold) */
 .live-dot {
     position: relative;
     display: inline-block;
     width: 8px;
     height: 8px;
     border-radius: 9999px;
-    background: var(--success);
+    background: var(--saffron);
     flex-shrink: 0;
 }
 
@@ -427,22 +508,17 @@ dialog[open]::backdrop {
     position: absolute;
     inset: -3px;
     border-radius: 9999px;
-    border: 2px solid var(--success);
+    border: 2px solid var(--saffron);
     opacity: 0.65;
     animation: monsi-pulse-ring 2s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
 }
 
 .live-dot-olive {
-    background: var(--success);
+    background: #1E2A3B;
 }
 
 .live-dot-olive::after {
-    border-color: var(--success);
-}
-
-@keyframes monsi-pulse-ring {
-    0% { transform: scale(0.8); opacity: 0.85; }
-    75%, 100% { transform: scale(2.1); opacity: 0; }
+    border-color: #1E2A3B;
 }
 
 @media (max-width: 640px) {
